@@ -605,12 +605,6 @@ function powerTxt(L) {
 }
 const MY_PLACE = "My location";
 const here = () => (S.place && S.place !== MY_PLACE ? S.place : "here");
-function riseTxt(dec) {
-  const lat = S.lat;
-  if (lat >= 0 ? dec > 90 - lat : dec < -90 - lat) return `Never sets from ${here()}`;
-  if (lat >= 0 ? dec < lat - 90 : dec > lat + 90) return `Never rises from ${here()}`;
-  return "";
-}
 function conVis(min, max) {
   const lat = S.lat, lo = lat >= 0 ? lat - 90 : -90, hi = lat >= 0 ? 90 : lat + 90;
   if (max < lo || min > hi) return `It never rises from ${here()}.`;
@@ -656,6 +650,10 @@ function minorHelio(el, jdTT) {
   const z = (sw * si) * xv + (cw * si) * yv;
   const eps = 23.4392911 * d2r, ce = Math.cos(eps), se = Math.sin(eps);
   return [x, y * ce - z * se, y * se + z * ce];
+}
+function minorGeo(el, t, E = A.HelioVector("Earth", t)) { // [position from the Sun, position from Earth], AU
+  const h = minorHelio(el, t.tt + 2451545.0);
+  return [h, [h[0] - E.x, h[1] - E.y, h[2] - E.z]];
 }
 function minorMag(H, r, delta, phaseRad) {
   const G = 0.15, t = Math.tan(phaseRad / 2);
@@ -716,13 +714,13 @@ function updateMoonsMinor(t) {
     });
     ringGeo = { sv, sd, pole: [Math.cos(d0) * Math.cos(a0), Math.cos(d0) * Math.sin(a0), Math.sin(d0)] };
   } catch (e) { for (let i = 4; i < 12; i++) MOONS[i].h = null; ringGeo = null; }
-  const jdTT = t.tt + 2451545.0, yr = skyDate.getUTCFullYear();
+  const yr = skyDate.getUTCFullYear();
   let E = null; try { E = A.HelioVector("Earth", t); } catch (e) {}
   for (const m of minors) {
     // two-body orbits drift away from reality over decades, so only show them near the elements' epoch
     const far = m.el[3] > 30, ok = E && (far ? yr >= 1900 && yr <= 2150 : yr >= 1990 && yr <= 2060);
     if (!ok) { m.h = null; continue; }
-    const hh = minorHelio(m.el, jdTT), g = [hh[0] - E.x, hh[1] - E.y, hh[2] - E.z];
+    const [hh, g] = minorGeo(m.el, t, E);
     const d = Math.hypot(g[0], g[1], g[2]), rr = Math.hypot(hh[0], hh[1], hh[2]);
     const ph = Math.acos(Math.max(-1, Math.min(1, (hh[0] * g[0] + hh[1] * g[1] + hh[2] * g[2]) / (rr * d))));
     const hv = horOf(g[0], g[1], g[2]);
@@ -985,7 +983,7 @@ function describeDSO(o) {
   if (d[2] === "BH") return { key: "d" + o.i, kind: "Black hole" + (con ? " · " + con : ""), name: d[1], alias: "The centre of the Milky Way",
     a: [["Distance", "≈ 26,700 ly"], ["Mass in Suns", "4.3 million"], ["Width, km", "25 million"]], s1l: "Brightness", s1: "Invisible", alt: aa.alt, az: aa.az,
     fact: "The Milky Way's central black hole. Dust hides it from visible light, so it is found through radio waves and the stars racing around it.",
-    meta: sentence(["Its event horizon would fit well inside Mercury's orbit", "The Event Horizon Telescope imaged it in 2022", riseTxt(d[4])]) };
+    meta: sentence(["Its event horizon would fit well inside Mercury's orbit", "The Event Horizon Telescope imaged it in 2022"]) };
   const gal = d[2] !== "GCl" && d[2][0] === "G", type = d[2] === "G" ? galaxyWord(d[12]) : DTYPE[d[2]] || "Deep-sky object";
   const dist = d[10], est = d[11] === 2, mag = d[8], sizeLy = dist && d[5] ? dist * d[5] / 60 * D : 0;
   const ang = d[5] ? fmtArc(d[5]) + (d[6] && d[6] !== d[5] ? " × " + fmtArc(d[6]) : "") : "";
@@ -994,7 +992,7 @@ function describeDSO(o) {
     s1l: "Brightness", s1: mag != null ? magTxt(mag) : "—", alt: aa.alt, az: aa.az, fact: DFACT[type] || "",
     meta: sentence([ang && (d[5] >= 25 ? `It spans ${nf(sig(d[5] / 31, 2), 1)} times the width of the full Moon` : `It looks ${ang} across`),
       d[13] ? `It is moving ${d[13] > 0 ? "away from" : "towards"} us at ${nf(Math.abs(d[13]), 0)} km/s` : "", est && "Its distance is estimated from that speed, so treat it as rough",
-      gal && d[12] && `Hubble type ${d[12]}`, riseTxt(d[4])]) };
+      gal && d[12] && `Hubble type ${d[12]}`]) };
 }
 function describeField(o) {
   const f = DF[o.i], h = [fH[o.i * 3], fH[o.i * 3 + 1], fH[o.i * 3 + 2]], aa = altaz(h), yrs = (f.taken.match(/\d{4}/g) || []);
@@ -1003,7 +1001,61 @@ function describeField(o) {
     a: [["Width", f.width.replace(/^about /, "≈")], ["Galaxies", f.galaxies ? f.galaxies.replace(/^About /, "≈") : "—"], ["Taken", when]],
     s1l: "Brightness", s1: "Very faint", alt: aa.alt, az: aa.az, fact: f.fact,
     meta: sentence([f.dist && `The cluster at its centre is about ${fmtLy(f.dist)} away`, (/^Released/.test(f.taken) ? f.taken.replace(/^Released/, "Released on") : `Observed ${f.taken}`),
-      "There is nothing to see here without a large telescope and long exposures", riseTxt(f.dec)]) };
+      "There is nothing to see here without a large telescope and long exposures"]) };
+}
+
+/* ---------- rise, highest point and set ---------- */
+const SIDEREAL = 1.00273790935; // turns of the sky per day
+const wrapH = (h) => ((h % 24) + 36) % 24 - 12; // hours, −12 to 12
+const observer = () => new A.Observer(S.lat, S.lon, 0);
+const FIXED = { s: sEq, m: mEq, d: dEq, f: fEq };
+// where an object is at a moment, seen from here: right ascension (hours) and declination (degrees) of that date
+function eqAt(g, ms) {
+  const t = A.MakeTime(new Date(ms));
+  if (g.t === "n") g = { t: "b", i: bod.findIndex((b) => b.n === MOONS[g.i].p) }; // a moon rises with its planet
+  if (g.t === "b") { const e = A.Equator(bod[g.i].n, t, observer(), true, true); return { t, ra: e.ra, dec: e.dec, dist: e.dist }; }
+  const a = FIXED[g.t], v = g.t === "k" ? minorGeo(minors[g.i].el, t)[1] : [a[g.i * 3], a[g.i * 3 + 1], a[g.i * 3 + 2]];
+  const e = A.EquatorFromVector(A.RotateVector(A.Rotation_EQJ_EQD(t), new A.Vector(v[0], v[1], v[2], t)));
+  return { t, ra: e.ra, dec: e.dec };
+}
+function altAzAt(g, ms) { const e = eqAt(g, ms), h = A.Horizon(e.t, observer(), e.ra, e.dec); return { alt: h.altitude, az: h.azimuth }; }
+// the pass over the horizon that is under way at a moment, or the next one: { up, rise, top, topAlt, set } in ms.
+// rise and set are null for an object that stays up (always) or down (never)
+function passOf(g, ms) {
+  const lat = S.lat * D, name = g.t === "b" ? bod[g.i].n : "";
+  const at = (x) => {
+    const e = eqAt(g, x), dec = e.dec * D;
+    // refraction lifts everything by 34′ at the horizon; the Sun and Moon rise with their upper edge
+    const h0 = -34 / 60 - (name === "Sun" || name === "Moon" ? Math.asin(WIKI[name].r / (e.dist * AU_KM)) / D : 0);
+    const c = (Math.sin(h0 * D) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec));
+    return { ha: wrapH(A.SiderealTime(e.t) + S.lon / 15 - e.ra), half: c >= 1 ? 0 : c <= -1 ? 12 : Math.acos(c) / D / 15, dec: e.dec };
+  };
+  const H = 36e5 / SIDEREAL, e0 = at(ms), up = Math.abs(e0.ha) < e0.half;
+  if (!e0.half) return { never: true, up: false, rise: null, top: null, set: null };
+  let top = ms - (up || e0.ha < 0 ? e0.ha : e0.ha - 24) * H, e = e0;
+  for (let k = 0; k < 3; k++) { e = at(top); top -= e.ha * H; }
+  const edge = (sign) => { // sign −1 rise, +1 set
+    let x = top + sign * e.half * H;
+    for (let k = 0; k < 4; k++) { const q = at(x); if (!q.half || q.half === 12) return null; x -= wrapH(q.ha - sign * q.half) * H; }
+    return x;
+  };
+  const always = e0.half === 12;
+  return { up, always, top, topAlt: 90 - Math.abs(S.lat - e.dec), rise: always ? null : edge(-1), set: always ? null : edge(1) };
+}
+let passKey = "", passVal = "";
+function passTxt(g) {
+  if (!g || g.t === "c" || (g.t === "k" && !minors[g.i].h)) return "";
+  const ms = skyDate.getTime(), key = [g.t, g.i, Math.floor(ms / 6e4), S.lat, S.lon, S.tz, S.place].join();
+  if (key === passKey) return passVal;
+  passKey = key; passVal = "";
+  try {
+    const p = passOf(g, ms), fixed = !!FIXED[g.t];
+    if (p.never) return (passVal = fixed ? `Never rises from ${here()}` : "Doesn't rise today");
+    const high = `highest ${hm(p.top)} (${altTxt(p.topAlt)})`;
+    passVal = p.always ? `${fixed ? "Never sets" : "Up all day"} · ${high}`
+      : [p.rise != null && (p.up ? "Rose " : "Rises ") + hm(p.rise), high, p.set != null && "sets " + hm(p.set)].filter(Boolean).join(" · ");
+  } catch (e) { /* outside the library's range: no line */ }
+  return passVal;
 }
 
 const mesName = (m) => m[1] || m[0];
@@ -1047,7 +1099,7 @@ function describe(o) {
       s1l: "Brightness", s1: magTxt(st[i * 4 + 2]), alt: aa.alt, az: aa.az,
       fact: (n && FACTS[n[0]]) || (st[i * 4 + 2] < 2 ? "One of the brightest stars in the sky." : ""),
       meta: sentence([T && `Its surface is about ${nf(sig(T - 273, 2), 0)} °C, which looks ${colorWord(T)}`, L && cap(powerTxt(L)),
-        vname && vmin != null && vmin - vmax > 0.1 && "Its brightness varies", riseTxt(st[i * 4 + 1]),
+        vname && vmin != null && vmin - vmax > 0.1 && "Its brightness varies",
         far && "Distance, size and mass are rough this far out"]) };
   }
   const m = MES[o.i], h = [mH[o.i * 3], mH[o.i * 3 + 1], mH[o.i * 3 + 2]], aa = altaz(h), mi = MINFO[m[0]], con = conAt(h) || "";
@@ -1059,15 +1111,15 @@ function describe(o) {
     s1l: "Brightness", s1: "mag " + m[3], alt: aa.alt, az: aa.az,
     fact: MESSIER_FACTS[m[0]] || (m[3] <= 6 ? "Visible in binoculars from a dark site." : "Needs binoculars or a telescope and a dark sky."),
     meta: sentence([amax >= 25 ? `It spans ${nf(sig(amax / 31, 2), 1)} times the width of the full Moon` : `It looks ${ang.replace(/'/g, "′")} across`,
-      `Best seen in ${seasonHere(season)}`, riseTxt(m[5])]) };
+      `Best seen in ${seasonHere(season)}`]) };
 }
 let cardT = -1e9;
 function updateCard(force) {
   // throttled; cardDirty stays set until the card really matches the view, so the last frame of a drag is never lost
   const now = performance.now(); if (!force && now - cardT < 180) return; cardT = now; cardDirty = false;
-  const o = pinned || target, d = describe(o), guided = !!(o && goal && goal.t === o.t && goal.i === o.i);
+  const o = pinned || target, d = describe(o), guided = !!(o && goal && goal.t === o.t && goal.i === o.i), pass = passTxt(o);
   const altS = d.alt == null ? "—" : altTxt(d.alt), azS = d.az == null ? "—" : dirTxt(d.az);
-  const k = JSON.stringify([d.key, d.kind, d.name, d.alias, d.a, d.s1l, d.s1, altS, azS, d.fact, d.meta, guided, !o]);
+  const k = JSON.stringify([d.key, d.kind, d.name, d.alias, d.a, d.s1l, d.s1, altS, azS, pass, d.fact, d.meta, guided, !o]);
   if (k === lastKey) return; lastKey = k;
   $("kind").textContent = d.kind; $("name").textContent = d.name;
   $("alias").textContent = d.alias; $("alias").hidden = !d.alias;
@@ -1076,6 +1128,7 @@ function updateCard(force) {
   $("s1l").textContent = d.s1l; $("s1").textContent = d.s1; $("s1").title = d.s1;
   $("s2").textContent = altS;
   $("s3").textContent = azS;
+  $("pass").textContent = pass; $("pass").hidden = !pass;
   $("fact").textContent = d.fact; $("fact").hidden = !d.fact;
   $("meta").textContent = d.meta; $("meta").hidden = !d.meta;
   $("goBtn").hidden = !o || guided;
@@ -1086,7 +1139,8 @@ function updateCard(force) {
 /* ---------- clock & place ---------- */
 const pad = (n) => String(n).padStart(2, "0");
 const fmtTime = (ms, o) => new Date(ms).toLocaleString([], Object.assign({ timeZone: S.tz }, o));
-const hm = (ms) => (ms == null ? "—" : fmtTime(ms, { hour: "2-digit", minute: "2-digit" }));
+const HOUR = new Intl.DateTimeFormat([], { hour: "numeric" }).resolvedOptions().hour12 ? "numeric" : "2-digit"; // 6:05 PM, 06:05
+const hm = (ms) => (ms == null ? "—" : fmtTime(ms, { hour: HOUR, minute: "2-digit" }));
 function fmtCoord() {
   return `${Math.abs(S.lat).toFixed(2)}° ${S.lat >= 0 ? "N" : "S"}, ${Math.abs(S.lon).toFixed(2)}° ${S.lon >= 0 ? "E" : "W"}`;
 }
@@ -1735,6 +1789,111 @@ $("duskBtn").onclick = () => {
   setWall(t != null ? Math.ceil(utcToWall(t) / 3e5) * 3e5 : n.noon + 10 * 36e5);
 };
 $("timeBtn").onclick = () => { fillTime(); openS("timeScrim"); };
+
+/* ---------- tonight: what is worth looking at, and when ---------- */
+// showpieces, best first within each group; the group says what it takes to see them from a dark site
+const SHOW = {
+  eye: ["M45", "M42", "M31", "ESO056-115", "NGC 5139", "NGC 3372", "M44", "NGC 292", "NGC 104", "M7", "NGC 869", "IC 2602", "M24", "NGC 3532", "M6", "NGC 6231"],
+  bin: ["M13", "M22", "M8", "M11", "M35", "NGC 4755", "M37", "NGC 2516", "M81", "M33", "M5", "M3", "NGC 253", "M4", "M15", "M41", "M47", "M34", "Cl399", "NGC 6752", "NGC 5128", "M27", "M2", "M25",
+    "M46", "M36", "M38", "M39", "NGC 6397", "M23", "M92", "M67", "M48", "NGC 752", "M93", "M50", "M10", "M12"],
+  tel: ["M57", "M51", "M82", "M104", "M1", "M64", "M17", "M20", "M16", "M66", "M83", "M101", "NGC 457", "NGC 7662", "NGC 2392", "NGC 3242", "M87", "NGC 6826", "NGC 6543", "NGC 7009", "M97", "M94", "M106",
+    "M63", "NGC 891", "NGC 4565", "NGC 6960", "NGC 7789", "NGC 2903", "M77", "M78", "M65", "M32", "NGC 7293", "M103", "M76"],
+};
+const BIN_MAG = 8.5; // planets and asteroids down to this need only binoculars
+// moonlight washes out galaxies, nebulae and anything faint
+const DIFFUSE = new Set(["s", "e", "i", "sfr", "snr", "rn", "pos", "G", "HII", "Neb", "SNR"]);
+const isSoft = (type, mag, id) => (DIFFUSE.has(type) && mag > 4) || mag > 9.5 || id === "NGC 7293";
+const SHOWN = Object.entries(SHOW).flatMap(([group, ids]) => ids.map((id, rank) => {
+  let i = MES.findIndex((m) => m[0] === id);
+  if (i >= 0) return { t: "m", i, group, rank, soft: isSoft(MES[i][2], MES[i][3], id) };
+  i = DS.findIndex((o) => o[0] === id);
+  return { t: "d", i, group, rank, soft: isSoft(DS[i][2], dMag(DS[i]), id) };
+}));
+function tonight() {
+  const n = night(true), t0 = wallToUtc(n.noon), STEP = 6e5, N = 145, now = skyMs(), from = now > t0 ? now : t0;
+  const T10 = Array.from({ length: N }, (_, k) => t0 + k * STEP), mid = t0 + 432e5, lat = S.lat * D;
+  const sun = T10.map((x) => altAzAt({ t: "b", i: 0 }, x).alt), moon = T10.map((x) => altAzAt({ t: "b", i: 1 }, x).alt);
+  const lst = T10.map((x) => A.SiderealTime(A.MakeTime(new Date(x))) + S.lon / 15);
+  const lit = A.Illumination("Moon", A.MakeTime(new Date(mid))).phase_fraction, mo = eqAt({ t: "b", i: 1 }, mid);
+  const angle = (a, b) => Math.acos(Math.max(-1, Math.min(1, Math.sin(a.dec * D) * Math.sin(b.dec * D) + Math.cos(a.dec * D) * Math.cos(b.dec * D) * Math.cos((a.ra - b.ra) * 15 * D)))) / D;
+  // fully dark where there are at least two hours of it, else as dark as it gets
+  const hours = (lim) => sun.filter((a) => a < lim).length / 6, dark = hours(-18) >= 2 ? -18 : -12;
+  const out = { n, eye: [], bin: [], tel: [] };
+  // best moment left tonight: the object at its highest while the Sun is below `sunMax` (and no bright Moon is up, for faint glows)
+  const add = (g, group, sunMax, minAlt, extra) => {
+    const e = g.i === 1 && g.t === "b" ? null : eqAt(g, mid);
+    if (g.group && lit > 0.35 && angle(e, mo) < 12) return; // lost in the Moon's glare
+    let bk = -1, ba = minAlt, first = -1, last = -1;
+    for (let k = 0; k < N; k++) {
+      if (T10[k] < from - STEP || !(sun[k] < sunMax) || (g.soft && lit > 0.35 && moon[k] > 0)) continue;
+      if (first < 0) first = k; last = k;
+      const alt = e ? Math.asin(Math.sin(lat) * Math.sin(e.dec * D) + Math.cos(lat) * Math.cos(e.dec * D) * Math.cos((lst[k] - e.ra) * 15 * D)) / D : moon[k];
+      if (alt > ba) { ba = alt; bk = k; }
+    }
+    if (bk < 0) return;
+    let best = Math.max(from, T10[bk]);
+    const p = passOf(g, best), start = Math.max(from, T10[first]), end = T10[last];
+    if (p.top > start && p.top < end && Math.abs(p.top - best) < STEP) best = p.top;
+    const when = [p.rise != null && p.rise > start && "rises " + hm(p.rise), p.set != null && p.set < end && "sets " + hm(p.set)].filter(Boolean).join(", ") || "up all night";
+    out[group].push({ ...g, ...extra, best, ...altAzAt(g, best), when, now: T === null && best - now < 3e5 });
+  };
+  bod.forEach((b, i) => {
+    if (b.n === "Sun" || b.n === "Pluto") return;
+    if (b.n === "Moon") { if (lit > 0.01) add({ t: "b", i }, "eye", 0, 3, { order: -99, lead: phaseName(A.MoonPhase(A.MakeTime(new Date(mid)))) }); return; }
+    const mag = A.Illumination(b.n, A.MakeTime(new Date(mid))).mag;
+    if (mag < 5) add({ t: "b", i }, "eye", -6, 5, { order: mag - 50 }); else add({ t: "b", i }, "bin", dark, 15, { order: mag - 50 });
+  });
+  minors.forEach((m, i) => { if (m.h && m.mag < BIN_MAG) add({ t: "k", i }, "bin", dark, 15, { order: m.mag - 50 }); });
+  for (const g of SHOWN) add(g, g.group, dark, g.group === "eye" ? 10 : 20);
+  // a famous object low in the haze ranks below a lesser one high up
+  const rank = (o) => (o.order != null ? o.order : o.rank + Math.max(0, 50 - o.alt) * 0.3);
+  for (const k of ["eye", "bin", "tel"]) out[k] = out[k].sort((a, b) => rank(a) - rank(b)).slice(0, k === "eye" ? 12 : 8);
+  return out;
+}
+// the map's own symbols, as small pictures for lists
+function symbol(o) {
+  const svg = (x) => `<svg viewBox="-12 -12 24 24" aria-hidden="true" fill="none" stroke-width="1.6" stroke-linecap="round">${x}</svg>`;
+  if (o.t === "k") return svg('<path d="M0-6 6 0 0 6-6 0z" stroke="#c4b2f0"/>');
+  if (o.t === "b") {
+    const b = bod[o.i];
+    if (b.n === "Moon") {
+      const ph = A.MoonPhase(A.MakeTime(new Date(o.best || skyMs()))), k = Math.cos(ph * D), flip = (ph > 180) !== (S.lat < 0) ? -1 : 1;
+      return svg(`<circle r="9" fill="#3c4048"/><path transform="scale(${flip} 1)" d="M0-9A9 9 0 0 1 0 9A${Math.abs(k) * 9} 9 0 0 ${k > 0 ? 0 : 1} 0-9" fill="#ece8dc"/>`);
+    }
+    return svg(`<circle r="${b.r * 1.35}" fill="${b.c}"/>` + (b.n === "Saturn" ? `<ellipse rx="10.5" ry="3.4" transform="rotate(-20)" stroke="${b.c}"/>` : ""));
+  }
+  const ty = o.t === "m" ? MES[o.i][2] : DS[o.i][2];
+  if (/^(s|e|i|G.*)$/.test(ty) && ty !== "GCl") return svg('<g transform="rotate(-30)"><ellipse rx="9.5" ry="4.6" stroke="#96cdff"/><ellipse rx="2.6" ry="1.7" fill="#fff2d2"/></g>');
+  if (ty === "gc" || ty === "GCl") return svg('<circle r="7" stroke="#afc3eb" stroke-dasharray="2 3"/><circle r="2.6" fill="#afc3eb"/>');
+  if (ty === "oc" || ty === "OCl" || ty === "*Ass") return svg('<circle r="7" stroke="#afc3eb" stroke-dasharray="2 3"/>');
+  if (ty === "pn" || ty === "PN") return svg('<circle r="4.5" stroke="#afc3eb"/><path d="M-9 0h3M6 0h3" stroke="#afc3eb"/>');
+  return svg('<rect x="-6" y="-6" width="12" height="12" stroke="#afc3eb"/>');
+}
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function listRow(pic, title, sub, right, rightSub, onTap) {
+  const li = el("li"), b = el("button", "obj"), i = el("i"), m = el("span", "obj-main"), r = el("span", "obj-side");
+  b.type = "button"; i.innerHTML = pic;
+  m.append(el("b", "", title), el("span", "", sub)); r.append(el("b", "", right), el("span", "", rightSub));
+  b.append(i, m, r); b.onclick = onTap; li.append(b);
+  return li;
+}
+function fillTonight() {
+  const box = $("tonightList"), r = tonight(), n = r.n;
+  const day = new Date(n.noon).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  $("tonightDay").textContent = day;
+  $("tonightDark").textContent = n.dark ? `Dark ${hm(n.dark)} to ${hm(n.dawn)}` : n.set || n.rise ? "Never fully dark" : n.noonAlt > 0 ? "Sun up all night" : "Sun down all day";
+  box.textContent = "";
+  for (const [k, title] of [["eye", "Naked eye"], ["bin", "Binoculars"], ["tel", "Small telescope"]]) {
+    if (!r[k].length) continue;
+    const h = el("h3", "sub cols"), ul = el("ul", "objs");
+    h.append(el("span", "", title), el("span", "", "Best"));
+    for (const o of r[k]) ul.append(listRow(symbol(o), goalName(o), cap([o.lead, o.when].filter(Boolean).join(" · ")), o.now ? "Now" : hm(o.best), `${altTxt(o.alt)} ${COMPASS[Math.round(o.az / 22.5) % 16]}`,
+      () => { closeS("tonightScrim"); setGoal({ t: o.t, i: o.i }); }));
+    box.append(h, ul);
+  }
+  $("noTonight").hidden = !!box.children.length;
+}
+$("tonightBtn").onclick = () => { fillTonight(); openS("tonightScrim"); $("tonightScrim").querySelector(".sheet").scrollTop = 0; };
 
 /* display */
 $("setBtn").onclick = () => { $("fLines").checked = S.lines; $("fLabels").checked = S.labels; openS("viewScrim"); };

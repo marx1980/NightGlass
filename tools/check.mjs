@@ -32,6 +32,8 @@ ok(SI.length === SKY.stars.length / 4, 'sinfo.json: must have one row per star i
 const ids = D.dso.map((o) => o[0]);
 ok(new Set(ids).size === ids.length, 'dso.json: an object is listed twice');
 for (const m of SKY.messier) ok(!ids.includes(m[6]), `dso.json: ${m[6]} is already drawn as ${m[0]}`);
+const show = new Function(fs.readFileSync('src/app.js', 'utf8').match(/const SHOW = \{[\s\S]*?\n\};/)[0] + '\nreturn SHOW;')();
+for (const id of Object.values(show).flat()) ok(ids.includes(id) || SKY.messier.some((m) => m[0] === id), `Tonight list: ${id} is in no catalogue`);
 const html = fs.readFileSync('index.html', 'utf8');
 for (const f of ['src/head.html', 'src/body.html', 'src/app.js', 'data/stars.js', 'data/sinfo.json', 'data/dso.json', 'data/solar.json']) ok(html.includes(fs.readFileSync(f, 'utf8').trim()), `index.html is out of date with ${f} (run tools/build.sh)`);
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);

@@ -4,6 +4,8 @@ A sky map that runs in your phone's browser. Point the phone at the sky, or turn
 
 Tap the magnifier to search for any object by name (or tap an object and press the arrow button on its card). A green arrow then points the way as you move the phone. Stars, planets, and deep-sky objects get a light green ring once they're in view, and constellations get bold green lines. In red-light mode the guide turns bright red.
 
+Tap Tonight for the Moon, planets, clusters, nebulae and galaxies worth looking at from your place, grouped by what you need to see them, with the best moment for each. Bright moonlight and twilight are taken into account. Tap one to be guided to it. The object card shows when anything rises, stands highest and sets.
+
 Open it at https://marx1980.github.io/NightGlass/ and allow camera and motion access when asked.
 
 ## Layout
