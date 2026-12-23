@@ -18,6 +18,7 @@ app() {
   printf ';\nconst CINFO='; cat data/cinfo.json
   printf ';\nconst DSO='; cat data/dso.json
   printf ';\nconst MGAL='; cat data/mgal.json
+  printf ';\nconst FIGURES='; cat data/figures.json
   printf ';\nconst SOLAR='; cat data/solar.json
   echo ';'
   echo '</script>'

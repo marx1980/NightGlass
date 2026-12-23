@@ -132,9 +132,9 @@ function tzFor(lat, lon) {
 }
 
 /* ---------- settings ---------- */
-const S = Object.assign({ lines: true, labels: true, milky: true, red: false, camFov: null, sky: "dark" }, load());
+const S = Object.assign({ lines: true, labels: true, milky: true, figures: true, red: false, camFov: null, sky: "dark" }, load());
 function load() { try { return JSON.parse(localStorage.getItem("nightglass") || "{}"); } catch (e) { return {}; } }
-function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved })); } catch (e) {} }
+function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved })); } catch (e) {} }
 function setCity(c) { S.lat = c[3]; S.lon = c[4]; S.place = c[0]; S.country = c[1]; S.tz = usableTz(TZS[c[5]]) || tzFor(c[3], c[4]); }
 if (!(typeof S.lat === "number" && isFinite(S.lat) && typeof S.lon === "number" && isFinite(S.lon))) {
   // first visit: start in the biggest city of the browser's own time zone
@@ -306,6 +306,82 @@ function drawMilky() {
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(mwCv, 0, 0, w * MW_PX, h * MW_PX);
 }
 
+/* ---------- constellation figures ---------- */
+// Each drawing is pinned to three stars, on the flat plane through them, as in Stellarium. WebGL bends them onto the sky:
+// a grid of points per figure, projected like proj() does. The pictures are loaded the first time figures are shown
+const FIG_GRID = 8, FIG_SHOW = 0.2, FIG_AIM = 0.6; // how strongly a figure shows, and the one in the crosshair
+const fig = { cv: null, gl: null, list: null };
+function figMesh([, , size, pins]) {
+  const p = pins.map(([, , ra, dec]) => { const v = [0, 0, 0]; eqv(ra, dec, v, 0); return v; }), [[x0, y0], [x1, y1], [x2, y2]] = pins;
+  const det = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0), v = [], n = FIG_GRID;
+  const at = (i, j) => {
+    const x = i / n * size - x0, y = j / n * size - y0, a = (x * (y2 - y0) - (x2 - x0) * y) / det, b = ((x1 - x0) * y - x * (y1 - y0)) / det;
+    v.push(...norm([0, 1, 2].map((k) => p[0][k] + a * (p[1][k] - p[0][k]) + b * (p[2][k] - p[0][k]))), i / n, j / n);
+  };
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 0], [1, 1], [0, 1]]) at(i + a, j + b);
+  return v;
+}
+function startFigures() {
+  const c = fig.cv = document.createElement("canvas"), gl = fig.gl = c.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
+  if (!gl) return;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(pr, s); }, pr = gl.createProgram();
+  sh(gl.VERTEX_SHADER, "attribute vec3 p; attribute vec2 t; uniform vec3 r, u, f; uniform vec2 s; uniform float flat_; varying vec2 v;" +
+    "void main() { float c = dot(p, f); v = t; gl_Position = vec4(dot(p, r) * s.x, dot(p, u) * s.y, 0.0, mix(0.5 + 0.5 * c, c, flat_)); }");
+  sh(gl.FRAGMENT_SHADER, "precision mediump float; varying vec2 v; uniform sampler2D m; uniform float a; void main() { float l = texture2D(m, v).r * a; gl_FragColor = vec4(vec3(0.62, 0.74, 1.0) * l, l); }");
+  gl.linkProgram(pr); gl.useProgram(pr);
+  const data = [], at = {}; for (const k of ["r", "u", "f", "s", "flat_", "a"]) at[k] = gl.getUniformLocation(pr, k);
+  fig.at = at; fig.list = FIGURES.map((g) => {
+    const m = figMesh(g), c = [0, 0, 0]; for (let i = 0; i < m.length; i += 5) for (let k = 0; k < 3; k++) c[k] += m[i + k];
+    const mid = norm(c); let cos = 1; for (let i = 0; i < m.length; i += 5) cos = Math.min(cos, dot(mid, [m[i], m[i + 1], m[i + 2]]));
+    data.push(...m); return { con: g[0], url: "figures/" + g[1] + ".webp", mid, rad: Math.acos(cos), tex: null, a: 0 };
+  });
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+  for (const [name, n, off] of [["p", 3, 0], ["t", 2, 12]]) { const l = gl.getAttribLocation(pr, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 20, off); }
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  c.addEventListener("webglcontextlost", (e) => { e.preventDefault(); fig.gl = null; }); // the phone took the memory back: start again when it allows
+  c.addEventListener("webglcontextrestored", () => { startFigures(); dirty = true; });
+}
+function loadFigure(g) {
+  if (g.asked) return; g.asked = true;
+  const im = new Image(), gl = fig.gl;
+  im.onload = () => {
+    if (gl !== fig.gl) return;
+    g.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, g.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+    dirty = true;
+  };
+  im.onerror = () => { setTimeout(() => (g.asked = false), 3e4); }; // no connection: ask again later
+  im.src = g.url;
+}
+// the service worker keeps every figure that was fetched, so the rest is fetched in the background for use without a connection
+async function keepFigures() {
+  if (fig.kept || !navigator.serviceWorker || !navigator.serviceWorker.controller) return; fig.kept = true;
+  try { for (const g of fig.list) if (!g.asked) await (await fetch(g.url)).blob(); } catch (e) { fig.kept = false; }
+}
+function drawFigures() {
+  if (!S.figures || V.fov < 8) return;
+  if (!fig.cv) { startFigures(); setTimeout(keepFigures, 8000); }
+  const gl = fig.gl; if (!gl) return;
+  const q = Math.min(DPR, 2), w = Math.round(W * q), h = Math.round(H * q), c = fig.cv, aim = conSymAt(F), aims = [aim && figOf(aim.symbol), goal && goal.t === "c" && figOf(CONS[goal.i][0])], axes = [R, U, F].map(eqjOf);
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; gl.viewport(0, 0, w, h); }
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform3fv(fig.at.r, axes[0]); gl.uniform3fv(fig.at.u, axes[1]); gl.uniform3fv(fig.at.f, axes[2]);
+  gl.uniform2f(fig.at.s, sc / (W / 2), sc / (H / 2)); gl.uniform1f(fig.at.flat_, camOn ? 1 : 0);
+  // half the angle from the middle to a corner of the screen
+  const r = Math.hypot(W, H) / 2 / sc, reach = camOn ? Math.atan(r) : 2 * Math.atan(r / 2), fade = Math.min(1, (V.fov - 8) / 12) * Math.max(0.4, Math.min(1, -sunAlt / 12));
+  let any = false;
+  fig.list.forEach((g, i) => {
+    const off = Math.acos(Math.max(-1, Math.min(1, dot(g.mid, axes[2])))); if (off > reach + g.rad || off + g.rad > 2.6) return;
+    if (!g.tex) return loadFigure(g);
+    const want = fade * (aims.includes(g.con) ? FIG_AIM : FIG_SHOW); g.a += (want - g.a) * 0.2; if (Math.abs(want - g.a) > 0.01) dirty = true; else g.a = want; // eases in and out
+    gl.uniform1f(fig.at.a, g.a); gl.bindTexture(gl.TEXTURE_2D, g.tex); gl.drawArrays(gl.TRIANGLES, i * FIG_GRID * FIG_GRID * 6, FIG_GRID * FIG_GRID * 6); any = true;
+  });
+  if (any) ctx.drawImage(c, 0, 0, W, H);
+}
+const figOf = (con) => ({ Pup: "Car", Vel: "Car", Ser: "Oph" })[con] || con;
+
 function draw() {
   if (V.mode === "drag" || !gotOri) setDragCam();
   setScale();
@@ -317,6 +393,7 @@ function draw() {
   const limMag = starLimit();
 
   drawMilky();
+  drawFigures();
 
   // constellation lines
   if (S.lines) {
@@ -2407,7 +2484,8 @@ for (const [k, [tab]] of Object.entries(TABS)) $(tab).onclick = () => showTab(k)
 $("tonightBtn").onclick = () => { loadOrbit(); openS("tonightScrim"); showTab("tonight"); };
 
 /* display */
-$("setBtn").onclick = () => { $("fLines").checked = S.lines; $("fLabels").checked = S.labels; $("fMilky").checked = S.milky; openS("viewScrim"); };
+$("setBtn").onclick = () => { $("fLines").checked = S.lines; $("fLabels").checked = S.labels; $("fMilky").checked = S.milky; $("fFigures").checked = S.figures; openS("viewScrim"); };
+$("fFigures").onchange = () => { S.figures = $("fFigures").checked; save(); dirty = true; };
 $("fMilky").onchange = () => { S.milky = $("fMilky").checked; save(); dirty = true; };
 $("fLines").onchange = () => { S.lines = $("fLines").checked; save(); dirty = true; };
 function setSky(k) { S.sky = k; save(); dirty = true; document.querySelectorAll("#skySeg button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.sky === k)); }
