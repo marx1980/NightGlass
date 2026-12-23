@@ -22,9 +22,10 @@ def f(x):
     except: return None
 out=[];src={'wiki':0,'z':0}
 for r in rows:
+    if r['Name']=='NGC5866': continue  # drawn as M102 (OpenNGC lists M102 as a duplicate of M101)
     if r['Type'] not in KEEP or r['M'] or ' ' in r['Name'].strip() or not r['RA']: continue
     name=nid(r['Name']); maj=f(r['MajAx']) or 0
-    c=cald.get(name); vm=[x for x in (f(r['V-Mag']),f(r['B-Mag'])) if x is not None]; mag=(f(c['Mag']) if c and c['Mag'] else None) or (min(vm) if vm else None); common=(c['Name'] if c and c['Name'] else greek(r['Common names'].split(',')[0])) if (c or r['Common names']) else ''
+    c=cald.get(name); vm=[x for x in (f(r['V-Mag']),f(r['B-Mag'])) if x is not None]; mag=(f(c['Mag']) if c and c['Mag'] else None) or (min(vm) if vm else None); common=(c['Name'] if c and c['Name'] else re.sub('^the ','',greek(r['Common names'].split(',')[0]))) if (c or r['Common names']) else ''
     ok=(mag is not None and mag<=13) or common or c or (r['Type'] in NEB and maj>=10)
     if not ok: continue
     dist=0;ds=0
@@ -39,7 +40,7 @@ for r in rows:
     if ds==1: src['wiki']+=1
     if ds==2: src['z']+=1
     rv=f(r['RadVel']) or ((f(r['Redshift']) or 0)*299792.458 or None)
-    out.append([name,common,r['Type'],round(hms(r['RA']),4),round(dms(r['Dec']),4),round(maj,2),round(f(r['MinAx']) or 0,2),int(f(r['PosAng']) or -1),
+    out.append([name,common,r['Type'],round(hms(r['RA']),4),round(dms(r['Dec']),4),round(maj,2),round(f(r['MinAx']) or 0,2),int(f(r['PosAng'])) if r['PosAng'] else -1,
                 mag if mag is not None else None,r['Const'],int(round(dist)) if dist else 0,ds,r['Hubble'],int(round(rv)) if rv else 0,int(c['C']) if c else 0,int(round(wgmax[name])) if (ds==1 and name in wgmax) else 0])
 # the Milky Way's central black hole (Sagittarius A*): J2000 17h45m40.04s -29d00m28.1s, about 26,700 ly away
 out.append(['Sgr A*','Sagittarius A*','BH',266.41684,-29.00781,0,0,-1,None,'Sgr',26700,1,'',0,0])

@@ -103,9 +103,10 @@ const BODIES = [
 
 /* ---------- places & time zones ---------- */
 const TZS = CITIES.tz, CROWS = CITIES.c; // rows: name, country, region, lat, lon, tz index, population (sorted by population)
-const FOLD = { "ø": "o", "æ": "ae", "œ": "oe", "ß": "ss", "đ": "d", "ł": "l", "ı": "i", "þ": "th", "ð": "d", "’": "'", "‘": "'" };
-const fold = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[øæœßđłıþð’‘]/g, (c) => FOLD[c]);
-const CN = CROWS.map((c) => [fold(c[0]), fold(c[1])]);
+const FOLD = { "ø": "o", "æ": "ae", "œ": "oe", "ß": "ss", "đ": "d", "ł": "l", "ı": "i", "þ": "th", "ð": "d", "’": "", "‘": "", "´": "", "`": "", "'": "" };
+const fold = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[øæœßđłıþð’‘´`']/g, (c) => FOLD[c]);
+const foldCity = (s) => fold(s).replace(/\./g, "").replace(/-/g, " "); // "st louis" finds St. Louis, "port au prince" finds Port-au-Prince
+const CN = CROWS.map((c) => [foldCity(c[0]), foldCity(c[1]), foldCity(c[2] || "")]);
 const FMT = {};
 function parts(ms, tz) {
   let f = FMT[tz];
@@ -114,6 +115,10 @@ function parts(ms, tz) {
   return o;
 }
 function validTz(tz) { try { parts(0, tz); return true; } catch (e) { return false; } }
+// browsers disagree on zone names: Chrome says Asia/Calcutta for Asia/Kolkata, and older phones don't know Europe/Kyiv
+const TZ_OLD = { "Europe/Kyiv": "Europe/Kiev" };
+const usableTz = (tz) => [tz, TZ_OLD[tz]].find((z) => z && validTz(z)) || "";
+function canonTz(tz) { try { return new Intl.DateTimeFormat("en-US", { timeZone: tz }).resolvedOptions().timeZone; } catch (e) { return ""; } }
 function tzOff(ms, tz) {
   const o = parts(ms, tz), h = +o.hour === 24 ? 0 : +o.hour;
   return Date.UTC(+o.year, o.month - 1, +o.day, h, +o.minute, +o.second) - Math.floor(ms / 1000) * 1000;
@@ -127,7 +132,8 @@ function tzFor(lat, lon) {
     const d = Math.acos(Math.max(-1, Math.min(1, sl * Math.sin(p2) + cl * Math.cos(p2) * Math.cos((CROWS[i][4] - lon) * D))));
     if (d < bd) { bd = d; best = i; }
   }
-  if (best >= 0 && bd * 6371 < 1200 && validTz(TZS[CROWS[best][5]])) return TZS[CROWS[best][5]];
+  const tz = best >= 0 && bd * 6371 < 1200 && usableTz(TZS[CROWS[best][5]]);
+  if (tz) return tz;
   const n = Math.max(-12, Math.min(12, Math.round(lon / 15)));
   return n === 0 ? "Etc/UTC" : "Etc/GMT" + (n > 0 ? "-" : "+") + Math.abs(n);
 }
@@ -136,11 +142,12 @@ function tzFor(lat, lon) {
 const S = Object.assign({ lines: true, labels: true, red: false, camFov: null }, load());
 function load() { try { return JSON.parse(localStorage.getItem("nightglass") || "{}"); } catch (e) { return {}; } }
 function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, red: S.red, camFov: S.camFov, cardMode: S.cardMode })); } catch (e) {} }
-function setCity(c) { S.lat = c[3]; S.lon = c[4]; S.place = c[0]; S.country = c[1]; S.tz = TZS[c[5]]; }
+function setCity(c) { S.lat = c[3]; S.lon = c[4]; S.place = c[0]; S.country = c[1]; S.tz = usableTz(TZS[c[5]]) || tzFor(c[3], c[4]); }
 if (!(typeof S.lat === "number" && isFinite(S.lat) && typeof S.lon === "number" && isFinite(S.lon))) {
   // first visit: start in the biggest city of the browser's own time zone
   let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
-  const c = CROWS.find((r) => TZS[r[5]] === tz);
+  let c = CROWS.find((r) => TZS[r[5]] === tz);
+  if (!c && tz) { const z = canonTz(tz), same = TZS.map((t) => canonTz(t) === z); c = CROWS.find((r) => same[r[5]]); }
   if (c) setCity(c); else Object.assign(S, { lat: 51.478, lon: 0, place: "Greenwich", country: "United Kingdom", tz: "Europe/London" });
 }
 if (!S.tz || !validTz(S.tz)) S.tz = tzFor(S.lat, S.lon);
@@ -426,9 +433,11 @@ const uiFont = '"Barlow Semi Condensed", "Arial Narrow", sans-serif';
 const dispFont = '"Instrument Serif", Georgia, serif';
 
 function drawMoon(x, y, r) {
-  // bright limb faces the sun
-  const s = bod[0]; proj(s.h[0], s.h[1], s.h[2]);
-  const ang = Math.atan2(P.y - y, P.x - x);
+  // the bright limb faces the Sun along the great circle, so step a little way that direction from the Moon itself
+  const m = bod[1].h, s = bod[0].h, d = dot(m, s), v = norm([s[0] - d * m[0], s[1] - d * m[1], s[2] - d * m[2]]);
+  proj(m[0], m[1], m[2]); const x0 = P.x, y0 = P.y;
+  proj(m[0] + v[0] * 1e-3, m[1] + v[1] * 1e-3, m[2] + v[2] * 1e-3);
+  const ang = Math.atan2(P.y - y0, P.x - x0);
   const ph = moonPhase * D; // 0 new, 180 full
   const k = Math.cos(ph); // 1 new .. -1 full
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
@@ -520,17 +529,11 @@ function findCand(p) { return cands.find((c) => c.t === p.t && c.i === p.i) || n
 
 /* ---------- card ---------- */
 const COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
-const dirTxt = (az) => `${Math.round(az)}° ${COMPASS[Math.round(az / 22.5) % 16]}`;
+const dirTxt = (az) => `${Math.round(az) % 360}° ${COMPASS[Math.round(az / 22.5) % 16]}`;
+const altTxt = (alt) => { const a = Math.round(alt); return (a < 0 ? "−" : "") + Math.abs(a) + "°"; };
+const magTxt = (m) => { const r = Math.abs(m).toFixed(1); return "mag " + (m < 0 && +r ? "−" : "") + r; };
 const altaz = (h) => ({ alt: Math.asin(Math.max(-1, Math.min(1, h[2]))) / D, az: (Math.atan2(h[0], h[1]) / D + 360) % 360 });
-function conAt(h) {
-  if (!rot) return null;
-  const hx = h[1], hy = -h[0], hz = h[2];
-  const x = rot[0][0] * hx + rot[0][1] * hy + rot[0][2] * hz;
-  const y = rot[1][0] * hx + rot[1][1] * hy + rot[1][2] * hz;
-  const z = rot[2][0] * hx + rot[2][1] * hy + rot[2][2] * hz;
-  const ra = ((Math.atan2(y, x) / D / 15) + 24) % 24, dec = Math.asin(Math.max(-1, Math.min(1, z))) / D;
-  try { return A.Constellation(ra, dec).name; } catch (e) { return null; }
-}
+function conAt(h) { const c = conSymAt(h); return c && (SKY.full[c.symbol] || c.name); }
 function phaseName(p) {
   if (p < 10 || p > 350) return "New moon"; if (p < 80) return "Waxing crescent"; if (p < 100) return "First quarter";
   if (p < 170) return "Waxing gibbous"; if (p < 190) return "Full moon"; if (p < 260) return "Waning gibbous";
@@ -556,7 +559,7 @@ const R_SUN = 695700, M_SUN = 1.989e30, R_E = 109.2, M_E = 332946; // Earths per
 const KINDS = ["Main-sequence star", "Subgiant", "Giant star", "Bright giant", "Supergiant"];
 const nf = (x, d) => Number(x).toLocaleString([], { maximumFractionDigits: d });
 function sig(x, n) { if (!x) return 0; const p = Math.pow(10, n - 1 - Math.floor(Math.log10(Math.abs(x)))); return Math.round(x * p) / p; }
-function fmtNum(x) { const v = sig(x, x >= 100 ? 3 : 2); return nf(v, v < 1 ? 3 : v < 10 ? 1 : 0); }
+function fmtNum(x) { const v = sig(x, x >= 100 ? 3 : 2); return nf(v, v > 0 && v < 1 ? 1 - Math.floor(Math.log10(v)) : v < 10 ? 1 : 0); }
 function fmtLy(ly) {
   if (!(ly > 0)) return "unknown";
   if (ly >= 1e9) return nf(sig(ly / 1e9, 2), 1) + " billion ly";
@@ -600,7 +603,8 @@ function powerTxt(L) {
   if (L >= 0.67) return "gives off about as much energy as the Sun";
   return `gives off ${Math.round(L * 100)}% of the Sun's energy`;
 }
-const here = () => S.place || "here";
+const MY_PLACE = "My location";
+const here = () => (S.place && S.place !== MY_PLACE ? S.place : "here");
 function riseTxt(dec) {
   const lat = S.lat;
   if (lat >= 0 ? dec > 90 - lat : dec < -90 - lat) return `Never sets from ${here()}`;
@@ -624,10 +628,14 @@ function bestMonth(ra) {
 const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 const sentence = (parts) => { const p = parts.filter(Boolean); return p.length ? p.join(". ") + "." : ""; };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+// from a direction in the local sky (east, north, up) back to J2000 equatorial; the inverse of horOf
+function eqjOf(h) {
+  const hx = h[1], hy = -h[0], hz = h[2];
+  return [0, 1, 2].map((i) => rot[i][0] * hx + rot[i][1] * hy + rot[i][2] * hz);
+}
 function conSymAt(h) {
   if (!rot) return null;
-  const hx = h[1], hy = -h[0], hz = h[2];
-  const x = rot[0][0] * hx + rot[0][1] * hy + rot[0][2] * hz, y = rot[1][0] * hx + rot[1][1] * hy + rot[1][2] * hz, z = rot[2][0] * hx + rot[2][1] * hy + rot[2][2] * hz;
+  const [x, y, z] = eqjOf(h);
   try { return A.Constellation(((Math.atan2(y, x) / D / 15) + 24) % 24, Math.asin(Math.max(-1, Math.min(1, z))) / D); } catch (e) { return null; }
 }
 function seasonHere(s) { if (S.lat >= 0) return s.toLowerCase(); return ({ Winter: "summer", Summer: "winter", Spring: "autumn", Autumn: "spring" }[s] || s.toLowerCase()); }
@@ -768,7 +776,7 @@ function seeTxt(mag) {
 function describeBody(o) {
   const b = bod[o.i], w = WIKI[b.n], con = conAt(b.h) || "";
   const kind = b.n === "Sun" ? "Star · G2 V" : b.n === "Moon" ? "Moon · " + con : b.n === "Pluto" ? "Dwarf planet · " + con : "Planet · " + con;
-  let s1l = "Brightness", s1 = "mag " + b.mag.toFixed(1), fact = BODY_FACTS[b.n] || "";
+  let s1l = "Brightness", s1 = magTxt(b.mag), fact = BODY_FACTS[b.n] || "";
   if (b.n === "Moon") { s1l = "Phase"; s1 = phaseName(moonPhase); fact = `${Math.round((1 - Math.cos(moonPhase * D)) / 2 * 100)}% of the side facing us is lit.`; }
   const sun = b.n === "Sun";
   const parts = [];
@@ -788,7 +796,7 @@ function describeBody(o) {
     s1l, s1, alt: b.alt, az: b.az, fact, meta: sentence(parts) };
 }
 function describeMoon(o) {
-  const m = MOONS[o.i], aa = altaz(m.h);
+  const m = MOONS[o.i], aa = m.h ? altaz(m.h) : { alt: null, az: null };
   return { key: "n" + o.i, kind: "Moon of " + m.p, name: m.n, alias: m.p === "Jupiter" ? "Galilean moon" : "",
     a: [["Distance", fmtLight(m.dist)], ["Size", sizeE(m.r)], ["Mass", massE(m.m)]],
     s1l: "Brightness", s1: "mag " + m.mag, alt: aa.alt, az: aa.az, fact: m.f,
@@ -796,11 +804,14 @@ function describeMoon(o) {
       m.mag < 6 ? "Visible in steady binoculars as a dot beside Jupiter" : m.mag < 9 ? "Needs a small telescope" : m.mag < 12 ? "Needs a telescope of about 15 cm or more" : "Needs a large amateur telescope"]) };
 }
 function describeMinor(o) {
-  const mn = minors[o.i], el = mn.el, aa = altaz(mn.h), con = conAt(mn.h) || "";
+  const mn = minors[o.i], el = mn.el;
+  if (!mn.h) return { key: "k" + o.i, kind: el[1], name: el[0], alias: "", a: [["Distance", "—"], ["Size", sizeE(el[11])], ["Mass", el[12] ? massE(el[12]) : "unknown"]],
+    s1l: "Brightness", s1: "—", alt: null, az: null, fact: MINOR_FACTS[el[0]] || "", meta: "Its position isn't known well enough on this date." };
+  const aa = altaz(mn.h), con = conAt(mn.h) || "";
   const period = el[15] || Math.pow(el[3], 1.5);
   return { key: "k" + o.i, kind: el[1] + (con ? " · " + con : ""), name: el[0], alias: el[1] === "Asteroid" ? "Asteroid belt" : el[3] > 30 ? "Beyond Neptune" : "Asteroid belt",
     a: [["Distance", fmtLight(mn.dist)], ["Size", sizeE(el[11])], ["Mass", el[12] ? massE(el[12]) : "unknown"]],
-    s1l: "Brightness", s1: "mag " + mn.mag.toFixed(1), alt: aa.alt, az: aa.az, fact: MINOR_FACTS[el[0]] || "",
+    s1l: "Brightness", s1: magTxt(mn.mag), alt: aa.alt, az: aa.az, fact: MINOR_FACTS[el[0]] || "",
     meta: sentence([`It orbits the Sun every ${fmtDur(period * 365.25)}`, `Discovered in ${el[13]}`, el[14] ? `${el[14]} known moon${el[14] > 1 ? "s" : ""}` : "",
       `Now ${fmtKm(mn.dist)} away, ${nf(sig(mn.rsun, 3), 1)} times Earth's distance from the Sun`, seeTxt(mn.mag),
       el[3] < 30 && "Position from a simple orbit, good to about a degree"]) };
@@ -980,7 +991,7 @@ function describeDSO(o) {
   const ang = d[5] ? fmtArc(d[5]) + (d[6] && d[6] !== d[5] ? " × " + fmtArc(d[6]) : "") : "";
   return { key: "d" + o.i, kind: type + (con ? " · " + con : ""), name: d[1] || d[0], alias: [d[1] ? d[0] : "", d[14] ? "Caldwell " + d[14] : ""].filter(Boolean).join(" · "),
     a: [["Distance", dist ? (est ? "≈" : "") + (d[15] ? fmtLy(dist) + " to " + fmtLy(d[15]) : fmtLy(dist)) : "unknown"], ["Size", sizeLy >= 1 ? (est ? "≈" : "") + fmtNum(sizeLy) + " ly" : ang ? fmtArc(d[5]) + " wide" : "—"], ["Viewing", viewTxt(mag)]],
-    s1l: "Brightness", s1: mag != null ? "mag " + mag.toFixed(1) : "—", alt: aa.alt, az: aa.az, fact: DFACT[type] || "",
+    s1l: "Brightness", s1: mag != null ? magTxt(mag) : "—", alt: aa.alt, az: aa.az, fact: DFACT[type] || "",
     meta: sentence([ang && (d[5] >= 25 ? `It spans ${nf(sig(d[5] / 31, 2), 1)} times the width of the full Moon` : `It looks ${ang} across`),
       d[13] ? `It is moving ${d[13] > 0 ? "away from" : "towards"} us at ${nf(Math.abs(d[13]), 0)} km/s` : "", est && "Its distance is estimated from that speed, so treat it as rough",
       gal && d[12] && `Hubble type ${d[12]}`, riseTxt(d[4])]) };
@@ -995,12 +1006,20 @@ function describeField(o) {
       "There is nothing to see here without a large telescope and long exposures", riseTxt(f.dec)]) };
 }
 
-let lastKey = "";
+const mesName = (m) => m[1] || m[0];
+function mesAliases(m, mname, alts) {
+  const name = fold(mesName(m)), words = name.split(" ").filter((w) => w.length > 3);
+  // skip Wikipedia's name when it only varies the one shown ("Whirlpool Galaxy" for Whirlpool)
+  const other = words.some((w) => fold(mname).includes(w)) ? "" : mname;
+  return [m[0], other, m[6], ...(alts || [])].filter((x, i, a) => x && fold(x) !== name && a.indexOf(x) === i);
+}
+let lastKey = "", lastObj = "", cardDirty = true;
 function describe(o) {
   if (!o || o.t === "c") {
     const cv3 = o && [cH[o.i * 3], cH[o.i * 3 + 1], cH[o.i * 3 + 2]];
     const aa = altaz(o ? cv3 : F), c = o ? { symbol: CONS[o.i][0], name: CONS[o.i][1] } : conSymAt(F), ci = c && CINFO[c.symbol];
-    const hint = aa.alt < 0 ? (o ? "Its centre is below the horizon." : "The crosshair is below the horizon.") : sunAlt > -6 ? "The Sun is up, so stars aren't visible right now. Tap the clock and choose Tonight at dark." : "";
+    if (!o && c) c.name = SKY.full[c.symbol] || c.name;
+    const hint = aa.alt < 0 ? (o ? "Its centre is below the horizon." : "The crosshair is below the horizon.") : sunAlt > -0.8 ? "The Sun is up, so stars aren't visible right now. Tap the clock and choose Tonight at dark." : sunAlt > -6 ? "It's twilight, so only the brightest stars are visible." : "";
     if (!ci) return { key: "c?", kind: "Sky", name: "—", alias: "", a: [], s1l: "Brightness", s1: "—", alt: aa.alt, az: aa.az, fact: hint, meta: "" };
     const [area, raC, dmin, dmax, count, bi, rank] = ci, bn = bi >= 0 ? starName(bi) : "—";
     return { key: "c" + c.symbol, kind: "Constellation" + (ZODIAC.has(c.symbol) ? " · Zodiac" : ""), name: c.name, alias: MEANING[c.symbol] || "",
@@ -1021,44 +1040,47 @@ function describe(o) {
     const [hip, ly, sp, T, L, R, M, kc, vname, vmin, vmax, wf = 0] = inf;
     const con = (n && SKY.full[n[2]]) || conAt(h) || "", name = starName(i);
     const desig = n && n[0] && n[1] ? n[1] : "";
-    const spec = sp ? sp.replace(/([0-9.])(Iab|Ia|Ib|III|II|IV|V|I)/, "$1 $2") : "";
+    const spec = sp ? sp.replace(/\+?\.{2,}$/, "").replace(/([0-9.])(Iab|Ia|Ib|III|II|IV|V|I)/, "$1 $2") : "";
     const far = ly > 1500, est = (s) => (s === "—" ? s : "≈" + s);
     return { key: "s" + i, kind: (kc >= 0 ? KINDS[kc] : "Star") + (con ? " · " + con : ""), name, alias: [desig, spec].filter(Boolean).join(" · "),
       a: [["Distance", (far ? "≈" : "") + fmtLy(ly)], ["Size", R ? (wf & 1 ? fmtSize(R) : est(fmtSize(R))) : "—"], ["Mass", M ? (wf & 2 ? fmtMass(M) : est(fmtMass(M))) : "—"]],
-      s1l: "Brightness", s1: "mag " + st[i * 4 + 2].toFixed(1), alt: aa.alt, az: aa.az,
+      s1l: "Brightness", s1: magTxt(st[i * 4 + 2]), alt: aa.alt, az: aa.az,
       fact: (n && FACTS[n[0]]) || (st[i * 4 + 2] < 2 ? "One of the brightest stars in the sky." : ""),
       meta: sentence([T && `Its surface is about ${nf(sig(T - 273, 2), 0)} °C, which looks ${colorWord(T)}`, L && cap(powerTxt(L)),
         vname && vmin != null && vmin - vmax > 0.1 && "Its brightness varies", riseTxt(st[i * 4 + 1]),
         far && "Distance, size and mass are rough this far out"]) };
   }
   const m = MES[o.i], h = [mH[o.i * 3], mH[o.i * 3 + 1], mH[o.i * 3 + 2]], aa = altaz(h), mi = MINFO[m[0]], con = conAt(h) || "";
-  if (!mi) return { key: "m" + o.i, kind: TYPE[m[2]] || "Deep-sky object", name: m[1] || m[0], alias: m[0], a: [], s1l: "Brightness", s1: "mag " + m[3], alt: aa.alt, az: aa.az, fact: "", meta: "" };
+  if (!mi) return { key: "m" + o.i, kind: TYPE[m[2]] || "Deep-sky object", name: mesName(m), alias: m[0], a: [], s1l: "Brightness", s1: "mag " + m[3], alt: aa.alt, az: aa.az, fact: "", meta: "" };
   const [mname, mtype, mdist, msize, season, diff, alts, ang] = mi;
   const amax = Math.max(...String(ang).split("×").map((x) => parseFloat(x)));
-  return { key: "m" + o.i, kind: mtype + (con ? " · " + con : ""), name: m[1] || mname, alias: [m[0], m[6], ...(alts || [])].filter(Boolean).join(" · "),
+  return { key: "m" + o.i, kind: mtype + (con ? " · " + con : ""), name: mesName(m), alias: mesAliases(m, mname, alts).join(" · "),
     a: [["Distance", fmtLy(mdist)], ["Size", msize >= 1 ? fmtNum(msize) + " ly" : "—"], ["Viewing", diff]],
     s1l: "Brightness", s1: "mag " + m[3], alt: aa.alt, az: aa.az,
     fact: MESSIER_FACTS[m[0]] || (m[3] <= 6 ? "Visible in binoculars from a dark site." : "Needs binoculars or a telescope and a dark sky."),
     meta: sentence([amax >= 25 ? `It spans ${nf(sig(amax / 31, 2), 1)} times the width of the full Moon` : `It looks ${ang.replace(/'/g, "′")} across`,
       `Best seen in ${seasonHere(season)}`, riseTxt(m[5])]) };
 }
-let cardT = 0;
+let cardT = -1e9;
 function updateCard(force) {
-  const now = performance.now(); if (!force && now - cardT < 180) return; cardT = now;
-  const o = pinned || target, d = describe(o);
-  const k = d.key + d.s1 + Math.round(d.alt * 2) + Math.round(d.az) + (d.a[0] ? d.a[0][1] : "") + d.fact.length;
+  // throttled; cardDirty stays set until the card really matches the view, so the last frame of a drag is never lost
+  const now = performance.now(); if (!force && now - cardT < 180) return; cardT = now; cardDirty = false;
+  const o = pinned || target, d = describe(o), guided = !!(o && goal && goal.t === o.t && goal.i === o.i);
+  const altS = d.alt == null ? "—" : altTxt(d.alt), azS = d.az == null ? "—" : dirTxt(d.az);
+  const k = JSON.stringify([d.key, d.kind, d.name, d.alias, d.a, d.s1l, d.s1, altS, azS, d.fact, d.meta, guided, !o]);
   if (k === lastKey) return; lastKey = k;
   $("kind").textContent = d.kind; $("name").textContent = d.name;
   $("alias").textContent = d.alias; $("alias").hidden = !d.alias;
   $("statsA").hidden = !d.a.length;
   d.a.forEach(([l, v], j) => { $("a" + (j + 1) + "l").textContent = l; $("a" + (j + 1)).textContent = v; $("a" + (j + 1)).title = v; });
   $("s1l").textContent = d.s1l; $("s1").textContent = d.s1; $("s1").title = d.s1;
-  $("s2").textContent = (d.alt >= 0 ? "" : "−") + Math.abs(d.alt).toFixed(0) + "°";
-  $("s3").textContent = dirTxt(d.az);
+  $("s2").textContent = altS;
+  $("s3").textContent = azS;
   $("fact").textContent = d.fact; $("fact").hidden = !d.fact;
   $("meta").textContent = d.meta; $("meta").hidden = !d.meta;
-  $("goBtn").hidden = !o || (goal && goal.t === o.t && goal.i === o.i);
+  $("goBtn").hidden = !o || guided;
   $("photoBtn").hidden = !photoTitles(o);
+  if (d.key !== lastObj) { lastObj = d.key; $("cardText").scrollTop = 0; }
 }
 
 /* ---------- clock & place ---------- */
@@ -1081,7 +1103,10 @@ function fmtClock() {
   $("clock").className = T === null ? "" : "shift";
   $("placeName").textContent = S.place || fmtCoord();
 }
-const placeLine = () => [S.place && S.place + (S.country ? ", " + S.country : ""), fmtCoord(), S.tz.replace(/_/g, " ") + " (" + tzLabel(skyDate.getTime()) + ")"].filter(Boolean).join(" · ");
+const placeLine = () => {
+  const off = tzLabel(skyDate.getTime()), zone = /^Etc\//.test(S.tz) ? off : S.tz.replace(/_/g, " ") + " (" + off + ")"; // "Etc/GMT-5" means UTC+5, so show only the offset
+  return [S.place && S.place + (S.country ? ", " + S.country : ""), fmtCoord(), zone].filter(Boolean).join(" · ");
+};
 
 /* ---------- interaction: drag, pinch, tap ---------- */
 const ptrs = new Map();
@@ -1090,8 +1115,9 @@ cv.addEventListener("pointerdown", (e) => {
   cv.setPointerCapture(e.pointerId);
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (ptrs.size === 1) { downX = e.clientX; downY = e.clientY; moved = false; cv.classList.add("grabbing"); }
-  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); fov0 = V.fov; moved = true; }
+  if (ptrs.size > 1) { startPinch(); moved = true; }
 });
+function startPinch() { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); fov0 = V.fov; }
 cv.addEventListener("pointermove", (e) => {
   const p = ptrs.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y;
@@ -1103,8 +1129,8 @@ cv.addEventListener("pointermove", (e) => {
   }
   if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) moved = true;
   if ((V.mode === "drag" || !gotOri) && moved) {
-    const dpp = V.fov / Math.min(W, H);
-    V.az = (V.az - dx * dpp + 360) % 360;
+    const dpp = 1 / (sc * D); // degrees per pixel at the crosshair, so the sky stays under the finger
+    V.az = (V.az - dx * dpp / Math.max(0.15, Math.cos(V.alt * D)) + 720) % 360;
     V.alt = Math.max(-89, Math.min(89, V.alt + dy * dpp));
     dirty = true;
   }
@@ -1112,7 +1138,7 @@ cv.addEventListener("pointermove", (e) => {
 const up = (e) => {
   const wasTap = ptrs.size === 1 && !moved;
   ptrs.delete(e.pointerId);
-  if (ptrs.size < 2) pinch0 = 0;
+  if (ptrs.size < 2) pinch0 = 0; else startPinch();
   if (!ptrs.size) cv.classList.remove("grabbing");
   if (wasTap && e.type === "pointerup") tap(e.clientX, e.clientY);
 };
@@ -1203,7 +1229,8 @@ function onOri(e) {
 function stepOri(now) {
   if (V.mode !== "point" || !tgtF || !pF) { lastFrameT = now; return; }
   const dt = Math.min(0.1, Math.max(0.001, (now - lastFrameT) / 1000)); lastFrameT = now;
-  const err = Math.acos(Math.max(-1, Math.min(1, dot(pF, tgtF)))) / D;
+  const ang = (a, b) => Math.acos(Math.max(-1, Math.min(1, dot(a, b)))) / D;
+  const err = Math.max(ang(pF, tgtF), ang(norm(pU), norm(tgtU))); // where it points, and how it is rolled
   let k = 1 - Math.exp(-dt / (0.02 + 0.16 * Math.exp(-err)));
   const maxStep = 300 * dt; // never swing faster than 300°/s, so a late burst of events can't make the view lurch
   if (err * k > maxStep) k = maxStep / err;
@@ -1214,14 +1241,26 @@ function stepOri(now) {
   lastTh = th;
 }
 // Motion permission is asked at most once per visit. iOS needs a tap for it; other phones grant it silently.
-let motionOK = null;
+let motionOK = null, motionAsk = null;
 const MOTION_NEEDS_TAP = !!(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function");
 async function askMotion() {
   if (motionOK !== null) return motionOK;
-  if (MOTION_NEEDS_TAP) {
-    try { motionOK = (await DeviceOrientationEvent.requestPermission()) === "granted"; } catch (e) { motionOK = false; }
-  } else motionOK = !!window.DeviceOrientationEvent;
-  return motionOK;
+  if (!MOTION_NEEDS_TAP) return (motionOK = !!window.DeviceOrientationEvent);
+  // one tap can get here twice (the first-tap listener and the button under it), so both share one request
+  if (!motionAsk) motionAsk = DeviceOrientationEvent.requestPermission().then((r) => (motionOK = r === "granted"), () => false).finally(() => (motionAsk = null));
+  return motionAsk;
+}
+// keep the screen on in Point mode; the browser drops the lock whenever the page is hidden, so it is taken again on return
+let wakeBusy = false;
+async function keepAwake() {
+  if (V.mode !== "point" || wakeLock || wakeBusy || document.hidden || !navigator.wakeLock) return;
+  wakeBusy = true;
+  try {
+    const l = await navigator.wakeLock.request("screen");
+    if (V.mode !== "point") l.release();
+    else { wakeLock = l; l.addEventListener("release", () => { if (wakeLock === l) wakeLock = null; }); }
+  } catch (e) {}
+  wakeBusy = false;
 }
 async function enterPoint(explicit = true) {
   const ok = await askMotion();
@@ -1238,7 +1277,7 @@ async function enterPoint(explicit = true) {
     if (explicit) failPoint("No compass or tilt data reached the app here. Point mode needs a phone and the app opened directly in its browser over https.");
     else setMode("drag");
   }, 2500);
-  try { if (navigator.wakeLock && !wakeLock) wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {}
+  keepAwake();
 }
 function failPoint(msg) {
   setMode("drag"); toast(msg);
@@ -1247,6 +1286,7 @@ function setMode(m) {
   V.mode = m;
   $("modeDrag").setAttribute("aria-pressed", m === "drag"); $("modePoint").setAttribute("aria-pressed", m === "point");
   $("alignBtn").hidden = m !== "point";
+  if (m === "drag") clearTimeout(oriTimer);
   if (m === "drag" && camOn) stopCam();
   if (m === "drag" && F) { // keep looking where the phone pointed
     const aa = altaz(F); V.az = aa.az; V.alt = Math.max(-89, Math.min(89, aa.alt));
@@ -1278,7 +1318,19 @@ function releaseCam() {
   camStream = null;
   if (!camOn) $("cam").srcObject = null;
 }
+let camBusy = false;
 async function startCam() {
+  if (camBusy) return; // a second tap while the camera is still opening would open it twice
+  camBusy = true;
+  try { await openCam(); } finally { camBusy = false; }
+}
+function camError(e) {
+  const n = e && e.name;
+  return n === "NotAllowedError" ? "Camera access was refused. Allow the camera for this site in your browser settings, then tap the camera button again."
+    : n === "NotReadableError" ? "The camera is in use by another app. Close that app, then tap the camera button again."
+    : n === "NotFoundError" ? "No camera was found on this device." : CAM_MSG;
+}
+async function openCam() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast(CAM_MSG);
   await enterPoint(); // asks for motion access while the tap still counts (only the first time)
   if (V.mode !== "point") return;
@@ -1288,8 +1340,9 @@ async function startCam() {
     try {
       camStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
     } catch (e) {
-      return toast(e && e.name === "NotAllowedError" ? "Camera access was refused. Allow the camera for this site in your browser settings, then tap the camera button again." : CAM_MSG);
+      return toast(camError(e));
     }
+    camStream.getVideoTracks().forEach((t) => (t.onended = () => { if (camOn && !document.hidden) stopCam(); })); // taken away by the system: back to the drawn sky
   }
   if (V.mode !== "point") { releaseCam(); return; }
   const v = $("cam");
@@ -1297,6 +1350,7 @@ async function startCam() {
   if (v.srcObject !== camStream) v.srcObject = camStream;
   v.hidden = false;
   try { await v.play(); } catch (e) {}
+  if (V.mode !== "point") { v.hidden = true; releaseCam(); return; } // Drag was chosen while the camera was opening
   camOn = true; fovBeforeCam = V.fov; V.fov = S.camFov || 40;
   if (S.camFov == null && v.videoWidth) V.fov = autoCamFov();
   $("camBtn").setAttribute("aria-pressed", true);
@@ -1309,23 +1363,32 @@ function stopCam() {
   camOn = false; $("camBtn").setAttribute("aria-pressed", false); dirty = true;
   clearTimeout(camRelease); camRelease = setTimeout(releaseCam, 120000);
 }
-document.addEventListener("visibilitychange", () => { if (document.hidden && !camOn) releaseCam(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { if (!camOn) releaseCam(); return; }
+  keepAwake();
+  if (!camOn) return;
+  if (camLive()) $("cam").play().catch(() => {}); // phones pause the picture while the page is in the background
+  else { stopCam(); startCam(); }
+});
 $("camBtn").onclick = () => (camOn ? stopCam() : startCam());
 $("alignBtn").onclick = () => {
   // the user has a real bright object in the crosshair: snap the compass so the map agrees
+  if (!gotOri) return toast("Point mode isn't following your phone yet.");
   const aim = altaz(F);
   let best = null, bs = 1e9;
-  const consider = (h, mag, name) => {
+  const chosen = (t, i) => [pinned, goal].some((g) => g && g.t === t && g.i === i); // an object the user picked wins over a brighter neighbour
+  const consider = (h, mag, name, t, i) => {
     const d = Math.acos(Math.max(-1, Math.min(1, dot(h, F)))) / D;
-    if (d > 25) return;
-    const s = d + 4 * mag;
+    // only the heading gets corrected, so the object must already be at about the right height
+    if (d > 25 || Math.abs(altaz(h).alt - aim.alt) > 12) return;
+    const s = chosen(t, i) ? -1e6 : d + 4 * mag;
     if (s < bs) { bs = s; best = { h, name }; }
   };
-  bod.forEach((b) => { if (b.n !== "Sun" && b.alt > -2) consider(b.h, b.n === "Moon" ? -12 : b.mag, b.n === "Moon" ? "the Moon" : b.n); });
+  bod.forEach((b, i) => { if (b.n !== "Sun" && b.alt > -2 && b.mag < 6) consider(b.h, b.n === "Moon" ? -12 : b.mag, b.n === "Moon" ? "the Moon" : b.n, "b", i); });
   for (let i = 0; i < NS && st[i * 4 + 2] < 2.6; i++) {
     if (sH[i * 3 + 2] < -0.03) continue;
     const n = NAMES[i];
-    consider([sH[i * 3], sH[i * 3 + 1], sH[i * 3 + 2]], st[i * 4 + 2], (n && (n[0] || n[1])) || "a bright star");
+    consider([sH[i * 3], sH[i * 3 + 1], sH[i * 3 + 2]], st[i * 4 + 2], (n && (n[0] || n[1])) || "a bright star", "s", i);
   }
   if (!best) return toast("There's no bright star or planet within 25° of the crosshair. Aim at the brightest thing you can see and try again.");
   const ta = altaz(best.h);
@@ -1346,7 +1409,11 @@ $("redBtn").onclick = () => { S.red = !S.red; applyRed(); save(); };
 /* ---------- sheets ---------- */
 const openS = (id) => { document.querySelectorAll(".scrim").forEach((s) => (s.hidden = s.id !== id)); };
 const closeS = (id) => { $(id).hidden = true; };
-document.querySelectorAll(".scrim").forEach((s) => s.addEventListener("pointerdown", (e) => { if (e.target === s) closeS(s.id); }));
+document.querySelectorAll(".scrim").forEach((s) => {
+  // close on click, not on pointerdown: otherwise the same tap also presses the button behind the sheet
+  let down = null; s.addEventListener("pointerdown", (e) => (down = e.target));
+  s.addEventListener("click", (e) => { if (e.target === s && down === s) closeS(s.id); });
+});
 document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => closeS(b.closest(".scrim").id)));
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll(".scrim").forEach((s) => (s.hidden = true)); });
 document.querySelectorAll(".sheet").forEach((f) => f.addEventListener("submit", (e) => e.preventDefault()));
@@ -1358,12 +1425,13 @@ const guideCol = () => (S.red ? "#ff5a3c" : "#9dffb0"), guideGlow = () => (S.red
 let goal = null; // { t, i } like pinned; t "c" is a constellation
 const segCon = new Int16Array(NL / 2).fill(-1);
 (function () {
-  const idx = {}; CONS.forEach((c, i) => (idx[c[0]] = i));
+  const idx = {}; CONS.forEach((c, i) => (idx[c[0]] = idx[c[0]] || []).push(i)); // Serpens has two entries, Caput and Cauda
   for (let k = 0; k < NL / 2; k++) {
     const a = k * 6, x = lEq[a] + lEq[a + 3], y = lEq[a + 1] + lEq[a + 4], z = lEq[a + 2] + lEq[a + 5];
     try {
       const c = A.Constellation(((Math.atan2(y, x) / D / 15) + 24) % 24, Math.atan2(z, Math.hypot(x, y)) / D);
-      if (c && idx[c.symbol] != null) segCon[k] = idx[c.symbol];
+      const near = (i) => x * cEq[i * 3] + y * cEq[i * 3 + 1] + z * cEq[i * 3 + 2];
+      if (c && idx[c.symbol]) segCon[k] = idx[c.symbol].reduce((a, b) => (near(b) > near(a) ? b : a));
     } catch (e) { /* leave unassigned */ }
   }
 })();
@@ -1385,7 +1453,7 @@ function goalName(g) {
   switch (g.t) {
     case "c": return CONS[g.i][1];
     case "s": return starName(g.i);
-    case "m": return MES[g.i][1] || MES[g.i][0];
+    case "m": return mesName(MES[g.i]);
     case "d": return DS[g.i][1] || DS[g.i][0];
     case "f": return DF[g.i].name;
     case "b": return bod[g.i].n;
@@ -1407,7 +1475,7 @@ function drawGuide() {
   ctx.save();
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   const GREEN = guideCol(), glow = guideGlow(), pulse = S.red ? 0.75 + 0.25 * Math.sin(performance.now() / 350) : 1;
-  dirty = true; // keep animating the pulse while guiding
+  if (S.red) dirty = true; // keep animating the pulse; the green guide is still, so it doesn't need a redraw every frame
   if (goal.t === "c") {
     ctx.strokeStyle = GREEN; ctx.lineWidth = (S.red ? 4.2 : 3.4) * pulse; ctx.shadowColor = glow; ctx.shadowBlur = 6;
     ctx.beginPath();
@@ -1440,7 +1508,7 @@ function drawGuide() {
   ctx.restore();
 }
 function setGoal(g) { goal = g; if (g) { pinned = { t: g.t, i: g.i }; } dirty = true; updateCard(true); }
-$("guideStop").onclick = () => { goal = null; dirty = true; };
+$("guideStop").onclick = () => { goal = null; dirty = true; updateCard(true); };
 $("goBtn").onclick = () => { const o = pinned || target; if (o) setGoal({ t: o.t, i: o.i }); };
 
 /* ---------- photo: fetched from Wikipedia when the photo button is tapped ---------- */
@@ -1454,7 +1522,8 @@ function photoTitles(o) {
     case "n": { const n = MOONS[o.i].n; return [n + " (moon)", n]; }
     case "k": { const n = minors[o.i].el[0]; return [MINOR_WIKI[n] || n]; }
     case "m": { const m = MES[o.i]; return uniq(["Messier " + m[0].slice(1), m[1]]); }
-    case "d": { const d = DS[o.i]; return uniq([d[1], d[0]]); }
+    // catalogue number first: names like "Eyes" or "Guitar" lead to unrelated articles
+    case "d": { const d = DS[o.i], num = /^(NGC|IC) /.test(d[0]) ? d[0] : ""; return uniq([num, d[14] ? "Caldwell " + d[14] : "", d[1], d[0]]); }
     case "f": return [DF[o.i].name];
   }
   return null; // stars and constellations have no photo button
@@ -1469,7 +1538,7 @@ async function fetchPhoto(titles) {
       if (!r.ok) return "net";
       j = await r.json();
     } catch (e) { return "net"; }
-    if (!j || j.type === "disambiguation") continue;
+    if (!j || j.type === "disambiguation" || /^Lists? of /.test(j.title)) continue; // minor NGC numbers redirect to a list with someone else's picture
     const th = j.thumbnail || j.originalimage; if (!th) continue;
     const big = j.originalimage && j.originalimage.width >= 500 && /\/\d+px-/.test(th.source) ? th.source.replace(/\/\d+px-/, "/500px-") : th.source;
     return { src: th.source, big, title: j.title || t, page: (j.content_urls && j.content_urls.desktop && j.content_urls.desktop.page) || "https://en.wikipedia.org/wiki/" + encodeURIComponent(t.replace(/ /g, "_")) };
@@ -1480,7 +1549,7 @@ let photoSeq = 0;
 $("photoBtn").onclick = async () => {
   const o = pinned || target, c = photoTitles(o); if (!c) return;
   const seq = ++photoSeq, key = c.join("|"), img = $("photoImg"), msg = $("photoMsg"), cr = $("photoCredit");
-  $("photoName").textContent = $("name").textContent;
+  $("photoName").textContent = describe(o).name;
   img.hidden = true; img.removeAttribute("src"); cr.hidden = true; msg.hidden = false; msg.textContent = "Loading photo…";
   openS("photoScrim");
   let r = PHOTOS.get(key);
@@ -1498,27 +1567,35 @@ $("photoBtn").onclick = async () => {
 
 /* find: search the sky by name */
 let FIND = null;
+const GREEK = { α: "alpha", β: "beta", γ: "gamma", δ: "delta", ε: "epsilon", ζ: "zeta", η: "eta", θ: "theta", ι: "iota", κ: "kappa", λ: "lambda", μ: "mu", ν: "nu", ξ: "xi", ο: "omicron", π: "pi", ρ: "rho", σ: "sigma", τ: "tau", υ: "upsilon", φ: "phi", χ: "chi", ψ: "psi", ω: "omega" };
+const spellGreek = (d) => { const m = /^([α-ω])\d* (.+)$/.exec(d || ""); return m && GREEK[m[1]] ? GREEK[m[1]] + " " + m[2] : ""; }; // "α1 Centauri" -> "alpha Centauri"
+// "Messier 31", "M 31", "NGC7000" and "C 14" the way the catalogues write them
+const catQuery = (q) => q.replace(/^(?:messier|m)\s*(\d+)$/, "m$1").replace(/^(ngc|ic)\s*(\d+)/, "$1 $2").replace(/^(?:caldwell|c)\s*(\d+)$/, "caldwell $1");
 function buildFind() {
-  const out = [], add = (name, sub, t, i, extra) => { if (name) out.push({ name, sub, t, i, k: fold(name + " " + (extra || "")) }); };
-  CONS.forEach((c, i) => add(c[1], "Constellation", "c", i, c[0]));
+  // ids: other names that count as an exact match ("M1", "NGC 1952", "Alpha Centauri")
+  const out = [], add = (name, sub, t, i, ids = []) => {
+    if (!name) return;
+    const f = ids.filter(Boolean).map(fold); out.push({ name, sub, t, i, n: fold(name), ids: f, k: [fold(name), ...f].join(" ") });
+  };
+  CONS.forEach((c, i) => add(c[1], "Constellation", "c", i, [c[0], SKY.full[c[0]]]));
   bod.forEach((b, i) => add(b.n, b.n === "Sun" || b.n === "Moon" ? "Sky" : b.n === "Pluto" ? "Dwarf planet" : "Planet", "b", i));
   minors.forEach((m, i) => add(m.el[0], "Dwarf planet or asteroid", "k", i));
   MOONS.forEach((m, i) => add(m.n, "Moon of " + m.p, "n", i));
-  for (let i = 0; i < NS; i++) { const n = NAMES[i]; if (n && (n[0] || n[1])) add(n[0] || n[1], "Star" + (n[0] && n[1] ? " · " + n[1] : ""), "s", i, n[1] || ""); }
-  MES.forEach((m, i) => add(m[1] || m[0], "Messier " + m[0].replace(/^M\s*/, "M"), "m", i, m[0]));
-  DS.forEach((o, i) => add(o[1] || o[0], "Deep-sky · " + (DTYPE[o[2]] || o[2]), "d", i, o[0] + (o[2] === "BH" ? " black hole galactic centre center milky way supermassive" : "")));
+  for (let i = 0; i < NS; i++) { const n = NAMES[i]; if (n && (n[0] || n[1])) add(n[0] || n[1], "Star" + (n[0] && n[1] ? " · " + n[1] : ""), "s", i, [n[1], spellGreek(n[1])]); }
+  MES.forEach((m, i) => { const mi = MINFO[m[0]] || []; add(mesName(m), "Messier " + m[0], "m", i, [m[0], m[6], mi[0], ...(mi[6] || [])]); });
+  DS.forEach((o, i) => add(o[1] || o[0], "Deep-sky · " + (DTYPE[o[2]] || o[2]), "d", i, [o[0], o[14] && "Caldwell " + o[14], o[2] === "BH" && "black hole galactic centre center milky way supermassive"]));
   DF.forEach((o, i) => add(o.name, "Deep field", "f", i));
   return out;
 }
 function findMatches(q) {
   if (!FIND) FIND = buildFind();
-  const qn = fold(q).trim(); if (qn.length < 1) return [];
+  const qn = catQuery(fold(q).trim().replace(/\s+/g, " ")); if (qn.length < 1) return [];
   const sc2 = [];
   for (const e of FIND) {
-    const n = fold(e.name), s = n === qn ? 0 : n.startsWith(qn) ? 1 : (" " + e.k).includes(" " + qn) ? 2 : e.k.includes(qn) ? 3 : -1;
+    const s = e.n === qn || e.ids.includes(qn) ? 0 : e.n.startsWith(qn) ? 1 : (" " + e.k).includes(" " + qn) ? 2 : e.k.includes(qn) ? 3 : -1;
     if (s >= 0) sc2.push([s, e]);
   }
-  sc2.sort((a, b) => a[0] - b[0] || a[1].name.length - b[1].name.length);
+  sc2.sort((a, b) => a[0] - b[0] || (a[0] ? a[1].name.length - b[1].name.length : 0)); // exact matches stay in list order, stars brightest first
   return sc2.slice(0, 10).map((x) => x[1]);
 }
 function renderFind() {
@@ -1547,13 +1624,13 @@ function openLoc() {
 }
 function applyPlace() { save(); updateSky(); fmtClock(); closeS("locScrim"); }
 function search(q) {
-  const parts2 = fold(q).split(",").map((s) => s.trim()), qn = parts2[0], qc = parts2[1] || "";
+  const parts2 = foldCity(q).split(",").map((s) => s.trim()), qn = parts2[0], qc = parts2[1] || "";
   if (qn.length < 2) return [];
   const out = [];
-  for (let i = 0; i < CROWS.length && out.length < 400; i++) {
-    const n = CN[i][0];
-    let s = n.startsWith(qn) ? 0 : (" " + n).includes(" " + qn) || n.includes("-" + qn) ? 1 : n.includes(qn) ? 2 : CN[i][1].startsWith(qn) ? 3 : -1;
-    if (s < 0 || (qc && !CN[i][1].startsWith(qc))) continue;
+  for (let i = 0; i < CROWS.length; i++) {
+    const [n, country, region] = CN[i];
+    const s = n === qn ? 0 : n.startsWith(qn) ? 1 : (" " + n).includes(" " + qn) ? 2 : n.includes(qn) ? 3 : country.startsWith(qn) ? 4 : -1;
+    if (s < 0 || (qc && !country.startsWith(qc) && !region.startsWith(qc))) continue;
     out.push([s, i]);
   }
   out.sort((a, b) => a[0] - b[0] || a[1] - b[1]); // rows are already in population order
@@ -1568,7 +1645,7 @@ function renderResults() {
     const nb = document.createElement("b"), sp = document.createElement("span");
     b.type = "button"; b.className = "res";
     nb.textContent = c[0];
-    const region = c[2] && !fold(c[2]).includes(CN[i][0]) ? c[2] : "";
+    const region = c[2] && !CN[i][2].includes(CN[i][0]) ? c[2] : "";
     sp.textContent = [region, c[1]].filter(Boolean).join(", ");
     b.append(nb, sp); b.onclick = () => { setCity(c); applyPlace(); };
     li.append(b); ul.append(li);
@@ -1593,7 +1670,7 @@ $("geoBtn").onclick = () => {
       $("geoBtn").textContent = "Use my location";
       let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
       S.lat = +p.coords.latitude.toFixed(4); S.lon = +p.coords.longitude.toFixed(4);
-      S.place = "My location"; S.country = ""; S.tz = tz && validTz(tz) ? tz : tzFor(S.lat, S.lon);
+      S.place = MY_PLACE; S.country = ""; S.tz = tz && validTz(tz) ? tz : tzFor(S.lat, S.lon);
       applyPlace();
     }, fail, { timeout: 8000, maximumAge: 600000 });
   } catch (e) { fail(); }
@@ -1602,10 +1679,14 @@ $("placeBtn").onclick = openLoc;
 
 /* time */
 const curWall = () => (T === null ? utcToWall(Date.now()) : T);
-function night() {
-  // the night that contains the chosen moment: search forward from the preceding local noon
-  const w = curWall(), day = Math.floor(w / 864e5) * 864e5;
-  const noon = day + 12 * 36e5 - (w - day < 12 * 36e5 ? 864e5 : 0);
+// the night that contains the chosen moment, or the coming one once the Sun is up (afterDawn: once it stops being fully dark)
+function night(afterDawn) {
+  const w = curWall(), day = Math.floor(w / 864e5) * 864e5, noon = day + 12 * 36e5;
+  if (w >= noon) return nightFrom(noon);
+  const n = nightFrom(noon - 864e5), end = (afterDawn && n.dawn) || n.rise;
+  return (end != null ? wallToUtc(w) >= end : w - day >= 6 * 36e5) ? nightFrom(noon) : n;
+}
+function nightFrom(noon) { // search forward from a local noon
   const obs = new A.Observer(S.lat, S.lon, 0), t0 = A.MakeTime(new Date(wallToUtc(noon)));
   const ms = (x) => (x ? x.date.getTime() : null), at = (m) => A.MakeTime(new Date(m));
   const q = (f) => { try { return ms(f()); } catch (e) { return null; } };
@@ -1616,13 +1697,13 @@ function night() {
   const rise = q(() => A.SearchRiseSet("Sun", obs, +1, set ? at(set) : t0, 1));
   let noonAlt = 0;
   try { const e = A.Equator("Sun", t0, obs, true, true); noonAlt = A.Horizon(t0, obs, e.ra, e.dec).altitude; } catch (e) {}
-  return { set, dark, naut, dawn, rise, noonAlt };
+  return { set, dark, naut, dawn, rise, noonAlt, noon };
 }
 function fillTime() {
   const w = new Date(curWall());
   $("fDate").value = `${String(w.getUTCFullYear()).padStart(4, "0")}-${pad(w.getUTCMonth() + 1)}-${pad(w.getUTCDate())}`;
   $("fTime").value = `${pad(w.getUTCHours())}:${pad(w.getUTCMinutes())}`;
-  $("tzNote").textContent = `Local time in ${S.place || fmtCoord()}, ${tzLabel(skyDate.getTime())}.` + (T === null ? " Following the clock live." : "");
+  $("tzNote").textContent = `Local time ${S.place === MY_PLACE ? "here" : "in " + (S.place || fmtCoord())}, ${tzLabel(skyDate.getTime())}.` + (T === null ? " Following the clock live." : "");
   $("liveBtn").setAttribute("aria-pressed", T === null);
   const n = night();
   if (!n.set && !n.rise) {
@@ -1641,16 +1722,17 @@ function setWall(w) {
 function readInputs() {
   const d = $("fDate").value.split("-").map(Number), t = ($("fTime").value || "00:00").split(":").map(Number);
   if (d.length !== 3 || d.some((x) => !isFinite(x))) return;
+  if (d[0] < 1000 && document.activeElement === $("fDate")) return; // still typing the year: 1, 19, 198, 1987
   const w = new Date(0); w.setUTCFullYear(d[0], d[1] - 1, d[2]); w.setUTCHours(t[0] || 0, t[1] || 0, 0, 0);
   setWall(w.getTime());
 }
 $("fDate").onchange = readInputs; $("fTime").onchange = readInputs;
+$("fDate").onblur = () => { const y = parseInt($("fDate").value, 10); if (!(y >= 1000 && y <= 2999)) { if (y) toast("Pick a date between the years 1000 and 2999."); fillTime(); } };
 document.querySelectorAll("[data-step]").forEach((b) => (b.onclick = () => setWall(curWall() + +b.dataset.step * 60000)));
 $("liveBtn").onclick = () => { T = null; updateSky(); fmtClock(); fillTime(); };
 $("duskBtn").onclick = () => {
-  const n = night(), t = n.dark || n.naut || (n.set != null ? n.set + 36e5 : null);
-  const w = curWall(), day = Math.floor(w / 864e5) * 864e5 - (w % 864e5 < 12 * 36e5 ? 864e5 : 0);
-  setWall(t != null ? Math.ceil(utcToWall(t) / 3e5) * 3e5 : day + 22 * 36e5);
+  const n = night(true), t = n.dark || n.naut || (n.set != null ? n.set + 36e5 : null);
+  setWall(t != null ? Math.ceil(utcToWall(t) / 3e5) * 3e5 : n.noon + 10 * 36e5);
 };
 $("timeBtn").onclick = () => { fillTime(); openS("timeScrim"); };
 
@@ -1669,25 +1751,38 @@ function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = fals
 
 /* ---------- loop ---------- */
 window.addEventListener("resize", resize);
-resize(); applyRed(); updateSky(); fmtClock(); setCardMode(S.cardMode);
+resize(); applyRed(); updateSky(); fmtClock(); setCardMode(S.cardMode); cardT = -1e9; // the first card came before the first drawing
 if (window.DeviceOrientationEvent && window.matchMedia && matchMedia("(pointer: coarse)").matches) {
   if (MOTION_NEEDS_TAP) {
     // iOS: show Point as chosen, and ask for motion access on the first tap anywhere
     setMode("point");
-    toast("Tap anywhere to let the map follow your phone.");
+    const stopAsking = () => { document.removeEventListener("click", first, true); document.removeEventListener("touchend", first, true); };
     const first = (e) => {
-      document.removeEventListener("click", first, true); document.removeEventListener("touchend", first, true);
+      stopAsking();
       if (e.target.closest && e.target.closest("#modeDrag")) return;
       if (V.mode === "point" && motionOK === null) enterPoint(true);
     };
     document.addEventListener("click", first, true); document.addEventListener("touchend", first, true);
+    // already allowed (Android, or a reload on iOS): no tap needed. iOS refuses this silently until there is one.
+    DeviceOrientationEvent.requestPermission().then((r) => r === "granted", () => false).then((ok) => {
+      if (motionOK !== null || motionAsk) return;
+      if (ok) { stopAsking(); motionOK = true; if (V.mode === "point") enterPoint(false); }
+      else if (V.mode === "point") toast("Tap anywhere to let the map follow your phone.");
+    });
   } else enterPoint(false);
 }
-setInterval(() => { if (T === null) { updateSky(); fmtClock(); } }, 5000);
+setInterval(() => {
+  if (T !== null) return;
+  // zoomed in, the sky's own turning would carry a planet out of view within seconds, so Drag mode keeps the same stars in the crosshair
+  const hold = V.mode === "drag" && V.fov < 10 ? eqjOf(F) : null;
+  updateSky(); fmtClock();
+  if (hold) { const aa = altaz(horOf(hold[0], hold[1], hold[2])); V.az = aa.az; V.alt = Math.max(-89, Math.min(89, aa.alt)); }
+}, 5000);
 function loop(t) {
+  requestAnimationFrame(loop); // first, so an error in one frame can't freeze the map
   stepOri(t || performance.now());
-  if (dirty) { dirty = false; draw(); updateCard(); }
-  requestAnimationFrame(loop);
+  if (dirty) { dirty = false; draw(); cardDirty = true; }
+  if (cardDirty) updateCard();
 }
 // redraw once fonts arrive so labels use the right face
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => (dirty = true));
