@@ -2379,10 +2379,85 @@ function listRow(pic, title, sub, right, rightSub, onTap) {
   b.append(i, m, r); b.onclick = onTap; li.append(b);
   return li;
 }
+
+/* ---------- the weather ---------- */
+// Hourly forecast for the coming week from Open-Meteo (free for non-commercial use, no key). Asked for only when a list opens, at most once
+// an hour, for the place rounded to 0.1° (some 10 km); the last one is kept on the phone and serves for a day
+const WX_URL = "https://api.open-meteo.com/v1/forecast?hourly=cloud_cover,visibility,temperature_2m,wind_speed_10m&timeformat=unixtime&past_days=1&forecast_days=8";
+const wxPlace = () => [S.lat, S.lon].map((x) => (Math.round(x * 10) / 10 + 0).toFixed(1)).join();
+let wx = null, wxAsked = "", wxState = ""; // wx: { place, at, t0, cloud, vis, temp, wind }, one value per hour from t0; wxState: "", "asking" or "failed"
+const wxGood = (w) => !!w && w.place === wxPlace() && Math.abs(Date.now() - w.at) < 864e5;
+try { const w = JSON.parse(localStorage.getItem("nightglass-weather")); if (w && isFinite(w.t0) && [w.cloud, w.vis, w.temp, w.wind].every(Array.isArray)) wx = w; } catch (e) { /* damaged: treated as missing */ }
+async function loadWeather() {
+  const place = wxPlace(), fresh = wxGood(wx) && Date.now() - wx.at < 36e5; if (fresh || wxAsked === place) return;
+  wxAsked = place; wxState = "asking";
+  try {
+    const [lat, lon] = place.split(","), r = await fetch(`${WX_URL}&latitude=${lat}&longitude=${lon}`, { signal: AbortSignal.timeout ? AbortSignal.timeout(15e3) : undefined }); if (!r.ok) throw 0;
+    const h = (await r.json()).hourly; if (!h.time.length || h.time.length !== h.cloud_cover.length) throw 0;
+    if (place === wxPlace()) {
+      wx = { place, at: Date.now(), t0: h.time[0] * 1000, cloud: h.cloud_cover, vis: h.visibility || [], temp: h.temperature_2m || [], wind: h.wind_speed_10m || [] };
+      try { localStorage.setItem("nightglass-weather", JSON.stringify(wx)); } catch (e) {}
+    }
+    wxState = "";
+  } catch (e) { if (place === wxPlace()) wxState = "failed"; }
+  if (wxAsked === place) wxAsked = "";
+  redrawSky();
+}
+// cloud cover of a night by the hour, fog counting as full cover: { from, to, dark: [start, end], hours: [{ t, cover, fog }], text }
+function skyOver(n) {
+  const h = 36e5, noon = wallToUtc(n.noon), off = tzOff(noon, S.tz), up = !n.set && !n.rise && n.noonAlt > 0;
+  const from = n.set ? Math.floor((n.set + off) / h) * h - off : noon + (up ? 6 : 0) * h, to = n.rise ? Math.ceil((n.rise + off) / h) * h - off : noon + (up ? 18 : 24) * h;
+  const dark = n.dark ? [n.dark, n.dawn || to] : [n.set || from, n.rise || to], out = { from, to, dark, hours: [], text: "" };
+  if (!wxGood(wx)) return out;
+  for (let k = Math.max(0, Math.ceil((from - h / 2 - wx.t0) / h)); wx.t0 + k * h < to + h / 2 && k < wx.cloud.length; k++) {
+    if (wx.cloud[k] == null) continue;
+    const fog = wx.vis[k] != null && wx.vis[k] < 1500; out.hours.push({ t: wx.t0 + k * h, k, fog, cover: fog ? 100 : wx.cloud[k] });
+  }
+  const start = Math.max(dark[0], skyMs()), left = out.hours.filter((x) => x.t > start - h / 2 && x.t < dark[1] + h / 2); // the dark hours still to come
+  if (!left.length || left.length < (dark[1] - start) / h - 1) return out;
+  let run = [0, 0], a = 0; // the longest clear spell
+  left.forEach((x, i) => { if (x.cover > 30) a = i + 1; else if (i + 1 - a > run[1] - run[0]) run = [a, i + 1]; });
+  const first = run[0] === 0, last = run[1] === left.length;
+  if (first && last) out.text = "Clear";
+  else if (run[1] - run[0] >= 3) out.text = first ? "Clear until " + hm(left[run[1] - 1].t) : last ? "Clear from " + hm(left[run[0]].t) : `Clear ${hm(left[run[0]].t)} to ${hm(left[run[1] - 1].t)}`;
+  else out.text = left.filter((x) => x.fog).length * 2 > left.length ? "Fog" : mean(left, (x) => x.cover) > 70 ? "Cloudy" : "Partly cloudy";
+  return out;
+}
+const mean = (list, f) => { const v = list.map(f).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+function fillSky(box, n) {
+  const o = skyOver(n), near = o.to > Date.now() - 864e5 && o.from < Date.now() + 7 * 864e5, top = el("div", "cols"), low = el("div", "cols"), left = o.hours.filter((x) => x.t > o.dark[0] - 18e5 && x.t < o.dark[1] + 18e5);
+  const say = o.text || (!near || o.hours.length ? "" : wxState === "failed" ? "Clouds need a connection" : "");
+  top.append(say ? el(o.text ? "b" : "span", "", say) : "", el("span", "", n.dark ? `Dark ${hm(n.dark)} to ${hm(n.dawn)}` : n.set || n.rise ? "Never fully dark" : n.noonAlt > 0 ? "Sun up all night" : "Sun down all day"));
+  if (top.children.length < 2) top.prepend(el("b"));
+  const temp = mean(left, (x) => wx.temp[x.k]), wind = mean(left, (x) => wx.wind[x.k]);
+  low.append(el("span", "", [temp != null && `${String(Math.round(temp)).replace("-", "−")} °C`, wind != null && `Wind ${Math.round(wind)} km/h`].filter(Boolean).join(" · ")));
+  if (o.hours.length) { const a = el("a", "", "Open-Meteo.com"); a.href = "https://open-meteo.com/"; a.target = "_blank"; a.rel = "noopener"; a.title = "Weather data by Open-Meteo.com"; low.append(a); }
+  const cv = el("canvas"); box.replaceChildren(top, cv, ...(o.hours.length ? [low] : [])); drawSky(cv, o);
+}
+// the colour of the sky through the night, with the clouds hanging down over it: the longer the bar, the more of the sky they cover
+function drawSky(cv, o) {
+  const w = cv.clientWidth, h = cv.clientHeight, H = h - 16, c = cv.getContext("2d"), x = (t) => (t - o.from) / (o.to - o.from) * w; if (!w) return;
+  cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const sky = turning(o.from), sun = sky.track(SUN), g = c.createLinearGradient(0, 0, w, 0), n = 48;
+  for (let i = 0; i <= n; i++) { const k = (o.to - o.from) * i / n / STEP; g.addColorStop(i / n, `rgb(${skyColor(sky.alt(sun(k), k)).map((v) => Math.round(v * 1.35))})`); }
+  c.save(); c.beginPath(); if (c.roundRect) c.roundRect(0, 0, w, H, 8); else c.rect(0, 0, w, H); c.clip();
+  c.fillStyle = g; c.fillRect(0, 0, w, H); c.fillStyle = "rgba(190,200,220,0.62)";
+  for (const q of o.hours) { const a = Math.max(0, x(q.t - 18e5)), b = Math.min(w, x(q.t + 18e5)); if (b > a) c.fillRect(a + 0.5, 0, b - a - 1, H * q.cover / 100); }
+  const now = skyMs(); if (now > o.from && now < o.to) { c.fillStyle = "#f1b45c"; c.fillRect(x(now) - 1, 0, 2, H); }
+  c.restore();
+  c.font = "500 12px " + uiFont; c.fillStyle = "#8e98b0"; c.textBaseline = "alphabetic";
+  const every = o.to - o.from > 15 * 36e5 || HOUR === "numeric" ? 3 : 2;
+  for (let t = o.from; t <= o.to; t += 36e5) {
+    const hr = new Date(utcToWall(t)).getUTCHours(); if (hr % every) continue;
+    const s = hourTxt(hr), half = c.measureText(s).width / 2; c.fillText(s, Math.max(0, Math.min(w - 2 * half, x(t) - half)), h - 2);
+  }
+  cv.setAttribute("role", "img"); cv.setAttribute("aria-label", o.hours.length ? "Cloud cover: " + o.hours.map((q) => `${hm(q.t)} ${q.fog ? "fog" : q.cover + "%"}`).join(", ") : "The night by the hour");
+}
+function redrawSky() { if (!$("tonightScrim").hidden && !$("tonightPane").hidden) fillSky($("tonightSky"), night(true)); }
+
 function fillTonight() {
   const box = $("tonightList"), r = tonight(), n = r.n;
-  $("darkFrom").textContent = n.dark ? "Dark" : "";
-  $("darkTo").textContent = n.dark ? `${hm(n.dark)} to ${hm(n.dawn)}` : n.set || n.rise ? "Never fully dark" : n.noonAlt > 0 ? "Sun up all night" : "Sun down all day";
+  fillSky($("tonightSky"), n);
   box.textContent = "";
   const now = skyMs(), line = (a, b) => { const h = el("h3", "sub cols"); h.append(el("span", "", a), el("span", "", b)); box.append(h); };
   const iss = orbitGood(now) ? stationPasses(wallToUtc(n.noon)).filter((p) => p.end.t > now) : [];
@@ -2481,7 +2556,7 @@ function showTab(t) {
   else if (t === "favs") fillFavourites(); else fillTonight();
 }
 for (const [k, [tab]] of Object.entries(TABS)) $(tab).onclick = () => showTab(k);
-$("tonightBtn").onclick = () => { loadOrbit(); openS("tonightScrim"); showTab("tonight"); };
+$("tonightBtn").onclick = () => { loadOrbit(); loadWeather(); openS("tonightScrim"); showTab("tonight"); };
 
 /* display */
 $("setBtn").onclick = () => { $("fLines").checked = S.lines; $("fLabels").checked = S.labels; $("fMilky").checked = S.milky; $("fFigures").checked = S.figures; openS("viewScrim"); };
