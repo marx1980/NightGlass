@@ -491,8 +491,9 @@ function draw() {
   // dwarf planets and large asteroids
   ctx.strokeStyle = "rgba(196,178,240,0.9)"; ctx.lineWidth = 1.2;
   for (let i = 0; i < minors.length; i++) {
-    const m = minors[i]; if (!m.h) continue;
+    const m = minors[i]; if (!m.h || (m.el.comet && !cometShown(m))) continue;
     proj(m.h[0], m.h[1], m.h[2]); if (!onScreen(10)) continue;
+    if (m.el.comet) { drawComet(m); cands.push({ t: "k", i, x: P.x, y: P.y, w: 18 - m.mag * 0.5 }); continue; }
     const q = 3.2;
     ctx.beginPath(); ctx.moveTo(P.x, P.y - q); ctx.lineTo(P.x + q, P.y); ctx.lineTo(P.x, P.y + q); ctx.lineTo(P.x - q, P.y); ctx.closePath(); ctx.stroke();
     cands.push({ t: "k", i, x: P.x, y: P.y, w: 14 - m.mag * 0.5 });
@@ -525,9 +526,9 @@ function draw() {
       place(m.n, P.x + 6, P.y - 5, "500 11.5px " + uiFont, "rgba(236,230,214,0.88)");
     }
     for (const m of minors) {
-      if (!m.h || !(m.mag < 9 || V.fov < 30)) continue;
+      const c = !!m.el.comet; if (!m.h || !(m.mag < (c ? 11 : 9) || V.fov < 30) || (c && !cometShown(m))) continue;
       proj(m.h[0], m.h[1], m.h[2]); if (!onScreen(0)) continue;
-      place(m.el[0], P.x + 7, P.y + 4, "500 12px " + uiFont, "rgba(204,188,244,0.9)");
+      place(m.el[0], P.x + 7, P.y + (c ? 14 : 4), "500 12px " + uiFont, c ? "rgba(168,238,220,0.92)" : "rgba(204,188,244,0.9)");
     }
     const starLim = 1.9 + Math.max(0, Math.log2(70 / V.fov)) * 1.3;
     for (let i = 0; i < NS; i++) {
@@ -553,6 +554,18 @@ function draw() {
   drawGuide();
   drawReticle();
   if (timeBar.open) drawTape();
+}
+
+// a comet: its glow, and the tail that always points away from the Sun
+const cometShown = (m) => m.mag < 13 || V.fov < 30;
+function drawComet(m) {
+  const x = P.x, y = P.y, c = P.c, s = Math.max(0, Math.min(1, (13 - m.mag) / 10)); proj(m.tail[0], m.tail[1], m.tail[2]);
+  const a = Math.atan2(P.y - y, P.x - x), len = 12 + 20 * s, r = 3 + 3 * s; P.x = x; P.y = y; P.c = c;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  const g = ctx.createLinearGradient(0, 0, len, 0); g.addColorStop(0, "rgba(168,238,220,0.75)"); g.addColorStop(1, "rgba(168,238,220,0)");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -r * 0.7); ctx.lineTo(len, -r * 1.25); ctx.lineTo(len, r * 1.25); ctx.lineTo(0, r * 0.7); ctx.fill();
+  ctx.fillStyle = "rgba(168,238,220,0.45)"; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#e6fff8"; ctx.beginPath(); ctx.arc(0, 0, r * 0.45, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 }
 
 const uiFont = '"Barlow Semi Condensed", "Arial Narrow", sans-serif';
@@ -778,9 +791,22 @@ function minorHelio(el, jdTT) {
   return [x, y * ce - z * se, y * se + z * ce];
 }
 function minorGeo(el, t, E = A.HelioVector("Earth", t)) { // [position from the Sun, position from Earth], AU
-  const h = minorHelio(el, t.tt + 2451545.0);
-  return [h, [h[0] - E.x, h[1] - E.y, h[2] - E.z]];
+  const jd = t.tt + 2451545, at = (x) => { const h = el.comet ? cometHelio(el.comet, x) : minorHelio(el, x); return [h, [h[0] - E.x, h[1] - E.y, h[2] - E.z]]; };
+  const p = at(jd); return el.comet ? at(jd - Math.hypot(...p[1]) / 173.1446) : p; // a comet is seen where it was when its light left
 }
+// the same for a comet, on an orbit of any shape (universal variables, counted from the closest point to the Sun)
+function cometHelio(c, jdTT) {
+  const K = 0.01720209895, dt = jdTT - c.T, al = (1 - c.e) / c.q, m = K * dt; let x = Math.cbrt(6 * m / Math.max(0.05, c.e)), C, Z;
+  for (let k = 0; k < 60; k++) {
+    const z = al * x * x, s = Math.sqrt(Math.abs(z));
+    if (z > 1e-3) { C = (1 - Math.cos(s)) / z; Z = (s - Math.sin(s)) / (s * z); } else if (z < -1e-3) { C = (1 - Math.cosh(s)) / z; Z = (s - Math.sinh(s)) / (s * z); } else { C = 0.5 - z / 24; Z = 1 / 6 - z / 120; }
+    const step = (c.e * x * x * x * Z + c.q * x - m) / (c.e * x * x * C + c.q); x -= step; if (Math.abs(step) < 1e-11) break;
+  }
+  const X = c.q - x * x * C, Y = (m - x * x * x * Z) * Math.sqrt((1 + c.e) / c.q);
+  return c.P.map((p, k) => p * X + c.Q[k] * Y);
+}
+// brightness: the slope fitted to the distances where it is being observed (down to r0) is too steep closer to the Sun
+const cometMag = (c, r, d) => c.H + 5 * Math.log10(d) + 2.5 * c.n * Math.log10(r) + (r < c.r0 ? 2.5 * (4 - c.n) * Math.log10(r / c.r0) : 0);
 function minorMag(H, r, delta, phaseRad) {
   const G = 0.15, t = Math.tan(phaseRad / 2);
   const p1 = Math.exp(-3.33 * Math.pow(t, 0.63)), p2 = Math.exp(-1.87 * Math.pow(t, 1.22));
@@ -798,7 +824,34 @@ const EARTH_R = 6378.1366, EARTH_M = 5.972e24, AU_KM = 1.495978707e8;
 // moons drawn on the map: radius km, mass kg, orbit days, distance from planet km, discovered, typical magnitude (List of natural satellites)
 
 
-const minors = MINOR.map((el) => ({ el, h: null, mag: 99, dist: 0, rsun: 0 }));
+const minors = MINOR.map((el) => ({ el, h: null, mag: 99, dist: 0, rsun: 0 })); // comets are added behind these when their orbits are loaded
+// Comets: bright ones of the coming year, fetched twice a day by .github/workflows/station.yml from the COBS database, kept on the phone
+const COMETS_URL = "https://raw.githubusercontent.com/marx1980/NightGlass/station-data/comets.json", COMET_DAYS = 400;
+function setComets(o) {
+  let ok = false;
+  try {
+    for (const [name, T, q, e, peri, node, i, H, n, r0, epoch] of o.comets) {
+      if (typeof name !== "string" || ![T, q, e, peri, node, i, H, n, r0, epoch].every(Number.isFinite) || q <= 0) continue;
+      const w = peri * D, u = node * D, v = i * D, eps = 23.4392911 * D, turn = (x, y, z) => [x, y * Math.cos(eps) - z * Math.sin(eps), y * Math.sin(eps) + z * Math.cos(eps)];
+      const axis = (a) => turn(Math.cos(u) * Math.cos(a) - Math.sin(u) * Math.sin(a) * Math.cos(v), Math.sin(u) * Math.cos(a) + Math.cos(u) * Math.sin(a) * Math.cos(v), Math.sin(a) * Math.sin(v));
+      const comet = { T, q, e, H, n, r0, epoch, P: axis(w), Q: axis(w + Math.PI / 2) }, old = minors.find((m) => m.el.comet && m.el[0] === name);
+      if (old) old.el.comet = comet; else minors.push({ el: Object.assign([name, "Comet"], { comet }), h: null, mag: 99, dist: 0, rsun: 0 });
+      ok = true;
+    }
+  } catch (e) { /* damaged: treated as missing */ }
+  if (ok) { FIND = null; KEYS = null; eventsKey = ""; }
+  return ok;
+}
+let cometsAsked = 0;
+async function loadComets() {
+  if (Date.now() - cometsAsked < 6 * 36e5) return; cometsAsked = Date.now();
+  try {
+    const r = await fetch(COMETS_URL, { cache: "no-cache" }); if (!r.ok) return;
+    const o = await r.json(); if (!setComets(o)) return;
+    try { localStorage.setItem("nightglass-comets", JSON.stringify(o)); } catch (e) {}
+    updateSky(); dirty = true; if (!$("tonightScrim").hidden && !$("tonightPane").hidden) fillTonight();
+  } catch (e) { cometsAsked = 0; } // no connection: ask again next time
+}
 let ringGeo = null;
 const ECL = A.Rotation_EQJ_ECL();
 function horOf(x, y, z) {
@@ -844,13 +897,14 @@ function updateMoonsMinor(t) {
   let E = null; try { E = A.HelioVector("Earth", t); } catch (e) {}
   for (const m of minors) {
     // two-body orbits drift away from reality over decades, so only show them near the elements' epoch
-    const far = m.el[3] > 30, ok = E && (far ? yr >= 1900 && yr <= 2150 : yr >= 1990 && yr <= 2060);
+    const c = m.el.comet, far = m.el[3] > 30, ok = E && (c ? Math.abs(t.tt + 2451545 - c.epoch) < COMET_DAYS : far ? yr >= 1900 && yr <= 2150 : yr >= 1990 && yr <= 2060);
     if (!ok) { m.h = null; continue; }
     const [hh, g] = minorGeo(m.el, t, E);
     const d = Math.hypot(g[0], g[1], g[2]), rr = Math.hypot(hh[0], hh[1], hh[2]);
     const ph = Math.acos(Math.max(-1, Math.min(1, (hh[0] * g[0] + hh[1] * g[1] + hh[2] * g[2]) / (rr * d))));
     const hv = horOf(g[0], g[1], g[2]);
-    m.h = [hv[0] / d, hv[1] / d, hv[2] / d]; m.dist = d; m.rsun = rr; m.mag = minorMag(m.el[10], rr, d, ph);
+    m.h = [hv[0] / d, hv[1] / d, hv[2] / d]; m.dist = d; m.rsun = rr; m.mag = c ? cometMag(c, rr, d) : minorMag(m.el[10], rr, d, ph);
+    if (c) { const a = horOf(g[0] + hh[0] / rr * d * 0.05, g[1] + hh[1] / rr * d * 0.05, g[2] + hh[2] / rr * d * 0.05), l = Math.hypot(...a); m.tail = a.map((x) => x / l); } // a point away from the Sun
   }
 }
 function drawRings(sat, front) {
@@ -927,8 +981,16 @@ function describeMoon(o) {
     meta: sentence([`It orbits ${m.p} every ${fmtDur(m.per)}, ${fmtKmPlain(m.a)} out`, `Discovered in ${m.disc}`,
       m.mag < 6 ? "Visible in steady binoculars as a dot beside Jupiter" : m.mag < 9 ? "Needs a small telescope" : m.mag < 12 ? "Needs a telescope of about 15 cm or more" : "Needs a large amateur telescope"]) };
 }
+const cometDay = (jd) => new Date((jd - 2440587.5) * 864e5).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+function describeComet(o) {
+  const m = minors[o.i], c = m.el.comet, con = m.h ? conAt(m.h) : "", aa = m.h ? altaz(m.h) : { alt: null, az: null }, years = c.e < 1 ? Math.pow(c.q / (1 - c.e), 1.5) : Infinity;
+  return { key: "k" + o.i, kind: "Comet" + (con ? " · " + con : ""), name: m.el[0], alias: "",
+    a: [["Distance", m.h ? fmtLight(m.dist) : "—"], ["Closest to Sun", cometDay(c.T)], ["Orbit", years < 1000 ? nf(sig(years, 2), 1) + " years" : "Thousands of years"]],
+    s1l: "Brightness", s1: m.h ? magTxt(m.mag) : "—", alt: aa.alt, az: aa.az, fact: m.h ? "A lump of ice and dust a few kilometres wide. Near the Sun it wraps itself in a glowing cloud and grows a tail." : "",
+    meta: m.h ? sentence([`Now ${fmtKm(m.dist)} away, ${nf(sig(m.rsun, 3), 2)} times Earth's distance from the Sun`, `At its closest to the Sun it is ${nf(sig(c.q, 3), 2)} times that distance away`, seeTxt(m.mag + 1), "Its brightness is an estimate from recent observations and can change"]) : "Its position isn't known well enough on this date." };
+}
 function describeMinor(o) {
-  const mn = minors[o.i], el = mn.el;
+  const mn = minors[o.i], el = mn.el; if (el.comet) return describeComet(o);
   if (!mn.h) return { key: "k" + o.i, kind: el[1], name: el[0], alias: "", a: [["Distance", "—"], ["Size", sizeE(el[11])], ["Mass", el[12] ? massE(el[12]) : "unknown"]],
     s1l: "Brightness", s1: "—", alt: null, az: null, fact: MINOR_FACTS[el[0]] || "", meta: "Its position isn't known well enough on this date." };
   const aa = altaz(mn.h), con = conAt(mn.h) || "";
@@ -1708,7 +1770,7 @@ function photoTitles(o) {
   switch (o.t) {
     case "b": { const n = bod[o.i].n; return [n === "Mercury" ? "Mercury (planet)" : n]; }
     case "n": { const n = MOONS[o.i].n; return [n + " (moon)", n]; }
-    case "k": { const n = minors[o.i].el[0]; return [MINOR_WIKI[n] || n]; }
+    case "k": { const n = minors[o.i].el[0]; return minors[o.i].el.comet ? uniq([n.replace(/-/g, "–"), n, /^\d+P\//.test(n) ? "Comet " + n.replace(/^\d+P\//, "").replace(/-/g, "–") : n.replace(/ \(.*/, "")]) : [MINOR_WIKI[n] || n]; }
     case "m": { const m = MES[o.i]; return uniq(["Messier " + m[0].slice(1), m[1]]); }
     // catalogue number first: names like "Eyes" or "Guitar" lead to unrelated articles
     case "d": { const d = DS[o.i], num = /^(NGC|IC) /.test(d[0]) ? d[0] : ""; return uniq([num, d[14] ? "Caldwell " + d[14] : "", d[1], d[0]]); }
@@ -1768,7 +1830,7 @@ function buildFind() {
   };
   CONS.forEach((c, i) => add(c[1], "Constellation", "c", i, [c[0], SKY.full[c[0]]]));
   bod.forEach((b, i) => add(b.n, b.n === "Sun" || b.n === "Moon" ? "Sky" : b.n === "Pluto" ? "Dwarf planet" : "Planet", "b", i));
-  minors.forEach((m, i) => add(m.el[0], "Dwarf planet or asteroid", "k", i));
+  minors.forEach((m, i) => (m.el.comet ? add(m.el[0], "Comet", "k", i, [m.el[0].replace(/^[^/]*\/|.*\(|\)$/g, ""), "Comet " + m.el[0].replace(/^[^/]*\/|.*\(|\)$/g, "")]) : add(m.el[0], "Dwarf planet or asteroid", "k", i)));
   add("Space Station", "Satellite", "z", 0, ["ISS", "International Space Station"]);
   MOONS.forEach((m, i) => add(m.n, "Moon of " + m.p, "n", i));
   for (let i = 0; i < NS; i++) { const n = NAMES[i]; if (n && (n[0] || n[1])) add(n[0] || n[1], "Star" + (n[0] && n[1] ? " · " + n[1] : ""), "s", i, [n[1], spellGreek(n[1])]); }
@@ -2097,7 +2159,12 @@ function tonight() {
     const mag = A.Illumination(b.n, timeAt(mid)).mag;
     if (mag < 5) add({ t: "b", i }, "eye", -6, 5, { order: mag - 50 }); else add({ t: "b", i }, mag <= skyHere().bin ? "bin" : "tel", dark, 15, { order: mag - 50 });
   });
-  minors.forEach((m, i) => { if (m.h && m.mag <= skyHere().bin) add({ t: "k", i }, "bin", dark, 15, { order: m.mag - 50 }); });
+  minors.forEach((m, i) => {
+    if (!m.h || !m.el.comet) return; // a comet's light is spread out: it takes more than a star of the same brightness
+    const q = skyHere(), mag = m.mag + 1, to = mag <= Math.min(5.5, q.eye) ? "eye" : mag <= q.binSoft ? "bin" : mag <= Math.min(11.5, q.telSoft) ? "tel" : "";
+    if (to) add({ t: "k", i, soft: m.mag > 4 }, to, m.mag < 8 ? -12 : dark, 10, { order: m.mag - 60, lead: "Comet" });
+  });
+  minors.forEach((m, i) => { if (m.h && !m.el.comet && m.mag <= skyHere().bin) add({ t: "k", i }, "bin", dark, 15, { order: m.mag - 50 }); });
   for (const g of SHOWN) { const to = groupHere(g); if (to) add(g, to, dark, to === "eye" ? 10 : 20); }
   // a famous object low in the haze ranks below a lesser one high up
   const rank = (o) => (o.order != null ? o.order : o.rank * (o.group === "eye" ? 0.3 : 1) + Math.max(0, 50 - o.alt) * 0.3);
@@ -2338,6 +2405,7 @@ function events() {
 // the map's own symbols, as small pictures for lists
 function symbol(o) {
   const svg = (x) => `<svg viewBox="-12 -12 24 24" aria-hidden="true" fill="none" stroke-width="1.6" stroke-linecap="round">${x}</svg>`;
+  if (o.t === "k" && minors[o.i].el.comet) return svg('<path d="M-6 3.5 9.5-9.5 1.5 6.5z" fill="#a8eedc" opacity="0.4"/><circle cx="-3.5" cy="4.5" r="4.4" fill="#a8eedc" opacity="0.6"/><circle cx="-3.5" cy="4.5" r="2.2" fill="#e6fff8"/>');
   if (o.t === "k") return svg('<path d="M0-6 6 0 0 6-6 0z" stroke="#c4b2f0"/>');
   if (o.t === "b") {
     const b = bod[o.i];
@@ -2556,7 +2624,7 @@ function showTab(t) {
   else if (t === "favs") fillFavourites(); else fillTonight();
 }
 for (const [k, [tab]] of Object.entries(TABS)) $(tab).onclick = () => showTab(k);
-$("tonightBtn").onclick = () => { loadOrbit(); loadWeather(); openS("tonightScrim"); showTab("tonight"); };
+$("tonightBtn").onclick = () => { loadOrbit(); loadComets(); loadWeather(); openS("tonightScrim"); showTab("tonight"); };
 
 /* display */
 $("setBtn").onclick = () => { $("fLines").checked = S.lines; $("fLabels").checked = S.labels; $("fMilky").checked = S.milky; $("fFigures").checked = S.figures; openS("viewScrim"); };
@@ -2578,7 +2646,8 @@ function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = fals
 
 /* ---------- loop ---------- */
 try { const o = JSON.parse(localStorage.getItem("nightglass-orbit")); if (o) setOrbit(o); } catch (e) {}
-loadOrbit();
+try { const o = JSON.parse(localStorage.getItem("nightglass-comets")); if (o && setComets(o)) { updateSky(); dirty = true; } } catch (e) {}
+loadOrbit(); loadComets();
 let stationTick = 0;
 // it crosses the sky in minutes, so while it is up it moves ten times a second; otherwise a look each second is enough
 function stepStation(now) {
