@@ -18,6 +18,8 @@ Passes of the International Space Station that you can see from your place are i
 
 Open it at https://marx1980.github.io/NightGlass/ and allow camera and motion access when asked.
 
+Plan, the second tab, is for picking what to look at on a night, up to a year ahead. Choose the hours and what you look with, and it recommends up to ten objects that are particularly good then: high up, not washed out by the Moon, at their best this year or close to each other. Add the ones you like, or any of your favourites, and they are put in the best order, each at a time when it stands high, 20 minutes apart. Objects that set early come first, and cloudy hours are avoided when there is a forecast. Tap a row to go there. Plans are stored on the phone, one for each night.
+
 Tap the clock for the time bar: a tape of hours in the colours of the sky. Pull it to watch the sky turn, or tap an hour to go there. The path of the object you tapped is drawn across the map, with the hours along it. The calendar button next to the tape opens the exact date and time.
 
 Under Display you can say how dark your sky is: City, Suburb, Country or Dark. The map then leaves out stars too faint to see there, and Tonight and Events follow. The glow of the Milky Way shows under Country and Dark. The Milky Way and the constellation figures can be switched off there too.
