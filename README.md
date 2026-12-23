@@ -10,9 +10,11 @@ Comets are on the map with their tail pointing away from the Sun, as in the sky.
 
 The bar at the top of Tonight shows the cloud cover hour by hour, with the clear hours of the night in words, the temperature and the wind. The longer a grey bar, the more of the sky is covered; fog counts as full cover. The forecast reaches a week ahead: change the date and Tonight shows that night.
 
-The Events tab next to it covers the coming year as seen from your place: Moon phases, eclipses, meteor showers with the rate to expect, planets at their best, and the Moon and planets close together. Tap one to see the sky at that moment; Now goes back to the live time.
+The Events tab covers the coming year as seen from your place: Moon phases, eclipses, meteor showers with the rate to expect, planets at their best, and the Moon and planets close together. Tap one to see the sky at that moment; Now goes back to the live time.
 
 The star next to the name on the object card keeps an object as a favourite. The Favourites tab lists them with their best moment tonight, in that order, and says why the others can't be seen. They are stored on the phone.
+
+When something is coming up, a notice shows at the top when you open the app: eclipses from a week ahead, conjunctions, meteor showers, planets at their best and comets at their brightest from the day before, and once more on the day itself. Tap it to see where it will be, or close it. The button next to each event adds it to your phone's calendar with a reminder at 18:00 before the night it happens; eclipses have a second one an hour before they begin. "Add all to calendar" does the same for the whole year.
 
 Passes of the International Space Station that you can see from your place are in both lists: tonight's under Tonight, the best of each of the next nights under Events. Tap one and the map draws its path with the times, and the arrow points to where it will appear. While it is up, it moves across the map as it does in the sky.
 

@@ -234,6 +234,14 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
 .red .guide { border-color: rgba(255,90,60,.7); color: #ff5a3c; }
 .guide span { overflow: hidden; text-overflow: ellipsis; }
 .guide[hidden] { display: none; }
+/* an event coming up */
+.notice { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 74px); width: max-content; max-width: calc(100% - 32px); box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 2px 6px 2px 12px; border-radius: 14px; background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(241,180,92,.55); }
+.notice[hidden] { display: none; }
+.notice .obj { width: auto; min-width: 0; }
+.notice .obj:hover { background: none; }
+.notice .obj-side { display: none; }
+.notice .close { border: 0; background: none; }
+.btn.slim { width: 100%; min-height: 40px; padding: 8px; font-size: 15px; }
 
 .photo-box { display: grid; place-items: center; min-height: 120px; }
 #photoImg { display: block; max-width: 100%; max-height: 58vh; border-radius: 10px; object-fit: contain; background: #070b16; }
@@ -375,6 +383,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
   </div>
 </div>
 
+<div class="notice" id="notice" role="status" hidden></div>
 <div class="guide" id="guide" hidden><span id="guideTxt"></span><button type="button" class="icon close" id="guideStop" aria-label="Stop guiding"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
 <!-- tonight -->
@@ -1477,7 +1486,7 @@ function tzFor(lat, lon) {
 /* ---------- settings ---------- */
 const S = Object.assign({ lines: true, labels: true, milky: true, figures: true, red: false, camFov: null, sky: "dark" }, load());
 function load() { try { return JSON.parse(localStorage.getItem("nightglass") || "{}"); } catch (e) { return {}; } }
-function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved, plans: S.plans, gear: S.gear, planFrom: S.planFrom, planTo: S.planTo })); } catch (e) {} }
+function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved, noticed: S.noticed, plans: S.plans, gear: S.gear, planFrom: S.planFrom, planTo: S.planTo })); } catch (e) {} }
 function setCity(c) { S.lat = c[3]; S.lon = c[4]; S.place = c[0]; S.country = c[1]; S.tz = usableTz(TZS[c[5]]) || tzFor(c[3], c[4]); }
 if (!(typeof S.lat === "number" && isFinite(S.lat) && typeof S.lon === "number" && isFinite(S.lon))) {
   // first visit: start in the biggest city of the browser's own time zone
@@ -3100,7 +3109,7 @@ function drawGuide() {
   }
   ctx.restore();
 }
-function setGoal(g) { goal = g; if (g) { pinned = { t: g.t, i: g.i }; } dirty = true; updateCard(true); }
+function setGoal(g) { goal = g; if (g) { $("notice").hidden = true; pinned = { t: g.t, i: g.i }; } dirty = true; updateCard(true); }
 $("guideStop").onclick = () => { goal = null; dirty = true; updateCard(true); };
 $("goBtn").onclick = () => { const o = pinned || target; if (o) setGoal({ t: o.t, i: o.i }); };
 
@@ -3217,7 +3226,7 @@ function openLoc() {
   openS("locScrim");
   if (fine) setTimeout(() => $("fSearch").focus(), 30);
 }
-function applyPlace() { save(); passes = {}; if (T !== null) atMs = wallToUtc(T); updateSky(); fmtClock(); closeS("locScrim"); }
+function applyPlace() { save(); passes = {}; idle(showNotice); if (T !== null) atMs = wallToUtc(T); updateSky(); fmtClock(); closeS("locScrim"); }
 function search(q) {
   const parts2 = foldCity(q).split(",").map((s) => s.trim()), qn = parts2[0], qc = parts2[1] || "";
   if (qn.length < 2) return [];
@@ -3659,8 +3668,8 @@ const SHOWERS = [
 const noonBefore = (ms) => wallToUtc(Math.floor((utcToWall(ms) - 432e5) / 864e5) * 864e5 + 432e5);
 const upTxt = (g, ms) => { const h = altAzAt(g, ms); return `${altTxt(h.alt)} up, ${COMPASS[Math.round(h.az / 22.5) % 16]}`; };
 const bodyI = (n) => bod.findIndex((b) => b.n === n);
-function events() {
-  const DAY = 864e5, from = skyMs(), to = from + 366 * DAY, ms = (t) => t.date.getTime(), out = [], later = [], phases = [], nights = {};
+function events(from = skyMs(), span = 366) { // `span` in days
+  const DAY = 864e5, to = from + span * DAY, ms = (t) => t.date.getTime(), out = [], later = [], phases = [], nights = {};
   const nightOf = (x, shift = 0) => { const t0 = noonBefore(x + shift * DAY); return nights[t0] || (nights[t0] = nightSky(t0)); };
   const add = (e) => { if (e.at >= from) (e.at <= to ? out : later).push(e); };
   for (let q = A.SearchMoonQuarter(timeAt(from)); ms(q.time) < to; q = A.NextMoonQuarter(q)) phases.push({ at: ms(q.time), q: q.quarter });
@@ -3674,7 +3683,7 @@ function events() {
     for (let x = a; x <= b; x += 3e5) if (altAzAt(MOON, x).alt > 0) { if (first === null) first = x; last = x; if (at === null || Math.abs(x - peak) < Math.abs(at - peak)) at = x; }
     if (at === null) continue;
     const total = e.kind === "total" && peak - e.sd_total * 6e4 < last && peak + e.sd_total * 6e4 > first;
-    add({ at, lunar: true, g: MOON, pic: "lunar", title: (total ? "Total" : "Partial") + " lunar eclipse",
+    add({ at, start: Math.max(a, first), end: Math.min(b, last), lunar: true, g: MOON, pic: "lunar", title: (total ? "Total" : "Partial") + " lunar eclipse",
       sub: [total ? `total ${hm(Math.max(first, peak - e.sd_total * 6e4))} to ${hm(Math.min(last, peak + e.sd_total * 6e4))}` : at === peak || e.kind === "partial" ? `${Math.max(1, Math.round(e.obscuration * 100))}% covered` : "",
         first > a + 3e5 ? "Moon rises eclipsed" : last < b - 6e5 ? "Moon sets eclipsed" : `${hm(a)} to ${hm(b)}`] });
   }
@@ -3683,7 +3692,7 @@ function events() {
     const first = e.partial_begin.altitude > 0 ? a : passOf(SUN, b).rise, last = e.partial_end.altitude > 0 ? b : passOf(SUN, a).set;
     if (first != null && last != null && last > first) {
       const at = Math.max(first, Math.min(last, peak));
-      add({ at, g: SUN, pic: "solar", title: cap(up ? e.kind : "partial") + " solar eclipse",
+      add({ at, start: first, end: last, g: SUN, pic: "solar", title: cap(up ? e.kind : "partial") + " solar eclipse",
         sub: [up && (e.kind === "partial" ? `${Math.max(1, Math.round(e.obscuration * 100))}% covered` : `${e.kind} ${hm(ms(e.total_begin.time))} to ${hm(ms(e.total_end.time))}`),
           first > a ? "Sun rises eclipsed" : last < b ? "Sun sets eclipsed" : `${hm(a)} to ${hm(b)}`, "eclipse glasses"] });
     }
@@ -3707,7 +3716,7 @@ function events() {
   }
 
   // two of the bright ones side by side
-  const five = ["Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"], days = 368;
+  const five = ["Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"], days = span + 2;
   const dirs = five.map((n) => Array.from({ length: days }, (_, d) => { const v = A.GeoVector(n, timeAt(from + (d - 1) * DAY), false); return norm([v.x, v.y, v.z]); }));
   const sepOf = (a, b, d) => Math.acos(Math.min(1, dot(dirs[a][d], dirs[b][d]))) / D;
   for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) {
@@ -3729,7 +3738,8 @@ function events() {
 
   // meteor showers: the hour with the most meteors, allowing for the peak, the radiant's height, darkness and moonlight
   for (const [name, con, lon, ra, dec, zhr, drop] of SHOWERS) {
-    const yr = new Date(from).getUTCFullYear(), t = A.SearchSunLongitude((lon + 0.01397 * (yr + 0.5 - 2000) + 360) % 360, timeAt(from - DAY), 368); // peak longitudes are for the equinox of 2000
+    const yr = new Date(from).getUTCFullYear(), L = (lon + 0.01397 * (yr + 0.5 - 2000) + 360) % 360; // peak longitudes are for the equinox of 2000
+    const t = A.SearchSunLongitude(L, timeAt(from - DAY), 180) || A.SearchSunLongitude(L, timeAt(from + 170 * DAY), 200); // in halves: over a whole year it can find the one after the next
     if (!t) continue;
     const e = { ra: ra / 15, dec }, peak = ms(t); let best = null;
     for (let k = -1; k <= 1; k++) {
@@ -3742,6 +3752,15 @@ function events() {
     add({ at: best.at, g: { t: "c", i: CONS.findIndex((c) => c[0] === con) }, pic: "meteor", title: name + " meteors",
       sub: [`up to ${best.v > 20 ? Math.round(best.v / 5) * 5 : Math.round(best.v)} an hour`, best.glare > 0.5 ? "bright Moon" : best.glare > 0.15 ? "some moonlight" : "no moonlight"] });
   }
+  // comets: the night on which one is brightest while it can be seen in the dark, if binoculars show it then
+  minors.forEach((m, i) => {
+    const c = m.el.comet; if (!c) return; const g = { t: "k", i }; let best = null;
+    for (let d = -20; d < 366; d += 2) {
+      const x = noonBefore((Math.floor(from / DAY / 2) * 2 + d + 0.9) * DAY), [h, e] = minorGeo(m.el, timeAt(x + 432e5)), mag = cometMag(c, Math.hypot(...h), Math.hypot(...e)); if (mag + 1 > skyHere().binSoft || (best && mag >= best.mag) || Math.abs(x / DAY + 2440587.5 - c.epoch) > COMET_DAYS) continue;
+      const sky = nightOf(x + 432e5), at = sky.track(g), r = sky.pick((k) => sky.sun[k] < -12, (k) => sky.alt(at(k), k)); if (r && r.v >= 10) best = { mag, at: sky.t(r.k) };
+    }
+    if (best) add({ at: best.at, g, title: "Comet " + m.el[0].replace(/^\d+P\//, ""), sub: ["brightest", magTxt(best.mag), upTxt(g, best.at)] });
+  });
   const byTime = (a, b) => a.at - b.at;
   return { list: out.sort(byTime), later: later.sort(byTime), phases };
 }
@@ -4120,18 +4139,64 @@ $("planFrom").onchange = () => { S.planFrom = +$("planFrom").value; save(); fill
 $("planTo").onchange = () => { S.planTo = +$("planTo").value; save(); fillPlan(); };
 $("planGear").onchange = () => { S.gear = +$("planGear").value; save(); fillPlan(); };
 
+
+/* ---------- alerts: a notice in the app, and events for the phone's calendar ---------- */
+const eventSub = (e) => cap(e.sub.filter(Boolean).join(" · "));
+const openEvent = (e) => { closeS("tonightScrim"); setWall(utcToWall(e.at)); setGoal({ t: e.g.t, i: e.g.i }); };
+const CAL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h5M4 9.5h16M8 3v4M16 3v4M17 14v6M14 17h6"/></svg>';
+// iCalendar (RFC 5545). The reminder comes at 18:00 before the night of the event, or an hour before it when that is too late; for an eclipse
+// also an hour before it begins. An event keeps its name (UID), so adding it again updates it
+function calendar(list) {
+  const utc = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, ""), txt = (s) => s.replace(/[\\;,]/g, "\\$&").replace(/\n/g, "\\n"), out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//NightGlass//Sky events//EN", "METHOD:PUBLISH"];
+  const place = [S.lat, S.lon].map((x) => x.toFixed(1)).join(" ");
+  for (const e of list) {
+    const start = e.start || e.at, end = Math.max(e.end || 0, start + 36e5), eve = wallToUtc(utcToWall(noonBefore(start)) + 6 * 36e5), alarms = [start - eve > 36e5 ? eve : start - 36e5]; if (e.end && start - eve > 2 * 36e5) alarms.push(start - 36e5);
+    out.push("BEGIN:VEVENT", `UID:${[e.title, new Date(noonBefore(e.at)).toISOString().slice(0, 10), place].join(" ").toLowerCase().replace(/[^a-z0-9.-]+/g, "-")}@nightglass`, "DTSTAMP:" + utc(Date.now()), "DTSTART:" + utc(start), "DTEND:" + utc(end), "SUMMARY:" + txt(e.title),
+      "DESCRIPTION:" + txt(eventSub(e) + (e.start ? "\nBest at " + hm(e.at) : "")), ...(S.place ? ["LOCATION:" + txt(S.place)] : []), "URL:https://marx1980.github.io/NightGlass/", "TRANSP:TRANSPARENT");
+    for (const a of alarms) out.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + txt(e.title), `TRIGGER:-PT${Math.round((start - a) / 6e4)}M`, "END:VALARM");
+    out.push("END:VEVENT");
+  }
+  out.push("END:VCALENDAR");
+  const bytes = new TextEncoder(), fold = (l) => { let r = "", n = 0; for (const c of l) { const k = bytes.encode(c).length; if (n + k > 74) { r += "\r\n "; n = 1; } r += c; n += k; } return r; }; // lines of at most 75 bytes
+  return out.map(fold).join("\r\n") + "\r\n";
+}
+function saveCalendar(list) {
+  const a = el("a"), url = URL.createObjectURL(new Blob([calendar(list)], { type: "text/calendar;charset=utf-8" }));
+  a.href = url; a.download = list.length > 1 ? "nightglass-events.ics" : "nightglass-event.ics"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 6e4);
+}
+// the notice: the next eclipse from a week before, anything else from the day before; once more on the day itself. Closed ones don't come back
+S.noticed = Array.isArray(S.noticed) ? S.noticed.filter((k) => typeof k === "string" && Date.parse(k.slice(0, 10)) > Date.now() - 10 * 864e5) : [];
+let noticeKey = "";
+function showNotice() {
+  const now = Date.now(), box = $("notice"), key = [Math.floor(now / 36e5), S.lat, S.lon, S.sky].join(); if (key === noticeKey) return; noticeKey = key; box.hidden = true;
+  const night = noonBefore(now), days = (e) => Math.round((noonBefore(e.at) - night) / 864e5), day = (e) => Math.round((utcToWall(e.at) - utcToWall(now)) / 864e5 + (utcToWall(now) % 864e5 - utcToWall(e.at) % 864e5) / 864e5);
+  const id = (e) => new Date(utcToWall(e.at)).toISOString().slice(0, 10) + (days(e) < 1 || day(e) < 1 ? " today " : " ") + e.title, hour = (ms) => new Date(utcToWall(ms)).getUTCHours();
+  let e; try { e = events(now, 8).list.find((x) => (x.end || x.at) > now && days(x) <= (x.end ? 7 : 1) && !S.noticed.includes(id(x))); } catch (x) { return; } if (!e) return;
+  const x = e.start || e.at, when = (day(e) === 0 && hour(x) >= 18) || (days(e) === 0 && hour(now) >= 12 && hour(x) < 8) ? "Tonight" : day(e) === 0 ? "Today" : day(e) === 1 ? "Tomorrow" : fmtTime(e.at, { weekday: "short", day: "numeric", month: "short" });
+  const done = () => { S.noticed.push(id(e)); save(); box.hidden = true; }, li = listRow(eventSymbol(e), e.title, `${when} ${hm(x)} · ${e.sub.filter(Boolean)[0]}`, "", "", () => { done(); openEvent(e); });
+  const b = el("button", "icon close"); b.type = "button"; b.setAttribute("aria-label", "Close"); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'; b.onclick = done;
+  box.replaceChildren(li.firstChild, b); box.hidden = false;
+}
+const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 4000 }) : (f) => setTimeout(f, 500);
+setTimeout(() => idle(showNotice), 1500);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) idle(showNotice); });
+
 const PHASE = ["New moon", "First quarter", "Full moon", "Last quarter"];
 function fillEvents() {
   const key = [S.lat, S.lon, S.tz, S.sky, Math.floor(skyMs() / 36e5)].join(); if (key === eventsKey) return; eventsKey = key;
   const box = $("eventList"), r = events(), wall = (ms) => new Date(utcToWall(ms)), month = (ms) => { const w = wall(ms); return w.getUTCFullYear() * 12 + w.getUTCMonth(); };
   const day = (ms, o) => wall(ms).toLocaleDateString([], { timeZone: "UTC", ...o }), now = month(skyMs());
-  const row = (e, date) => listRow(eventSymbol(e), e.title, cap(e.sub.filter(Boolean).join(" · ")), date, hm(e.at), () => { closeS("tonightScrim"); setWall(utcToWall(e.at)); setGoal({ t: e.g.t, i: e.g.i }); });
+  const row = (e, date) => {
+    const li = listRow(eventSymbol(e), e.title, eventSub(e), date, hm(e.at), () => openEvent(e)), b = el("button", "icon"); b.type = "button"; b.setAttribute("aria-label", "Add to calendar: " + e.title); b.innerHTML = CAL_ICON;
+    b.onclick = () => saveCalendar([e]); li.className = "duo"; li.append(b); return li;
+  };
   const group = (title, ph, rows) => {
     const h = el("h3", "sub cols"), side = el("span", "phases"), ul = el("ul", "objs");
     for (const p of ph) { const q = el("span"); q.title = PHASE[p.q]; q.innerHTML = phaseSymbol(p.q); q.append(el("em", "", PHASE[p.q] + " "), el("b", "", String(wall(p.at).getUTCDate()))); side.append(q); }
     h.append(el("span", "", title), side); ul.append(...rows); box.append(h, ul);
   };
   box.textContent = "";
+  if (r.list.length + r.later.length) { const b = el("button", "btn slim", "Add all to calendar"); b.type = "button"; b.onclick = () => saveCalendar([...r.list, ...r.later]); box.append(b); }
   const best = []; // the finest Space Station pass of each coming night
   for (let d = 1, t0 = noonBefore(skyMs()); d <= 5; d++) { t0 = noonBefore(t0 + 1.5 * 864e5); const l = orbitGood(t0) ? stationPasses(t0) : []; if (l.length) best.push(l.reduce((a, b) => (b.top.alt > a.top.alt ? b : a))); }
   if (best.length) {
