@@ -12,6 +12,7 @@ app() {
   echo '<script>'
   cat data/stars.js; echo
   cat data/cities.js; echo
+  cat data/milky.js
   printf 'const SINFO='; cat data/sinfo.json
   printf ';\nconst MINFO='; cat data/minfo.json
   printf ';\nconst CINFO='; cat data/cinfo.json

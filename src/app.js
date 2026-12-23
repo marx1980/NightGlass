@@ -132,9 +132,9 @@ function tzFor(lat, lon) {
 }
 
 /* ---------- settings ---------- */
-const S = Object.assign({ lines: true, labels: true, red: false, camFov: null, sky: "dark" }, load());
+const S = Object.assign({ lines: true, labels: true, milky: true, red: false, camFov: null, sky: "dark" }, load());
 function load() { try { return JSON.parse(localStorage.getItem("nightglass") || "{}"); } catch (e) { return {}; } }
-function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky })); } catch (e) {} }
+function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky })); } catch (e) {} }
 function setCity(c) { S.lat = c[3]; S.lon = c[4]; S.place = c[0]; S.country = c[1]; S.tz = usableTz(TZS[c[5]]) || tzFor(c[3], c[4]); }
 if (!(typeof S.lat === "number" && isFinite(S.lat) && typeof S.lon === "number" && isFinite(S.lon))) {
   // first visit: start in the biggest city of the browser's own time zone
@@ -249,12 +249,12 @@ const onScreen = (m) => P.c > (camOn ? 0.1 : -0.2) && P.x > -m && P.x < W + m &&
 
 /* ---------- how dark the sky is here ---------- */
 // star: faintest star drawn at the normal zoom. The rest is for the lists, as magnitudes: eye and bin (binoculars) for planets and clusters,
-// binSoft and telSoft for faint glows in binoculars and a small telescope. meteors: the share of a shower that is left.
+// binSoft and telSoft for faint glows in binoculars and a small telescope. milky: how much of the Milky Way shows. meteors: the share of a shower that is left.
 const SKIES = {
-  city: { star: 3.3, eye: 2.5, bin: 6.5, binSoft: 4.5, telSoft: 7.5, meteors: 0.15 },
-  suburb: { star: 4.1, eye: 3.5, bin: 7.5, binSoft: 6, telSoft: 8.5, meteors: 0.3 },
-  country: { star: 4.6, eye: 4.5, bin: 8.5, binSoft: 7.5, telSoft: 10, meteors: 0.7 },
-  dark: { star: 5, eye: 9, bin: 8.5, binSoft: 9, telSoft: 99, meteors: 1 },
+  city: { star: 3.3, milky: 0, eye: 2.5, bin: 6.5, binSoft: 4.5, telSoft: 7.5, meteors: 0.15 },
+  suburb: { star: 4.1, milky: 0, eye: 3.5, bin: 7.5, binSoft: 6, telSoft: 8.5, meteors: 0.3 },
+  country: { star: 4.6, milky: 0.55, eye: 4.5, bin: 8.5, binSoft: 7.5, telSoft: 10, meteors: 0.7 },
+  dark: { star: 5, milky: 1, eye: 9, bin: 8.5, binSoft: 9, telSoft: 99, meteors: 1 },
 };
 if (!Object.hasOwn(SKIES, S.sky)) S.sky = "dark";
 const skyHere = () => SKIES[S.sky];
@@ -274,6 +274,38 @@ function skyColor(s = sunAlt) {
   return c;
 }
 
+/* ---------- the Milky Way ---------- */
+// MILKY holds its brightness every degree in galactic coordinates: latitude −32° to 32°, longitude 0° to 359°. Each frame the glow is
+// worked out for every 25th pixel on a small canvas and stretched over the map
+const GAL = [-0.0548755604, -0.8734370902, -0.4838350155, 0.4941094279, -0.44482963, 0.7469822445, -0.867666149, -0.1980763734, 0.4559837762]; // J2000 to galactic
+const MW_B = 32, MW_PX = 5, mw = new Float32Array((2 * MW_B + 2) * 361), mwCv = document.createElement("canvas"), mwCtx = mwCv.getContext("2d");
+for (let i = 0; i < MILKY.length; i++) {
+  const c = MILKY.charCodeAt(i), v = c === 45 ? 62 : c === 95 ? 63 : c < 58 ? c - 48 : c < 91 ? c - 55 : c - 61, row = Math.floor(i / 360), l = i % 360;
+  mw[row * 361 + l] = v / 63; if (!l) mw[row * 361 + 360] = v / 63; // longitude 360° is 0° again
+}
+// how much of it to show: nothing over a city or suburb, less in daylight and once zoomed in to a small part of it
+const milkyLight = () => (S.milky ? skyHere().milky : 0) * (camOn ? 0.7 : 1) * Math.max(0.35, Math.min(1, (-6 - sunAlt) / 12)) * Math.max(0, Math.min(1, (V.fov - 6) / 14));
+let mwImg = null;
+function drawMilky() {
+  const light = milkyLight(); if (!light) return;
+  const w = Math.ceil(W / MW_PX), h = Math.ceil(H / MW_PX);
+  if (!mwImg || mwImg.width !== w || mwImg.height !== h) { mwCv.width = w; mwCv.height = h; mwImg = mwCtx.createImageData(w, h); for (let i = 0; i < w * h; i++) { mwImg.data[i * 4] = 196; mwImg.data[i * 4 + 1] = 208; mwImg.data[i * 4 + 2] = 236; } }
+  // right, up and forward of the view in galactic coordinates
+  const [r, u, f] = [R, U, F].map((v) => { const e = eqjOf(v); return [0, 3, 6].map((k) => GAL[k] * e[0] + GAL[k + 1] * e[1] + GAL[k + 2] * e[2]); });
+  const d = mwImg.data, zMax = Math.sin((MW_B - 0.01) * D);
+  for (let j = 0, o = 3; j < h; j++) for (let i = 0; i < w; i++, o += 4) {
+    const a = ((i + 0.5) * MW_PX - cx) / sc, b = (cy - (j + 0.5) * MW_PX) / sc, q = a * a + b * b;
+    // back from the screen to a direction: the inverse of proj
+    const s = camOn ? 1 / Math.sqrt(1 + q) : 4 / (4 + q), c = camOn ? s : (4 - q) / (4 + q), z = (a * r[2] + b * u[2]) * s + f[2] * c;
+    if (z > zMax || z < -zMax) { d[o] = 0; continue; }
+    const x = (a * r[0] + b * u[0]) * s + f[0] * c, y = (a * r[1] + b * u[1]) * s + f[1] * c;
+    const l = (Math.atan2(y, x) / D + 360) % 360, t = Math.asin(z) / D + MW_B, li = l | 0, ti = t | 0, lf = l - li, tf = t - ti, k = ti * 361 + li;
+    d[o] = 255 * 0.42 * light * ((mw[k] * (1 - lf) + mw[k + 1] * lf) * (1 - tf) + (mw[k + 361] * (1 - lf) + mw[k + 362] * lf) * tf);
+  }
+  mwCtx.putImageData(mwImg, 0, 0);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(mwCv, 0, 0, w * MW_PX, h * MW_PX);
+}
+
 function draw() {
   if (V.mode === "drag" || !gotOri) setDragCam();
   setScale();
@@ -283,6 +315,8 @@ function draw() {
   else { ctx.fillStyle = `rgb(${sky})`; ctx.fillRect(0, 0, W, H); }
   const zf = Math.min(1.9, Math.max(1, Math.pow(70 / V.fov, 0.35)));
   const limMag = starLimit();
+
+  drawMilky();
 
   // constellation lines
   if (S.lines) {
@@ -2311,7 +2345,8 @@ $("tabTonight").onclick = () => showTab("tonight"); $("tabEvents").onclick = () 
 $("tonightBtn").onclick = () => { loadOrbit(); openS("tonightScrim"); showTab("tonight"); };
 
 /* display */
-$("setBtn").onclick = () => { $("fLines").checked = S.lines; $("fLabels").checked = S.labels; openS("viewScrim"); };
+$("setBtn").onclick = () => { $("fLines").checked = S.lines; $("fLabels").checked = S.labels; $("fMilky").checked = S.milky; openS("viewScrim"); };
+$("fMilky").onchange = () => { S.milky = $("fMilky").checked; save(); dirty = true; };
 $("fLines").onchange = () => { S.lines = $("fLines").checked; save(); dirty = true; };
 function setSky(k) { S.sky = k; save(); dirty = true; document.querySelectorAll("#skySeg button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.sky === k)); }
 document.querySelectorAll("#skySeg button").forEach((x) => (x.onclick = () => setSky(x.dataset.sky)));
