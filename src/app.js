@@ -205,7 +205,7 @@ function updateSky() {
     } catch (err) { b.h = [0, 0, -1]; }
   }
   moonPhase = A.MoonPhase(t);
-  sunAlt = bod[0].alt;
+  sunAlt = bod[0].alt; updateStation(skyDate.getTime());
   updateMoonsMinor(t);
   dirty = true;
 }
@@ -386,6 +386,8 @@ function draw() {
     cands.push({ t: "k", i, x: P.x, y: P.y, w: 14 - m.mag * 0.5 });
   }
 
+  drawStation();
+
   // labels
   const boxes = [];
   const place = (txt, x, y, font, color, center) => {
@@ -399,6 +401,7 @@ function draw() {
   if (camOn) { ctx.shadowColor = "rgba(0,0,0,0.95)"; ctx.shadowBlur = 4; }
   if (S.labels) {
     ctx.textBaseline = "alphabetic";
+    const iss = cands.find((c) => c.t === "z"); if (iss) place("Space Station", iss.x + 20, iss.y + 5, "600 13px " + uiFont, "#ffffff");
     for (let k = 0; k < bod.length; k++) {
       const b = bod[k]; proj(b.h[0], b.h[1], b.h[2]); if (!onScreen(0)) continue;
       place(b.n, P.x + 10, P.y + 4, "600 13px " + uiFont, b.n === "Pluto" ? "rgba(214,195,174,0.9)" : "#f3c98a");
@@ -1053,7 +1056,7 @@ function passOf(g, ms) {
 }
 let passKey = "", passVal = "";
 function passTxt(g) {
-  if (!g || g.t === "c" || (g.t === "k" && !minors[g.i].h)) return "";
+  if (!g || g.t === "c" || g.t === "z" || (g.t === "k" && !minors[g.i].h)) return "";
   const ms = skyDate.getTime(), key = [g.t, g.i, Math.floor(ms / 6e4), S.lat, S.lon, S.tz, S.place].join();
   if (key === passKey) return passVal;
   passKey = key; passVal = "";
@@ -1096,6 +1099,7 @@ function describe(o) {
   if (o.t === "k") return describeMinor(o);
   if (o.t === "d") return describeDSO(o);
   if (o.t === "f") return describeField(o);
+  if (o.t === "z") return describeStation();
   if (o.t === "s") {
     const i = o.i, n = NAMES[i], h = [sH[i * 3], sH[i * 3 + 1], sH[i * 3 + 2]], aa = altaz(h), inf = SINFO[i] || [];
     const [hip, ly, sp, T, L, R, M, kc, vname, vmin, vmax, wf = 0] = inf;
@@ -1126,7 +1130,7 @@ let cardT = -1e9;
 function updateCard(force) {
   // throttled; cardDirty stays set until the card really matches the view, so the last frame of a drag is never lost
   const now = performance.now(); if (!force && now - cardT < 180) return; cardT = now; cardDirty = false;
-  const o = pinned || target, d = describe(o), guided = !!(o && goal && goal.t === o.t && goal.i === o.i), pass = passTxt(o);
+  const o = pinned || target, d = describe(o), guided = !!(o && goal && goal.t === o.t && goal.i === o.i), pass = d.pass != null ? d.pass : passTxt(o);
   const altS = d.alt == null ? "—" : altTxt(d.alt), azS = d.az == null ? "—" : dirTxt(d.az);
   const k = JSON.stringify([d.key, d.kind, d.name, d.alias, d.a, d.s1l, d.s1, altS, azS, pass, d.fact, d.meta, guided, !o]);
   if (k === lastKey) return; lastKey = k;
@@ -1485,6 +1489,7 @@ const fine = window.matchMedia && matchMedia("(pointer: fine)").matches;
 
 /* ---------- find an object and guide the user to it ---------- */
 const guideCol = () => (S.red ? "#ff5a3c" : "#9dffb0"), guideGlow = () => (S.red ? "rgba(255,90,60,0.8)" : "rgba(157,255,176,0.7)");
+let eventsKey = ""; // what the list of events was last worked out for
 let goal = null; // { t, i } like pinned; t "c" is a constellation
 const segCon = new Int16Array(NL / 2).fill(-1);
 (function () {
@@ -1509,6 +1514,7 @@ function goalH(g) {
     case "b": return bod[g.i].h;
     case "n": return MOONS[g.i].h;
     case "k": return minors[g.i].h;
+    case "z": { const p = goalPass(); return p && !passOn(p) ? dirOf(p.start.alt, p.start.az) : station.h; }
   }
   return null;
 }
@@ -1522,6 +1528,7 @@ function goalName(g) {
     case "b": return bod[g.i].n;
     case "n": return MOONS[g.i].n;
     case "k": return minors[g.i].el[0];
+    case "z": return "Space Station";
   }
   return "";
 }
@@ -1532,7 +1539,8 @@ function drawGuide() {
   if (!h) { $("guideTxt").textContent = goalName(goal) + " isn't shown right now"; gl.hidden = false; return; }
   const aa = altaz(h), name = goalName(goal);
   const sep = Math.acos(Math.max(-1, Math.min(1, dot(norm(h), F)))) / D;
-  const txt = `${name} · ${sep < 1 ? sep.toFixed(1) : Math.round(sep)}°` + (aa.alt < 0 ? " · below horizon" : "");
+  const zp = goalPass(), wait = zp && !passOn(zp) ? hm(zp.start.t) + " · " : "";
+  const txt = `${name} · ${wait}${sep < 1 ? sep.toFixed(1) : Math.round(sep)}°` + (aa.alt < 0 ? " · below horizon" : "");
   if ($("guideTxt").textContent !== txt) $("guideTxt").textContent = txt;
   gl.hidden = false;
   ctx.save();
@@ -1588,6 +1596,7 @@ function photoTitles(o) {
     // catalogue number first: names like "Eyes" or "Guitar" lead to unrelated articles
     case "d": { const d = DS[o.i], num = /^(NGC|IC) /.test(d[0]) ? d[0] : ""; return uniq([num, d[14] ? "Caldwell " + d[14] : "", d[1], d[0]]); }
     case "f": return [DF[o.i].name];
+    case "z": return ["International Space Station"];
   }
   return null; // stars and constellations have no photo button
 }
@@ -1643,6 +1652,7 @@ function buildFind() {
   CONS.forEach((c, i) => add(c[1], "Constellation", "c", i, [c[0], SKY.full[c[0]]]));
   bod.forEach((b, i) => add(b.n, b.n === "Sun" || b.n === "Moon" ? "Sky" : b.n === "Pluto" ? "Dwarf planet" : "Planet", "b", i));
   minors.forEach((m, i) => add(m.el[0], "Dwarf planet or asteroid", "k", i));
+  add("Space Station", "Satellite", "z", 0, ["ISS", "International Space Station"]);
   MOONS.forEach((m, i) => add(m.n, "Moon of " + m.p, "n", i));
   for (let i = 0; i < NS; i++) { const n = NAMES[i]; if (n && (n[0] || n[1])) add(n[0] || n[1], "Star" + (n[0] && n[1] ? " · " + n[1] : ""), "s", i, [n[1], spellGreek(n[1])]); }
   MES.forEach((m, i) => { const mi = MINFO[m[0]] || []; add(mesName(m), "Messier " + m[0], "m", i, [m[0], m[6], mi[0], ...(mi[6] || [])]); });
@@ -1685,7 +1695,7 @@ function openLoc() {
   openS("locScrim");
   if (fine) setTimeout(() => $("fSearch").focus(), 30);
 }
-function applyPlace() { save(); updateSky(); fmtClock(); closeS("locScrim"); }
+function applyPlace() { save(); passes = {}; updateSky(); fmtClock(); closeS("locScrim"); }
 function search(q) {
   const parts2 = foldCity(q).split(",").map((s) => s.trim()), qn = parts2[0], qc = parts2[1] || "";
   if (qn.length < 2) return [];
@@ -1881,6 +1891,139 @@ function tonight() {
   return out;
 }
 
+/* ---------- the Space Station ---------- */
+// Its orbit is stored twice a day by .github/workflows/station.yml and kept on the phone. Drag and engine burns shift the real orbit,
+// so passes are only worked out within a week of the stored one. Object type "z"; positions come from satellite.js (SGP4).
+const ORBIT_URL = "https://raw.githubusercontent.com/marx1980/NightGlass/station-data/station.json", ORBIT_DAYS = 7;
+let orbit = null; // { sat, epoch }
+const station = { h: null, seen: false, km: 0, mag: 0, alt: -90 }; // where it is at the displayed moment
+function setOrbit(o) {
+  try {
+    const sat = satellite.json2satrec(o), epoch = Date.parse(o.EPOCH + "Z");
+    if (!sat.error && isFinite(epoch) && (!orbit || epoch > orbit.epoch)) { orbit = { sat, epoch }; passes = {}; eventsKey = ""; return true; }
+  } catch (e) { /* damaged: treated as missing */ }
+  return false;
+}
+let orbitAsked = 0;
+async function loadOrbit() { // at most once an hour; the stored copy serves until then, and offline
+  if (Date.now() - orbitAsked < 36e5) return; orbitAsked = Date.now();
+  try {
+    const r = await fetch(ORBIT_URL, { cache: "no-cache" }); if (!r.ok) return;
+    const o = await r.json();
+    if (setOrbit(o)) { try { localStorage.setItem("nightglass-orbit", JSON.stringify(o)); } catch (e) {} if (!$("tonightScrim").hidden && !$("tonightPane").hidden) fillTonight(); }
+  } catch (e) { orbitAsked = 0; } // no connection: ask again next time
+}
+const orbitGood = (ms) => !!orbit && Math.abs(ms - orbit.epoch) < ORBIT_DAYS * 864e5;
+// where it is at a moment, seen from here; `sun` is the direction of the Sun (equatorial, of date), which changes little during a pass
+const sunDir = (ms) => { const e = eqAt(SUN, ms), v = new Float64Array(3); eqv(e.ra * 15, e.dec, v, 0); return v; };
+function stationAt(ms, sun) {
+  const t = new Date(ms), pv = satellite.propagate(orbit.sat, t); if (!pv || !pv.position) return null;
+  const p = pv.position, g = satellite.gstime(t);
+  const look = satellite.ecfToLookAngles({ latitude: S.lat * D, longitude: S.lon * D, height: 0 }, satellite.eciToEcf(p, g));
+  const alt = look.elevation / D, az = (look.azimuth / D + 360) % 360, r = Math.hypot(p.x, p.y, p.z), along = p.x * sun[0] + p.y * sun[1] + p.z * sun[2];
+  const lit = along > 0 || Math.sqrt(r * r - along * along) > EARTH_R; // outside Earth's shadow
+  // brightness from distance and how much of the lit side faces us: about −1.8 at 1,000 km, half lit
+  const d = look.rangeSat, u = [0, 0, 0], c = Math.cos(S.lat * D), th = g + S.lon * D;
+  u[0] = p.x - EARTH_R * c * Math.cos(th); u[1] = p.y - EARTH_R * c * Math.sin(th); u[2] = p.z - EARTH_R * Math.sin(S.lat * D);
+  const f = Math.acos(Math.max(-1, Math.min(1, -(u[0] * sun[0] + u[1] * sun[1] + u[2] * sun[2]) / Math.hypot(u[0], u[1], u[2]))));
+  return { t: ms, alt, az, lit, km: d, up: r - EARTH_R, mag: -1.8 + 5 * Math.log10(d / 1000) - 2.5 * Math.log10(Math.max(1e-3, Math.sin(f) + (Math.PI - f) * Math.cos(f))) };
+}
+const dirOf = (alt, az) => { const c = Math.cos(alt * D); return [c * Math.sin(az * D), c * Math.cos(az * D), Math.sin(alt * D)]; };
+function updateStation(ms) {
+  const q = orbitGood(ms) ? stationAt(ms, sunDir(ms)) : null;
+  station.h = q && dirOf(q.alt, q.az); station.alt = q ? q.alt : -90;
+  station.seen = !!q && q.alt > 0 && q.lit && sunAlt < -4;
+  if (q) { station.km = q.km; station.mag = q.mag; station.up = q.up; }
+}
+// passes that can be seen in the night starting at local noon t0: { start, top, end } hold the moment, height and direction, `path` the whole arc
+let passes = {}; // by night; emptied when the orbit or the place changes
+function stationPasses(t0) {
+  const key = [t0, S.lat, S.lon].join(); if (passes[key]) return passes[key];
+  const out = [], sky = nightSky(t0), dark = (ms) => { const x = (ms - t0) / STEP, k = Math.max(0, Math.min(143, Math.floor(x))); return sky.sun[k] + (sky.sun[k + 1] - sky.sun[k]) * (x - k) < -4; };
+  const sun = sunDir(t0 + 432e5);
+  for (let x = t0; x < t0 + 864e5; x += 3e4) {
+    if (!orbitGood(x) || !(dark(x) || dark(x + 6e5)) || !((stationAt(x, sun) || {}).alt > 0)) continue;
+    const path = []; let y = x;
+    for (let q; (q = stationAt(y - 5e3, sun)) && q.alt > 0; y -= 5e3); // back to where it rises
+    for (let q; (q = stationAt(y, sun)) && q.alt > 0; y += 5e3) { q.seen = q.lit && q.alt >= 10 && dark(y); path.push(q); }
+    x = y;
+    const vis = path.filter((q) => q.seen); if (vis.length < 9) continue; // under 45 seconds
+    const top = vis.reduce((a, b) => (b.alt > a.alt ? b : a)); if (top.alt < 15) continue;
+    // to the second: it moves up to a degree in that time
+    const at = (ms) => stationAt(ms, sunDir(ms)), sees = (ms) => { const q = at(ms); return q.lit && q.alt >= 10 && altAzAt(SUN, ms).alt < -4; };
+    const edge = (ms, step) => { for (let i = 0; i < 9 && !sees(ms); i++) ms -= step; while (sees(ms + step)) ms += step; return at(ms); };
+    const start = edge(vis[0].t, -1e3), end = edge(vis[vis.length - 1].t, 1e3); let best = top.t <= start.t ? start : top.t >= end.t ? end : top;
+    for (let ms = Math.max(start.t, top.t - 5e3); ms <= Math.min(end.t, top.t + 5e3); ms += 1e3) { const q = at(ms); if (q.alt > best.alt) best = q; }
+    out.push({ start, top: best, end, mag: Math.min(...vis.map((q) => q.mag)), path });
+  }
+  return (passes[key] = out);
+}
+let next = {}; // the pass under way at the displayed moment or the next one, good from `from` to `until`
+function nextPass() {
+  const ms = skyMs(); if (!orbitGood(ms)) return null;
+  if (next.of !== passes || ms < next.from || ms > next.until) {
+    let p = null;
+    for (let d = 0, t0 = noonBefore(ms); !p && d <= ORBIT_DAYS && orbitGood(t0); d++, t0 = noonBefore(t0 + 1.5 * 864e5)) p = stationPasses(t0).find((q) => q.end.t > ms);
+    next = { of: passes, from: ms, until: p ? p.end.t : ms + 6e4, pass: p };
+  }
+  return next.pass;
+}
+// the pass the guide follows: the one chosen from a list, or else the next one.
+// Before it begins, the guide points to where the station will appear
+function goalPass() {
+  if (!goal || goal.t !== "z") return null;
+  const left = goal.pass && goal.of === passes ? goal.pass.end.t - skyMs() : -1;
+  return left >= 0 && left < 864e5 ? goal.pass : nextPass();
+}
+const passOn = (p) => { const ms = skyMs(); return !!p && ms >= p.start.t && ms <= p.end.t; };
+const dir8 = (q) => COMPASS[Math.round(q.az / 22.5) % 16];
+const passWay = (p) => `${dir8(p.start)} to ${dir8(p.end)}`, passLook = (p) => `${altTxt(p.top.alt)} high · ${magTxt(p.mag)}`;
+function drawStation() {
+  const p = goalPass();
+  if (p) { // the arc across the sky: solid where it can be seen
+    ctx.save(); ctx.lineCap = "round"; ctx.strokeStyle = guideCol();
+    for (const seen of [false, true]) {
+      ctx.globalAlpha = seen ? 0.9 : 0.35; ctx.lineWidth = seen ? 2 : 1.2; ctx.setLineDash(seen ? [] : [3, 6]); ctx.beginPath(); let pen = false;
+      for (const q of p.path) {
+        const h = dirOf(q.alt, q.az); proj(h[0], h[1], h[2]);
+        if (q.seen !== seen || P.c < (camOn ? 0.12 : 0.05)) { pen = false; continue; }
+        if (pen) ctx.lineTo(P.x, P.y); else { ctx.moveTo(P.x, P.y); pen = true; }
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1; ctx.setLineDash([]); ctx.fillStyle = guideCol(); ctx.font = "600 13px " + uiFont;
+    for (const q of [p.start, p.top, p.end]) {
+      const h = dirOf(q.alt, q.az); proj(h[0], h[1], h[2]); if (P.c < 0.1 || !onScreen(0)) continue;
+      ctx.beginPath(); ctx.arc(P.x, P.y, 3, 0, Math.PI * 2); ctx.fill(); ctx.fillText(hm(q.t), P.x + 8, P.y - 8);
+    }
+    ctx.restore();
+  }
+  if (!station.h || station.alt < 0 || !(station.seen || p || (pinned && pinned.t === "z"))) return;
+  proj(station.h[0], station.h[1], station.h[2]); if (!onScreen(10)) return;
+  const x = P.x, y = P.y;
+  ctx.globalAlpha = station.seen ? 1 : 0.45; ctx.fillStyle = "#fff"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6;
+  ctx.fillRect(x - 2.5, y - 2.5, 5, 5); ctx.beginPath(); ctx.moveTo(x - 10, y); ctx.lineTo(x + 10, y);
+  for (const dx of [-8.5, 8.5]) { ctx.moveTo(x + dx, y - 4); ctx.lineTo(x + dx, y + 4); }
+  ctx.stroke(); ctx.globalAlpha = 1;
+  cands.push({ t: "z", i: 0, x, y, w: 45 });
+}
+function describeStation() {
+  const h = station.h, up = h && station.alt > 0, aa = up ? altaz(h) : { alt: h ? station.alt : null, az: h ? altaz(h).az : null };
+  const p = goalPass() || nextPass(), day = p && noonBefore(p.start.t) !== noonBefore(skyMs()) ? fmtTime(p.start.t, { weekday: "short" }) + " " : "";
+  return { key: "z0", kind: "Satellite", name: "Space Station", alias: "ISS",
+    a: [["Distance", h ? nf(sig(station.km, 3), 0) + " km" : "—"], ["Size", "109 m"], ["Speed", "7.7 km/s"]],
+    s1l: "Brightness", s1: station.seen ? magTxt(station.mag) : p ? magTxt(p.mag) : "—", alt: aa.alt, az: aa.az,
+    pass: p ? `Appears ${day}${hm(p.start.t)} ${dir8(p.start)} · highest ${hm(p.top.t)} (${altTxt(p.top.alt)}) · gone ${hm(p.end.t)}` : orbitGood(skyMs()) ? "No visible pass before " + fmtTime(orbit.epoch + ORBIT_DAYS * 864e5, { day: "numeric", month: "long" }) : "",
+    fact: "Looks like a very bright star gliding across the sky in a few minutes, without blinking.",
+    meta: sentence([orbit && `It circles Earth every ${Math.round(2 * Math.PI / orbit.sat.no)} minutes${station.up ? `, about ${nf(sig(station.up, 2), 0)} km up` : ""}`, "People have lived aboard since November 2000"]) };
+}
+const stationSymbol = '<svg viewBox="-12 -12 24 24" aria-hidden="true" fill="none" stroke="#ece8dc" stroke-width="1.6"><path d="M-10 0H10M-8-5V5M-5-5V5M5-5V5M8-5V5"/><rect x="-2" y="-2.5" width="4" height="5" fill="#ece8dc"/></svg>';
+function openPass(p) { // tonight's pass stays in live time, so the station comes along when it is due; any other moves the map there
+  closeS("tonightScrim");
+  if (!(T === null && p.start.t - Date.now() < 432e5)) setWall(utcToWall(p.start.t));
+  setGoal({ t: "z", i: 0, pass: p, of: passes });
+}
+
 /* ---------- events: the coming year, as seen from here ---------- */
 // IMO working list 2027, the showers with 10 or more meteors an hour: name, constellation to look at, solar longitude of the peak (J2000),
 // radiant right ascension and declination (°), hourly rate in a perfect sky, and how fast it drops away from the peak (Jenniskens 1994)
@@ -2022,18 +2165,20 @@ function fillTonight() {
   $("darkFrom").textContent = n.dark ? "Dark" : "";
   $("darkTo").textContent = n.dark ? `${hm(n.dark)} to ${hm(n.dawn)}` : n.set || n.rise ? "Never fully dark" : n.noonAlt > 0 ? "Sun up all night" : "Sun down all day";
   box.textContent = "";
+  const now = skyMs(), line = (a, b) => { const h = el("h3", "sub cols"); h.append(el("span", "", a), el("span", "", b)); box.append(h); };
+  const iss = orbitGood(now) ? stationPasses(wallToUtc(n.noon)).filter((p) => p.end.t > now) : [];
+  if (!orbitGood(now) && Math.abs(now - Date.now()) < ORBIT_DAYS * 864e5) line("Space Station", "Needs a connection");
   for (const [k, title] of [["eye", "Naked eye"], ["bin", "Binoculars"], ["tel", "Small telescope"]]) {
-    if (!r[k].length) continue;
-    const h = el("h3", "sub cols"), ul = el("ul", "objs");
-    h.append(el("span", "", title), el("span", "", "Best"));
+    const first = k === "eye" ? iss : []; if (!r[k].length && !first.length) continue;
+    const ul = el("ul", "objs"); line(title, "Best");
+    for (const p of first) ul.append(listRow(stationSymbol, "Space Station", passWay(p) + " · " + passLook(p), passOn(p) ? "Now" : hm(p.start.t), "to " + hm(p.end.t), () => openPass(p)));
     for (const o of r[k]) ul.append(listRow(symbol(o), goalName(o), cap([o.lead, o.when].filter(Boolean).join(" · ")), o.now ? "Now" : hm(o.best), `${altTxt(o.alt)} ${COMPASS[Math.round(o.az / 22.5) % 16]}`,
       () => { closeS("tonightScrim"); setGoal({ t: o.t, i: o.i }); }));
-    box.append(h, ul);
+    box.append(ul);
   }
-  $("noTonight").hidden = !!box.children.length;
+  $("noTonight").hidden = !!box.querySelector(".obj");
 }
 const PHASE = ["New moon", "First quarter", "Full moon", "Last quarter"];
-let eventsKey = "";
 function fillEvents() {
   const key = [S.lat, S.lon, S.tz, S.sky, Math.floor(skyMs() / 36e5)].join(); if (key === eventsKey) return; eventsKey = key;
   const box = $("eventList"), r = events(), wall = (ms) => new Date(utcToWall(ms)), month = (ms) => { const w = wall(ms); return w.getUTCFullYear() * 12 + w.getUTCMonth(); };
@@ -2045,6 +2190,12 @@ function fillEvents() {
     h.append(el("span", "", title), side); ul.append(...rows); box.append(h, ul);
   };
   box.textContent = "";
+  const best = []; // the finest Space Station pass of each coming night
+  for (let d = 1, t0 = noonBefore(skyMs()); d <= 5; d++) { t0 = noonBefore(t0 + 1.5 * 864e5); const l = orbitGood(t0) ? stationPasses(t0) : []; if (l.length) best.push(l.reduce((a, b) => (b.top.alt > a.top.alt ? b : a))); }
+  if (best.length) {
+    const h = el("h3", "sub cols"), ul = el("ul", "objs"); h.append(el("span", "", "Space Station"), el("span", "", "Best each night"));
+    ul.append(...best.map((p) => listRow(stationSymbol, passWay(p), passLook(p), `${day(p.start.t, { weekday: "short" })} ${wall(p.start.t).getUTCDate()}`, hm(p.start.t), () => openPass(p)))); box.append(h, ul);
+  }
   for (let m = now; m <= now + 12; m++) {
     const list = r.list.filter((e) => month(e.at) === m), ph = r.phases.filter((p) => month(p.at) === m); if (!list.length && !ph.length) continue;
     const first = new Date(0); first.setUTCFullYear(Math.floor(m / 12), m % 12, 1);
@@ -2060,7 +2211,7 @@ function showTab(t) {
   if (ev) setTimeout(fillEvents, 20); else fillTonight(); // a year of events takes a moment on a slow phone: show the tab first
 }
 $("tabTonight").onclick = () => showTab("tonight"); $("tabEvents").onclick = () => showTab("events");
-$("tonightBtn").onclick = () => { openS("tonightScrim"); showTab("tonight"); };
+$("tonightBtn").onclick = () => { loadOrbit(); openS("tonightScrim"); showTab("tonight"); };
 
 /* display */
 $("setBtn").onclick = () => { $("fLines").checked = S.lines; $("fLabels").checked = S.labels; openS("viewScrim"); };
@@ -2079,6 +2230,15 @@ function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = fals
 })();
 
 /* ---------- loop ---------- */
+try { const o = JSON.parse(localStorage.getItem("nightglass-orbit")); if (o) setOrbit(o); } catch (e) {}
+loadOrbit();
+let stationTick = 0;
+// it crosses the sky in minutes, so while it is up it moves ten times a second; otherwise a look each second is enough
+function stepStation(now) {
+  if (T !== null || !orbit || now - stationTick < (station.alt > 0 ? 100 : 1000)) return; stationTick = now;
+  const was = station.seen; updateStation(Date.now());
+  if (station.seen || was || (station.alt > 0 && goal && goal.t === "z")) dirty = true;
+}
 window.addEventListener("resize", resize);
 resize(); applyRed(); updateSky(); fmtClock(); setCardMode(S.cardMode); cardT = -1e9; // the first card came before the first drawing
 if (window.DeviceOrientationEvent && window.matchMedia && matchMedia("(pointer: coarse)").matches) {
@@ -2109,7 +2269,7 @@ setInterval(() => {
 }, 5000);
 function loop(t) {
   requestAnimationFrame(loop); // first, so an error in one frame can't freeze the map
-  stepOri(t || performance.now());
+  stepOri(t || performance.now()); stepStation(t || performance.now());
   if (dirty) { dirty = false; draw(); cardDirty = true; }
   if (cardDirty) updateCard();
 }
