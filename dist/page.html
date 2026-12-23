@@ -109,7 +109,14 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
 .card.name .name { font-size: 21px; margin: 1px 0 0; }
 .card.name .close { width: 30px; height: 30px; }
 .showcard { position: fixed; z-index: 5; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); width: 44px; height: 44px; background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-.dock[hidden] { display: none !important; }
+/* time bar: a tape of hours below the card */
+.timebar {
+  pointer-events: auto; max-width: 520px; margin: 8px auto 0; box-sizing: border-box; padding: 8px; display: flex; align-items: center; gap: 8px;
+  background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid var(--hair); border-radius: 18px;
+}
+#tape { flex: 1; min-width: 0; height: 40px; border-radius: 10px; cursor: ew-resize; touch-action: none; }
+#tape:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.timing .showcard { bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); }
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; border-top: 1px solid var(--hair); padding-top: 10px; }
 .stats div { min-width: 0; }
 .stats dt { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
@@ -232,6 +239,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
   .close { width: 28px; height: 28px; }
   .card-btns { gap: 4px; }
   .zoom { top: 26%; bottom: auto; }
+  .timebar { max-width: min(600px, 70vw); margin-left: 0; }
 }
 /* upright phones: a tighter card, and the zoom buttons end where the card begins */
 @media (orientation: portrait) and (max-width: 560px) {
@@ -259,7 +267,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
 <header class="bar">
   <div class="where">
     <button id="placeBtn" aria-label="Change location"><span id="placeName">—</span></button>
-    <button id="timeBtn" aria-label="Change date and time"><span id="clock">—</span></button>
+    <button id="timeBtn" aria-label="Change the time" aria-expanded="false"><span id="clock">—</span></button>
   </div>
   <div class="seg" role="group" aria-label="View mode">
     <button id="modePoint" aria-pressed="false">Point</button>
@@ -332,6 +340,11 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
       <p class="meta" id="meta"></p>
     </div>
   </section>
+  <div class="timebar" id="timeBar" hidden>
+    <button class="icon close" id="dateBtn" aria-label="Choose a date and time" title="Choose a date and time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></button>
+    <canvas id="tape" role="slider" tabindex="0" aria-label="Time"></canvas>
+    <button class="icon close" id="timeClose" aria-label="Close the time bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
 </div>
 
 <div class="guide" id="guide" hidden><span id="guideTxt"></span><button type="button" class="icon close" id="guideStop" aria-label="Stop guiding"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1427,10 +1440,10 @@ if (!(typeof S.lat === "number" && isFinite(S.lat) && typeof S.lon === "number" 
   if (c) setCity(c); else Object.assign(S, { lat: 51.478, lon: 0, place: "Greenwich", country: "United Kingdom", tz: "Europe/London" });
 }
 if (!S.tz || !validTz(S.tz)) S.tz = tzFor(S.lat, S.lon);
-let T = null; // null = live; otherwise the chosen wall-clock time at the location, as a UTC-based ms count
+let T = null, atMs = 0; // null = live; otherwise the chosen wall-clock time at the location, as a UTC-based ms count, and the real moment
 const wallToUtc = (w) => { let u = w - tzOff(w, S.tz); return w - tzOff(u, S.tz); };
 const utcToWall = (ms) => ms + tzOff(ms, S.tz);
-const skyMs = () => (T === null ? Date.now() : wallToUtc(T));
+const skyMs = () => (T === null ? Date.now() : atMs);
 
 /* ---------- data prep ---------- */
 function eqv(ra, dec, out, i) {
@@ -1549,9 +1562,8 @@ const dsoLimit = () => Math.min(14, 3 + skyHere().star + Math.log2(70 / V.fov) *
 const BACK_TO_FRONT = [9, 8, 7, 6, 5, 4, 3, 2, 0, 1]; // the Moon last: it covers the Sun in an eclipse
 let cands = [];
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-function skyColor() {
+function skyColor(s = sunAlt) {
   const night = [6, 10, 20], astro = [10, 16, 34], civil = [26, 40, 74], day = [38, 62, 108];
-  const s = sunAlt;
   let c;
   if (s < -18) c = night; else if (s < -12) c = mix(night, astro, (s + 18) / 6);
   else if (s < -6) c = mix(astro, civil, (s + 12) / 6); else if (s < 0) c = mix(civil, day, (s + 6) / 6); else c = day;
@@ -1585,6 +1597,8 @@ function draw() {
     }
     ctx.stroke();
   }
+
+  const hours = timeBar.open && pinned ? drawPath(pinned) : [];
 
   // deep-sky objects
   ctx.lineWidth = 1;
@@ -1684,6 +1698,7 @@ function draw() {
   if (camOn) { ctx.shadowColor = "rgba(0,0,0,0.95)"; ctx.shadowBlur = 4; }
   if (S.labels) {
     ctx.textBaseline = "alphabetic";
+    for (const h of hours) place(h.txt, h.x + 7, h.y - 6, "500 12px " + uiFont, "rgba(233,237,246,0.85)");
     const iss = cands.find((c) => c.t === "z"); if (iss) place("Space Station", iss.x + 20, iss.y + 5, "600 13px " + uiFont, "#ffffff");
     for (let k = 0; k < bod.length; k++) {
       const b = bod[k]; proj(b.h[0], b.h[1], b.h[2]); if (!onScreen(0)) continue;
@@ -1722,6 +1737,7 @@ function draw() {
   drawGround(sky);
   drawGuide();
   drawReticle();
+  if (timeBar.open) drawTape();
 }
 
 const uiFont = '"Barlow Semi Condensed", "Arial Narrow", sans-serif';
@@ -2303,7 +2319,7 @@ function describeField(o) {
 const SIDEREAL = 1.00273790935; // turns of the sky per day
 const wrapH = (h) => ((h % 24) + 36) % 24 - 12; // hours, −12 to 12
 const observer = () => new A.Observer(S.lat, S.lon, 0);
-const FIXED = { s: sEq, m: mEq, d: dEq, f: fEq };
+const FIXED = { s: sEq, m: mEq, d: dEq, f: fEq, c: cEq };
 // where an object is at a moment, seen from here: right ascension (hours) and declination (degrees) of that date
 function eqAt(g, ms) {
   const t = A.MakeTime(new Date(ms));
@@ -2366,7 +2382,7 @@ function describe(o) {
     const cv3 = o && [cH[o.i * 3], cH[o.i * 3 + 1], cH[o.i * 3 + 2]];
     const aa = altaz(o ? cv3 : F), c = o ? { symbol: CONS[o.i][0], name: CONS[o.i][1] } : conSymAt(F), ci = c && CINFO[c.symbol];
     if (!o && c) c.name = SKY.full[c.symbol] || c.name;
-    const hint = aa.alt < 0 ? (o ? "Its centre is below the horizon." : "The crosshair is below the horizon.") : sunAlt > -0.8 ? "The Sun is up, so stars aren't visible right now. Tap the clock and choose Tonight at dark." : sunAlt > -6 ? "It's twilight, so only the brightest stars are visible." : "";
+    const hint = aa.alt < 0 ? (o ? "Its centre is below the horizon." : "The crosshair is below the horizon.") : sunAlt > -0.8 ? "The Sun is up, so stars aren't visible right now. Tap the clock and slide to the night." : sunAlt > -6 ? "It's twilight, so only the brightest stars are visible." : "";
     if (!ci) return { key: "c?", kind: "Sky", name: "—", alias: "", a: [], s1l: "Brightness", s1: "—", alt: aa.alt, az: aa.az, fact: hint, meta: "" };
     const [area, raC, dmin, dmax, count, bi, rank] = ci, bn = bi >= 0 ? starName(bi) : "—";
     return { key: "c" + c.symbol, kind: "Constellation" + (ZODIAC.has(c.symbol) ? " · Zodiac" : ""), name: c.name, alias: MEANING[c.symbol] || "",
@@ -2449,7 +2465,7 @@ function fmtClock() {
   const s = fmtTime(ms, other ? { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }
     : { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   $("clock").textContent = s;
-  $("timeBtn").setAttribute("aria-label", (T === null ? "Live time " : "Chosen time ") + s + ". Change date and time");
+  $("timeBtn").setAttribute("aria-label", (T === null ? "Live time " : "Chosen time ") + s + ". Change the time");
   $("clock").className = T === null ? "" : "shift"; $("nowBtn").hidden = T === null;
   $("placeName").textContent = S.place || fmtCoord();
 }
@@ -2510,18 +2526,20 @@ function tap(x, y) {
 const cardHead = document.querySelector(".card-head");
 // object card: full, name only, or off (older saved settings map onto these)
 if (!["full", "name", "off"].includes(S.cardMode)) S.cardMode = S.cardHidden ? "off" : S.cardMin ? "name" : "full";
-function setCardMode(m) {
-  S.cardMode = m; save();
-  $("card").classList.toggle("name", m === "name");
-  document.querySelector(".dock").hidden = m === "off"; $("showCard").hidden = m !== "off";
-  const b = $("sizeCard"); b.classList.toggle("up", m === "name");
-  b.setAttribute("aria-label", m === "name" ? "Show details" : "Show name only");
+function setCardMode(m) { S.cardMode = m; save(); showCard(); }
+function showCard() { // the time bar needs the room, so the card is a label while it is open
+  const m = S.cardMode, small = m === "name" || (m === "full" && timeBar.open);
+  $("card").classList.toggle("name", small);
+  $("card").hidden = m === "off"; $("showCard").hidden = m !== "off";
+  const b = $("sizeCard"); b.classList.toggle("up", small);
+  b.setAttribute("aria-label", small ? "Show details" : "Show name only");
   document.querySelectorAll("#cardModeSeg button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.mode === m));
   lastKey = ""; updateCard(true);
 }
+function sizeCard() { const small = $("card").classList.contains("name"); if (small && timeBar.open) openTimeBar(false); setCardMode(small ? "full" : "name"); }
 document.querySelector(".card-btns").addEventListener("click", (e) => e.stopPropagation());
-$("sizeCard").onclick = () => setCardMode(S.cardMode === "name" ? "full" : "name");
-cardHead.onclick = (e) => { if (!e.target.closest("button")) setCardMode(S.cardMode === "name" ? "full" : "name"); };
+$("sizeCard").onclick = sizeCard;
+cardHead.onclick = (e) => { if (!e.target.closest("button")) sizeCard(); };
 $("hideCard").onclick = () => setCardMode("off");
 $("showCard").onclick = () => setCardMode("full");
 document.querySelectorAll("#cardModeSeg button").forEach((x) => (x.onclick = () => setCardMode(x.dataset.mode)));
@@ -2978,7 +2996,7 @@ function openLoc() {
   openS("locScrim");
   if (fine) setTimeout(() => $("fSearch").focus(), 30);
 }
-function applyPlace() { save(); passes = {}; updateSky(); fmtClock(); closeS("locScrim"); }
+function applyPlace() { save(); passes = {}; if (T !== null) atMs = wallToUtc(T); updateSky(); fmtClock(); closeS("locScrim"); }
 function search(q) {
   const parts2 = foldCity(q).split(",").map((s) => s.trim()), qn = parts2[0], qc = parts2[1] || "";
   if (qn.length < 2) return [];
@@ -3034,6 +3052,7 @@ $("geoBtn").onclick = () => {
 $("placeBtn").onclick = openLoc;
 
 /* time */
+const timeBar = { open: false, id: null, x: 0, v: 0, to: null, last: 0 }; // v: speed in pixels a millisecond; to: the moment to show next
 const curWall = () => (T === null ? utcToWall(Date.now()) : T);
 // the night that contains the chosen moment, or the coming one once the Sun is up (afterDawn: once it stops being fully dark)
 function night(afterDawn) {
@@ -3073,7 +3092,7 @@ function fillTime() {
 function setWall(w) {
   const y = new Date(w).getUTCFullYear();
   if (y < 1000 || y > 2999) return toast("Pick a date between the years 1000 and 2999.");
-  T = w; updateSky(); fmtClock(); fillTime();
+  T = w; atMs = wallToUtc(w); updateSky(); fmtClock(); fillTime();
 }
 function readInputs() {
   const d = $("fDate").value.split("-").map(Number), t = ($("fTime").value || "00:00").split(":").map(Number);
@@ -3090,7 +3109,90 @@ $("duskBtn").onclick = () => {
   const n = night(true), t = n.dark || n.naut || (n.set != null ? n.set + 36e5 : null);
   setWall(t != null ? Math.ceil(utcToWall(t) / 3e5) * 3e5 : n.noon + 10 * 36e5);
 };
-$("timeBtn").onclick = () => { fillTime(); openS("timeScrim"); };
+$("dateBtn").onclick = () => { fillTime(); openS("timeScrim"); };
+
+/* time bar: a tape of hours under a fixed needle. Pull it to turn the sky; the selected object's path is drawn on the map */
+const HOUR_PX = 36, tape = $("tape");
+const hourTxt = (h) => (HOUR === "numeric" ? (h % 12 || 12) + (h < 12 ? " AM" : " PM") : pad(h));
+function setMoment(ms) { // like setWall, but light enough to follow a finger
+  const w = utcToWall(ms), y = new Date(w).getUTCFullYear(); if (y < 1000 || y > 2999) return false;
+  T = w; atMs = ms; updateSky(); fmtClock(); return true;
+}
+function openTimeBar(on) {
+  timeBar.open = on; timeBar.v = 0; $("timeBar").hidden = !on; document.body.classList.toggle("timing", on);
+  $("timeBtn").setAttribute("aria-expanded", on); showCard(); dirty = true;
+}
+$("timeBtn").onclick = () => openTimeBar(!timeBar.open);
+$("timeClose").onclick = () => openTimeBar(false);
+const pull = (px) => { timeBar.to = (timeBar.to == null ? skyMs() : timeBar.to) - px / HOUR_PX * 36e5; }; // applied once a frame
+tape.addEventListener("pointerdown", (e) => { if (timeBar.id != null) return; tape.setPointerCapture(e.pointerId); Object.assign(timeBar, { id: e.pointerId, x: e.clientX, x0: e.clientX, v: 0, at: e.timeStamp, moved: false }); });
+tape.addEventListener("pointermove", (e) => {
+  if (e.pointerId !== timeBar.id) return;
+  if (!timeBar.moved && Math.abs(e.clientX - timeBar.x0) < 4) return;
+  const dx = e.clientX - timeBar.x, dt = Math.max(1, e.timeStamp - timeBar.at); timeBar.moved = true;
+  timeBar.v = Math.max(-3, Math.min(3, timeBar.v + (dx / dt - timeBar.v) * Math.min(1, dt / 40))); timeBar.x = e.clientX; timeBar.at = e.timeStamp; pull(dx);
+});
+const letGo = (e) => {
+  if (e.pointerId !== timeBar.id) return; timeBar.id = null;
+  if (e.type === "pointerup" && !timeBar.moved) { const r = tape.getBoundingClientRect(); pull(r.left + r.width / 2 - e.clientX); } // a tap goes to that hour
+  if (e.type !== "pointerup" || !timeBar.moved || e.timeStamp - timeBar.at > 80 || matchMedia("(prefers-reduced-motion: reduce)").matches) timeBar.v = 0;
+};
+tape.addEventListener("pointerup", letGo); tape.addEventListener("pointercancel", letGo);
+tape.addEventListener("wheel", (e) => { e.preventDefault(); timeBar.v = 0; pull(-(e.deltaX || e.deltaY) * 0.5); }, { passive: false });
+tape.addEventListener("keydown", (e) => {
+  const m = { ArrowLeft: -10, ArrowDown: -10, ArrowRight: 10, ArrowUp: 10, PageDown: -60, PageUp: 60 }[e.key]; if (!m) return;
+  e.preventDefault(); timeBar.v = 0; pull(-m / 60 * HOUR_PX);
+});
+function stepTime(now) { // once a frame: the finger's pull, then the tape runs out
+  const dt = Math.min(50, now - timeBar.last); timeBar.last = now;
+  if (timeBar.id == null && timeBar.v) { pull(timeBar.v * dt); timeBar.v *= Math.exp(-dt / 325); if (Math.abs(timeBar.v) < 0.02) timeBar.v = 0; }
+  if (timeBar.to != null) { if (!setMoment(timeBar.to)) timeBar.v = 0; timeBar.to = null; }
+}
+function drawTape() {
+  const w = tape.clientWidth, h = tape.clientHeight, c = tape.getContext("2d"), ms = skyMs(), at = (t) => w / 2 + (t - ms) / 36e5 * HOUR_PX;
+  if (tape.width !== Math.round(w * DPR) || tape.height !== Math.round(h * DPR)) { tape.width = Math.round(w * DPR); tape.height = Math.round(h * DPR); }
+  c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, w, h);
+  // the colour of the sky at each hour
+  const half = w / 2 / HOUR_PX * 36e5, t0 = ms - half, sky = turning(t0), sun = sky.track(SUN), g = c.createLinearGradient(0, 0, w, 0), n = 48;
+  for (let i = 0; i <= n; i++) { const k = 2 * half * i / n / STEP; g.addColorStop(i / n, `rgb(${skyColor(sky.alt(sun(k), k)).map((v) => Math.round(v * 1.35))})`); }
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.textAlign = "center"; c.textBaseline = "alphabetic";
+  const off = tzOff(ms, S.tz);
+  for (let t = Math.floor((t0 + off) / 36e5) * 36e5 - off; t < ms + half + 36e5; t += 36e5) {
+    const wall = new Date(utcToWall(t)), hr = wall.getUTCHours(), x = at(t);
+    c.fillStyle = "rgba(233,237,246,0.45)"; c.fillRect(x - 0.5, h - 9, 1, 9); c.fillRect(x + HOUR_PX / 2 - 0.5, h - 5, 1, 5);
+    c.font = (hr ? "500 12.5px " : "600 12.5px ") + uiFont; c.fillStyle = hr ? "rgba(233,237,246,0.85)" : "#f1b45c";
+    const txt = hr ? hourTxt(hr) : wall.toLocaleDateString([], { weekday: "short", timeZone: "UTC" }) + " " + wall.getUTCDate(), side = c.measureText(txt).width / 2 + 3;
+    if (x > side && x < w - side) c.fillText(txt, x, h - 15);
+  }
+  c.fillStyle = "#f1b45c"; c.fillRect(w / 2 - 1, 0, 2, h);
+  tape.setAttribute("aria-valuenow", Math.round(ms / 6e4)); tape.setAttribute("aria-valuetext", $("clock").textContent);
+}
+// the way an object goes across the sky in the 24 hours around the displayed moment. Returns the hours to write along it
+let path = { key: "" };
+function drawPath(g) {
+  if (g.t === "z" || (g.t === "k" && !minors[g.i].h)) return [];
+  const ms = skyMs(), off = tzOff(ms, S.tz), t0 = Math.floor((ms + off) / 36e5) * 36e5 - off - 432e5, key = [g.t, g.i, t0, S.lat, S.lon].join();
+  if (path.key !== key) {
+    const sky = turning(t0), at = sky.track(g, 3), sun = sky.track(SUN);
+    path = { key, pts: Array.from({ length: 145 }, (_, k) => ({ h: sky.dir(at(k), k), day: sky.alt(sun(k), k) > -6 && !(g.t === "b" && g.i < 2), hour: k % 6 ? null : new Date(utcToWall(sky.t(k))).getUTCHours() })) };
+  }
+  const out = [], near = camOn ? 0.12 : 0.05;
+  ctx.lineWidth = 1.5; ctx.strokeStyle = ctx.fillStyle = "#e9edf6";
+  let p = null;
+  for (const q of path.pts) {
+    proj(q.h[0], q.h[1], q.h[2]); const now = q.h[2] > 0 && P.c > near ? { x: P.x, y: P.y } : null;
+    ctx.globalAlpha = q.day ? 0.2 : 0.55;
+    if (p && now) { ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(now.x, now.y); ctx.stroke(); }
+    if (now && q.hour != null) {
+      ctx.beginPath(); ctx.arc(now.x, now.y, 2.2, 0, Math.PI * 2); ctx.fill();
+      if (!q.day && onScreen(0) && out.every((o) => Math.hypot(o.x - now.x, o.y - now.y) > 46)) out.push({ ...now, txt: hourTxt(q.hour) + (HOUR === "numeric" ? "" : ":00") });
+    }
+    p = now;
+  }
+  ctx.globalAlpha = 1;
+  return out;
+}
 
 /* ---------- tonight: what is worth looking at, and when ---------- */
 // showpieces, best first within each group; the group says what it takes to see them from a dark site
@@ -3120,17 +3222,25 @@ const SUN = { t: "b", i: 0 }, MOON = { t: "b", i: 1 }, STEP = 6e5; // the night 
 const timeAt = (ms) => A.MakeTime(new Date(ms));
 const angle = (a, b) => Math.acos(Math.max(-1, Math.min(1, Math.sin(a.dec * D) * Math.sin(b.dec * D) + Math.cos(a.dec * D) * Math.cos(b.dec * D) * Math.cos((a.ra - b.ra) * 15 * D)))) / D;
 // one night, from a local noon to the next
-function nightSky(t0) {
-  const N = 145, sl = Math.sin(S.lat * D), cl = Math.cos(S.lat * D), lst0 = A.SiderealTime(timeAt(t0)) + S.lon / 15;
-  const steps = (f) => Array.from({ length: N }, (_, k) => f(k));
-  const sky = {
+function turning(t0) {
+  const sl = Math.sin(S.lat * D), cl = Math.cos(S.lat * D), lst0 = A.SiderealTime(timeAt(t0)) + S.lon / 15;
+  const ha = (e, k) => (lst0 + k * STEP / 36e5 * SIDEREAL - e.ra) * 15 * D;
+  return {
     t0, t: (k) => t0 + k * STEP,
     // where an object is at each step: computed every few hours, in between on a straight line
     track(g, hours = 24) {
       const n = 24 / hours, q = Array.from({ length: n + 1 }, (_, i) => eqAt(g, t0 + i * hours * 36e5));
       return (k) => { const x = k * STEP / 36e5 / hours, i = Math.min(n - 1, Math.floor(x)), f = x - i, a = q[i], b = q[i + 1]; return { ra: a.ra + wrapH(b.ra - a.ra) * f, dec: a.dec + (b.dec - a.dec) * f }; };
     },
-    alt: (e, k) => Math.asin(sl * Math.sin(e.dec * D) + cl * Math.cos(e.dec * D) * Math.cos((lst0 + k * STEP / 36e5 * SIDEREAL - e.ra) * 15 * D)) / D,
+    alt: (e, k) => Math.asin(sl * Math.sin(e.dec * D) + cl * Math.cos(e.dec * D) * Math.cos(ha(e, k))) / D,
+    // direction: east, north, up
+    dir(e, k) { const h = ha(e, k), sd = Math.sin(e.dec * D), cd = Math.cos(e.dec * D), c = Math.cos(h); return [-cd * Math.sin(h), sd * cl - cd * c * sl, sl * sd + cl * cd * c]; },
+  };
+}
+function nightSky(t0) {
+  const N = 145, steps = (f) => Array.from({ length: N }, (_, k) => f(k));
+  const sky = {
+    ...turning(t0),
     // the step with the greatest value among those that pass, and the first and last that pass
     pick(ok, value) {
       let r = null;
@@ -3552,7 +3662,7 @@ setInterval(() => {
 }, 5000);
 function loop(t) {
   requestAnimationFrame(loop); // first, so an error in one frame can't freeze the map
-  stepOri(t || performance.now()); stepStation(t || performance.now());
+  t = t || performance.now(); stepOri(t); stepStation(t); stepTime(t);
   if (dirty) { dirty = false; draw(); cardDirty = true; }
   if (cardDirty) updateCard();
 }

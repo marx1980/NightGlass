@@ -108,7 +108,14 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
 .card.name .name { font-size: 21px; margin: 1px 0 0; }
 .card.name .close { width: 30px; height: 30px; }
 .showcard { position: fixed; z-index: 5; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); width: 44px; height: 44px; background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-.dock[hidden] { display: none !important; }
+/* time bar: a tape of hours below the card */
+.timebar {
+  pointer-events: auto; max-width: 520px; margin: 8px auto 0; box-sizing: border-box; padding: 8px; display: flex; align-items: center; gap: 8px;
+  background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid var(--hair); border-radius: 18px;
+}
+#tape { flex: 1; min-width: 0; height: 40px; border-radius: 10px; cursor: ew-resize; touch-action: none; }
+#tape:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.timing .showcard { bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); }
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; border-top: 1px solid var(--hair); padding-top: 10px; }
 .stats div { min-width: 0; }
 .stats dt { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
@@ -231,6 +238,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
   .close { width: 28px; height: 28px; }
   .card-btns { gap: 4px; }
   .zoom { top: 26%; bottom: auto; }
+  .timebar { max-width: min(600px, 70vw); margin-left: 0; }
 }
 /* upright phones: a tighter card, and the zoom buttons end where the card begins */
 @media (orientation: portrait) and (max-width: 560px) {
