@@ -4,7 +4,7 @@
 <header class="bar">
   <div class="where">
     <button id="placeBtn" aria-label="Change location"><span id="placeName">—</span></button>
-    <button id="timeBtn" aria-label="Change date and time"><span id="clock">—</span></button>
+    <button id="timeBtn" aria-label="Change the time" aria-expanded="false"><span id="clock">—</span></button>
   </div>
   <div class="seg" role="group" aria-label="View mode">
     <button id="modePoint" aria-pressed="false">Point</button>
@@ -77,6 +77,11 @@
       <p class="meta" id="meta"></p>
     </div>
   </section>
+  <div class="timebar" id="timeBar" hidden>
+    <button class="icon close" id="dateBtn" aria-label="Choose a date and time" title="Choose a date and time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></button>
+    <canvas id="tape" role="slider" tabindex="0" aria-label="Time"></canvas>
+    <button class="icon close" id="timeClose" aria-label="Close the time bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
 </div>
 
 <div class="guide" id="guide" hidden><span id="guideTxt"></span><button type="button" class="icon close" id="guideStop" aria-label="Stop guiding"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>

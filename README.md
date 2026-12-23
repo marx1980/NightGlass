@@ -12,6 +12,8 @@ Passes of the International Space Station that you can see from your place are i
 
 Open it at https://marx1980.github.io/NightGlass/ and allow camera and motion access when asked.
 
+Tap the clock for the time bar: a tape of hours in the colours of the sky. Pull it to watch the sky turn, or tap an hour to go there. The path of the object you tapped is drawn across the map, with the hours along it. The calendar button next to the tape opens the exact date and time.
+
 Under Display you can say how dark your sky is: City, Suburb, Country or Dark. The map then leaves out stars too faint to see there, and Tonight and Events follow.
 
 Once opened, it also works without a connection; only the photos need one, and the Space Station's orbit has to be refreshed online at least once a week. The page checks for a newer version each time it opens online.
