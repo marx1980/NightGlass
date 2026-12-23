@@ -8,24 +8,27 @@ Tap Tonight for the Moon, planets, clusters, nebulae and galaxies worth looking 
 
 The Events tab next to it covers the coming year as seen from your place: Moon phases, eclipses, meteor showers with the rate to expect, planets at their best, and the Moon and planets close together. Tap one to see the sky at that moment; Now goes back to the live time.
 
+Passes of the International Space Station that you can see from your place are in both lists: tonight's under Tonight, the best of each of the next nights under Events. Tap one and the map draws its path with the times, and the arrow points to where it will appear. While it is up, it moves across the map as it does in the sky.
+
 Open it at https://marx1980.github.io/NightGlass/ and allow camera and motion access when asked.
 
 Under Display you can say how dark your sky is: City, Suburb, Country or Dark. The map then leaves out stars too faint to see there, and Tonight and Events follow.
 
-Once opened, it also works without a connection; only the photos need one. The page checks for a newer version each time it opens online.
+Once opened, it also works without a connection; only the photos need one, and the Space Station's orbit has to be refreshed online at least once a week. The page checks for a newer version each time it opens online.
 
 ## Layout
 
 - `index.html`: the built app (GitHub Pages serves this)
 - `src/`: page markup, styles and app code
 - `data/`: catalogues the build bundles in
-- `lib/`: astronomy-engine 2.1.19 (MIT), bundled into the page
+- `lib/`: astronomy-engine 2.1.19 (MIT) and satellite.js 6.0.2 (MIT), bundled into the page
 - `fonts/`: Barlow Semi Condensed and Instrument Serif (SIL Open Font License)
 - `sw.js`: keeps a copy of the page on the phone for offline use
 - `tools/build.sh`: rebuilds `index.html` and `dist/page.html`
 - `tools/check.mjs`: sanity checks after a data change
 - `tools/mkdso.py`: rebuilds the deep-sky list from OpenNGC plus the Wikipedia tables
 - `tools/mkmgal.py`: rebuilds `data/mgal.json` (Messier galaxy shapes for the map icons) from OpenNGC
+- `tools/station.mjs`: fetches the Space Station's orbit. `.github/workflows/station.yml` runs it twice a day and stores the result in `station.json` on the `station-data` branch, where the app reads it. GitHub can switch off the schedule of a repository that has been quiet for 60 days; it is switched on again on the Actions page
 - `UPDATING.md`: the Wikipedia refresh procedure (yearly full refresh, quarterly moon counts)
 
 ## Data sources
@@ -45,4 +48,5 @@ Once opened, it also works without a connection; only the photos need one. The p
 - Sagittarius A* (the Milky Way's central black hole): J2000 position and Wikipedia facts
 - Object photos: fetched from Wikipedia when you tap the photo button on the card (needs a connection; author and licence are on the linked article)
 - Events: computed with astronomy-engine; meteor showers from the International Meteor Organization's 2027 calendar
+- Space Station orbit: CelesTrak, twice a day; positions computed with satellite.js (SGP4), brightness estimated from distance and lighting
 - Cities and time zones: city-timezones

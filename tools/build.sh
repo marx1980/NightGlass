@@ -8,6 +8,7 @@ mkdir -p dist
 app() {
   cat src/head.html src/body.html
   echo '<script>'; cat lib/astronomy.browser.min.js; echo; echo '</script>'
+  echo '<script>'; cat lib/satellite.min.js; echo '</script>'
   echo '<script>'
   cat data/stars.js; echo
   cat data/cities.js; echo

@@ -1,0 +1,33 @@
+# Twice a day, stores the Space Station's orbit in station.json on the station-data branch, where the app reads it.
+# A branch of its own keeps these commits out of main, so they don't rebuild the site.
+name: Space Station orbit
+on:
+  schedule:
+    - cron: "23 4,16 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: station
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch the orbit from CelesTrak
+        run: node tools/station.mjs "$RUNNER_TEMP/station.json"
+      - name: Store it
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth 1 origin station-data; then
+            git checkout -f -B station-data FETCH_HEAD
+          else
+            git checkout --orphan station-data
+            git rm -rfq .
+          fi
+          cp "$RUNNER_TEMP/station.json" station.json
+          git add station.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Space Station orbit"
+          git push origin station-data
