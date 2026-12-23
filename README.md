@@ -8,11 +8,16 @@ Tap Tonight for the Moon, planets, clusters, nebulae and galaxies worth looking 
 
 Open it at https://marx1980.github.io/NightGlass/ and allow camera and motion access when asked.
 
+Once opened, it also works without a connection; only the photos need one. The page checks for a newer version each time it opens online.
+
 ## Layout
 
 - `index.html`: the built app (GitHub Pages serves this)
 - `src/`: page markup, styles and app code
 - `data/`: catalogues the build bundles in
+- `lib/`: astronomy-engine 2.1.19 (MIT), bundled into the page
+- `fonts/`: Barlow Semi Condensed and Instrument Serif (SIL Open Font License)
+- `sw.js`: keeps a copy of the page on the phone for offline use
 - `tools/build.sh`: rebuilds `index.html` and `dist/page.html`
 - `tools/check.mjs`: sanity checks after a data change
 - `tools/mkdso.py`: rebuilds the deep-sky list from OpenNGC plus the Wikipedia tables
