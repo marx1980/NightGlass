@@ -36,6 +36,10 @@ const show = new Function(fs.readFileSync('src/app.js', 'utf8').match(/const SHO
 for (const id of Object.values(show).flat()) ok(ids.includes(id) || SKY.messier.some((m) => m[0] === id), `Tonight list: ${id} is in no catalogue`);
 const html = fs.readFileSync('index.html', 'utf8');
 for (const f of ['src/head.html', 'src/body.html', 'src/app.js', 'data/stars.js', 'data/sinfo.json', 'data/dso.json', 'data/solar.json']) ok(html.includes(fs.readFileSync(f, 'utf8').trim()), `index.html is out of date with ${f} (run tools/build.sh)`);
+ok(!/<script[^>]+src=|<link[^>]+href="https?:/.test(html), 'index.html: loads something from another site, so it would not work offline');
+const sw = fs.readFileSync('sw.js', 'utf8'), kept = new Function(sw.match(/const FILES = \[[\s\S]*?\];/)[0] + '\nreturn FILES;')();
+for (const f of kept) ok(fs.existsSync(f), `sw.js: ${f} doesn't exist, so the offline copy would fail`);
+for (const f of fs.readdirSync('fonts').filter((f) => /woff2$/.test(f))) ok(kept.includes('fonts/' + f), `sw.js: fonts/${f} isn't kept for offline use`);
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 ok(scripts.length >= 3, 'index.html: inline scripts missing');
 scripts.forEach((s, i) => { try { new Function(s); } catch (e) { fail.push(`index.html script ${i}: ${e.message}`); } });

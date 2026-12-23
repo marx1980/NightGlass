@@ -5,13 +5,6 @@ const D = Math.PI / 180;
 const $ = (s) => document.getElementById(s);
 const cv = $("sky"), ctx = cv.getContext("2d");
 
-if (!A) {
-  $("name").textContent = "Couldn't load";
-  $("kind").textContent = "Error";
-  $("fact").textContent = "The astronomy library didn't load. Check your connection and reload the page.";
-  return;
-}
-
 /* ---------- facts ---------- */
 const FACTS = {
   Sirius: "The brightest star in the night sky, 8.6 light-years away. Look for it below and left of Orion's belt in winter.",
