@@ -233,6 +233,14 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
 .red .guide { border-color: rgba(255,90,60,.7); color: #ff5a3c; }
 .guide span { overflow: hidden; text-overflow: ellipsis; }
 .guide[hidden] { display: none; }
+/* an event coming up */
+.notice { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 74px); width: max-content; max-width: calc(100% - 32px); box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 2px 6px 2px 12px; border-radius: 14px; background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(241,180,92,.55); }
+.notice[hidden] { display: none; }
+.notice .obj { width: auto; min-width: 0; }
+.notice .obj:hover { background: none; }
+.notice .obj-side { display: none; }
+.notice .close { border: 0; background: none; }
+.btn.slim { width: 100%; min-height: 40px; padding: 8px; font-size: 15px; }
 
 .photo-box { display: grid; place-items: center; min-height: 120px; }
 #photoImg { display: block; max-width: 100%; max-height: 58vh; border-radius: 10px; object-fit: contain; background: #070b16; }
