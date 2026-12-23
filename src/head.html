@@ -65,8 +65,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
   display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
 }
 
-.tonight { position: fixed; z-index: 4; left: max(16px, env(safe-area-inset-left, 0px)); top: 34%; }
-.icon.pill.tonight { color: var(--ink); border-color: var(--hair); }
+.zoom.left { right: auto; left: max(16px, env(safe-area-inset-left, 0px)); align-items: flex-start; }
+#tonightBtn { color: var(--ink); border-color: var(--hair); }
 
 /* identification card */
 .dock {
@@ -162,8 +162,13 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
 .olist .sub:not(:first-child) { margin-top: 14px; }
 .head-side { flex: 1; margin: 0; text-align: right; font-size: 13.5px; line-height: 1.35; color: var(--dim); font-variant-numeric: tabular-nums; }
 .head-side span { display: block; }
-.cols { display: flex; justify-content: space-between; }
+.cols { display: flex; justify-content: space-between; align-items: center; min-height: 20px; }
 .cols span + span { color: var(--dim); }
+.phases { display: flex; gap: 10px; font-size: 13px; font-weight: 500; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.phases span { display: flex; align-items: center; gap: 4px; }
+.phases svg { width: 15px; height: 15px; }
+.phases b { min-width: 14px; font-weight: 500; }
+.phases em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .objs { list-style: none; margin: 0; padding: 0; }
 .objs li + li { border-top: 1px solid var(--hair); }
 .obj {
@@ -225,11 +230,10 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
   .close { width: 28px; height: 28px; }
   .card-btns { gap: 4px; }
   .zoom { top: 26%; bottom: auto; }
-  .tonight { top: 26%; }
 }
 /* upright phones: a tighter card, and the zoom buttons end where the card begins */
 @media (orientation: portrait) and (max-width: 560px) {
-  .zoom, .tonight { top: auto; bottom: calc(50vh - 22px); bottom: calc(50dvh - 22px); }
+  .zoom { top: auto; bottom: calc(50vh - 22px); bottom: calc(50dvh - 22px); }
 }
 @media (orientation: portrait) and (max-width: 560px) and (max-height: 760px) {
   .card:not(.name) { gap: 8px; padding: 10px 14px 11px; }
