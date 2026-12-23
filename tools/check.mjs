@@ -26,7 +26,14 @@ const SI = JSON.parse(fs.readFileSync('data/sinfo.json', 'utf8'));
 const wstars = SI.filter((r) => r[11]);
 ok(wstars.length >= 60, 'sinfo.json: Wikipedia star values missing (run tools/mkwiki.py)');
 for (const r of wstars) { if (r[11] & 1) ok(r[5] > 0.05 && r[5] < 3000, `HIP ${r[0]}: radius out of range`); if (r[11] & 2) ok(r[6] > 0.05 && r[6] < 400, `HIP ${r[0]}: mass out of range`); }
+const SKY = new Function(fs.readFileSync('data/stars.js', 'utf8') + '\nreturn SKY;')();
+for (const [i, n] of Object.entries(SKY.names)) ok(!/undefined|null|NaN/.test(n.join(' ')), `stars.js: broken name for star ${i}: ${n.join(', ')}`);
+ok(SI.length === SKY.stars.length / 4, 'sinfo.json: must have one row per star in stars.js');
+const ids = D.dso.map((o) => o[0]);
+ok(new Set(ids).size === ids.length, 'dso.json: an object is listed twice');
+for (const m of SKY.messier) ok(!ids.includes(m[6]), `dso.json: ${m[6]} is already drawn as ${m[0]}`);
 const html = fs.readFileSync('index.html', 'utf8');
+for (const f of ['src/head.html', 'src/body.html', 'src/app.js', 'data/stars.js', 'data/sinfo.json', 'data/dso.json', 'data/solar.json']) ok(html.includes(fs.readFileSync(f, 'utf8').trim()), `index.html is out of date with ${f} (run tools/build.sh)`);
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 ok(scripts.length >= 3, 'index.html: inline scripts missing');
 scripts.forEach((s, i) => { try { new Function(s); } catch (e) { fail.push(`index.html script ${i}: ${e.message}`); } });
