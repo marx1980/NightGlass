@@ -134,7 +134,7 @@ function tzFor(lat, lon) {
 /* ---------- settings ---------- */
 const S = Object.assign({ lines: true, labels: true, milky: true, red: false, camFov: null, sky: "dark" }, load());
 function load() { try { return JSON.parse(localStorage.getItem("nightglass") || "{}"); } catch (e) { return {}; } }
-function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky })); } catch (e) {} }
+function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved })); } catch (e) {} }
 function setCity(c) { S.lat = c[3]; S.lon = c[4]; S.place = c[0]; S.country = c[1]; S.tz = usableTz(TZS[c[5]]) || tzFor(c[3], c[4]); }
 if (!(typeof S.lat === "number" && isFinite(S.lat) && typeof S.lon === "number" && isFinite(S.lon))) {
   // first visit: start in the biggest city of the browser's own time zone
@@ -1167,9 +1167,9 @@ let cardT = -1e9;
 function updateCard(force) {
   // throttled; cardDirty stays set until the card really matches the view, so the last frame of a drag is never lost
   const now = performance.now(); if (!force && now - cardT < 180) return; cardT = now; cardDirty = false;
-  const o = pinned || target, d = describe(o), guided = !!(o && goal && goal.t === o.t && goal.i === o.i), pass = d.pass != null ? d.pass : passTxt(o);
+  const o = pinned || target, d = describe(o), guided = !!(o && goal && goal.t === o.t && goal.i === o.i), fav = isSaved(o), pass = d.pass != null ? d.pass : passTxt(o);
   const altS = d.alt == null ? "—" : altTxt(d.alt), azS = d.az == null ? "—" : dirTxt(d.az);
-  const k = JSON.stringify([d.key, d.kind, d.name, d.alias, d.a, d.s1l, d.s1, altS, azS, pass, d.fact, d.meta, guided, !o]);
+  const k = JSON.stringify([d.key, d.kind, d.name, d.alias, d.a, d.s1l, d.s1, altS, azS, pass, d.fact, d.meta, guided, fav, !o]);
   if (k === lastKey) return; lastKey = k;
   $("kind").textContent = d.kind; $("name").textContent = d.name;
   $("alias").textContent = d.alias; $("alias").hidden = !d.alias;
@@ -1182,6 +1182,7 @@ function updateCard(force) {
   $("fact").textContent = d.fact; $("fact").hidden = !d.fact;
   $("meta").textContent = d.meta; $("meta").hidden = !d.meta;
   $("goBtn").hidden = !o || guided;
+  $("favBtn").hidden = !o; $("favBtn").setAttribute("aria-pressed", fav);
   $("photoBtn").hidden = !photoTitles(o);
   if (d.key !== lastObj) { lastObj = d.key; $("cardText").scrollTop = 0; }
 }
@@ -1991,23 +1992,28 @@ function nightSky(t0) {
   sky.lit = A.Illumination("Moon", timeAt(t0 + 432e5)).phase_fraction;
   return sky;
 }
-function tonight() {
-  const n = night(true), t0 = wallToUtc(n.noon), now = skyMs(), from = Math.max(now, t0), mid = t0 + 432e5, sky = nightSky(t0);
+// the night from local noon t0, and the best moment left in it for an object: { best, alt, az, when, now }, or null.
+// The object is at its highest then while the Sun is below `sunMax`; a faint glow (soft) also waits until no bright Moon is up
+function lookout(t0) {
+  const sky = nightSky(t0), now = skyMs(), from = Math.max(now, t0), mid = t0 + 432e5;
   // fully dark where there are at least two hours of it, else as dark as it gets
   const dark = sky.sun.filter((a) => a < -18).length >= 12 ? -18 : -12;
-  const out = { n, eye: [], bin: [], tel: [] };
-  // best moment left tonight: the object at its highest while the Sun is below `sunMax` (and no bright Moon is up, for faint glows)
-  const add = (g, group, sunMax, minAlt, extra) => {
+  const best = (g, sunMax, minAlt) => {
     const moon = g.t === "b" && g.i === 1, e = moon ? null : eqAt(g, mid), at = moon ? sky.moonAt : () => e;
-    if (g.group && sky.lit > 0.35 && angle(e, sky.moonAt(72)) < 12) return; // lost in the Moon's glare
+    if (g.group && sky.lit > 0.35 && angle(e, sky.moonAt(72)) < 12) return null; // lost in the Moon's glare
     const r = sky.pick((k) => sky.t(k) >= from - STEP && sky.sun[k] < sunMax && !(g.soft && sky.lit > 0.35 && sky.moon[k] > 0), (k) => sky.alt(at(k), k));
-    if (!r || r.v < minAlt) return;
+    if (!r || r.v < minAlt) return null;
     let best = Math.max(from, sky.t(r.k));
     const p = passOf(g, best), start = Math.max(from, sky.t(r.first)), end = sky.t(r.last);
     if (p.top > start && p.top < end && Math.abs(p.top - best) < STEP) best = p.top;
     const when = [p.rise != null && p.rise > start && "rises " + hm(p.rise), p.set != null && p.set < end && "sets " + hm(p.set)].filter(Boolean).join(", ") || "up all night";
-    out[group].push({ ...g, ...extra, best, ...altAzAt(g, best), when, now: T === null && best - now < 3e5 });
+    return { best, ...altAzAt(g, best), when, now: T === null && best - now < 3e5 };
   };
+  return { sky, dark, mid, best };
+}
+function tonight() {
+  const n = night(true), { sky, dark, mid, best } = lookout(wallToUtc(n.noon)), out = { n, eye: [], bin: [], tel: [] };
+  const add = (g, group, sunMax, minAlt, extra) => { const r = best(g, sunMax, minAlt); if (r) out[group].push({ ...g, ...extra, ...r }); };
   bod.forEach((b, i) => {
     if (b.n === "Sun" || b.n === "Pluto") return;
     if (b.n === "Moon") { if (sky.lit > 0.01) add({ t: "b", i }, "eye", 0, 3, { order: -99, lead: phaseName(A.MoonPhase(timeAt(mid))) }); return; }
@@ -2264,6 +2270,11 @@ function symbol(o) {
     }
     return svg(`<circle r="${b.r * 1.35}" fill="${b.c}"/>` + (b.n === "Saturn" ? `<ellipse rx="10.5" ry="3.4" transform="rotate(-20)" stroke="${b.c}"/>` : ""));
   }
+  if (o.t === "s") return svg(`<circle r="${Math.max(2.5, 6.5 - st[o.i * 4 + 2] * 0.8)}" fill="rgb(${sCol[o.i]})"/>`);
+  if (o.t === "c") return svg('<path d="M-9 5-3-4 3-1 9-7" stroke="#8fa6d8"/><g fill="#ece8dc"><circle cx="-9" cy="5" r="1.8"/><circle cx="-3" cy="-4" r="1.8"/><circle cx="3" cy="-1" r="1.8"/><circle cx="9" cy="-7" r="1.8"/></g>');
+  if (o.t === "n") return svg('<circle r="4" fill="#ece6d6"/>');
+  if (o.t === "z") return stationSymbol;
+  if (o.t === "f") return svg('<rect x="-6" y="-6" width="12" height="12" stroke="#7fd8c4"/>');
   const ty = o.t === "m" ? MES[o.i][2] : DS[o.i][2];
   if (/^(s|e|i|G.*)$/.test(ty) && ty !== "GCl") return svg('<g transform="rotate(-30)"><ellipse rx="9.5" ry="4.6" stroke="#96cdff"/><ellipse rx="2.6" ry="1.7" fill="#fff2d2"/></g>');
   if (ty === "gc" || ty === "GCl") return svg('<circle r="7" stroke="#afc3eb" stroke-dasharray="2 3"/><circle r="2.6" fill="#afc3eb"/>');
@@ -2302,12 +2313,63 @@ function fillTonight() {
   for (const [k, title] of [["eye", "Naked eye"], ["bin", "Binoculars"], ["tel", "Small telescope"]]) {
     const first = k === "eye" ? iss : []; if (!r[k].length && !first.length) continue;
     const ul = el("ul", "objs"); line(title, "Best");
-    for (const p of first) ul.append(listRow(stationSymbol, "Space Station", passWay(p) + " · " + passLook(p), passOn(p) ? "Now" : hm(p.start.t), "to " + hm(p.end.t), () => openPass(p)));
-    for (const o of r[k]) ul.append(listRow(symbol(o), goalName(o), cap([o.lead, o.when].filter(Boolean).join(" · ")), o.now ? "Now" : hm(o.best), `${altTxt(o.alt)} ${COMPASS[Math.round(o.az / 22.5) % 16]}`,
-      () => { closeS("tonightScrim"); setGoal({ t: o.t, i: o.i }); }));
+    for (const p of first) ul.append(passRow(p));
+    for (const o of r[k]) ul.append(objRow(o));
     box.append(ul);
   }
   $("noTonight").hidden = !!box.querySelector(".obj");
+}
+const passRow = (p) => listRow(stationSymbol, "Space Station", passWay(p) + " · " + passLook(p), passOn(p) ? "Now" : hm(p.start.t), "to " + hm(p.end.t), () => openPass(p));
+const objRow = (o) => listRow(symbol(o), goalName(o), cap([o.lead, o.when].filter(Boolean).join(" · ")), o.best == null ? "" : o.now ? "Now" : hm(o.best), o.best == null ? "" : `${altTxt(o.alt)} ${COMPASS[Math.round(o.az / 22.5) % 16]}`,
+  () => { closeS("tonightScrim"); setGoal({ t: o.t, i: o.i }); });
+
+/* favourites: kept on the phone under names that survive a rebuild of the catalogues, such as "m:M31" or "s:32349" (a star's Hipparcos number) */
+const keyOf = (o) => o.t + ":" + (o.t === "s" ? SINFO[o.i][0] : o.t === "m" ? MES[o.i][0] : o.t === "d" ? DS[o.i][0] : goalName(o));
+let KEYS = null;
+function fromKey(key) {
+  if (!KEYS) {
+    KEYS = new Map();
+    const all = (t, n) => { for (let i = 0; i < n; i++) KEYS.set(keyOf({ t, i }), { t, i }); };
+    all("c", CONS.length); all("s", NS); all("m", MES.length); all("d", NDS); all("f", DF.length); all("b", bod.length); all("n", MOONS.length); all("k", minors.length); all("z", 1);
+  }
+  return KEYS.get(key) || null;
+}
+S.saved = Array.isArray(S.saved) ? [...new Set(S.saved.filter((k) => typeof k === "string"))] : [];
+const isSaved = (o) => !!o && S.saved.includes(keyOf(o));
+$("favBtn").onclick = () => {
+  const o = pinned || target; if (!o) return; const k = keyOf(o);
+  S.saved = isSaved(o) ? S.saved.filter((x) => x !== k) : [...S.saved, k]; save(); updateCard(true);
+};
+// what an object needs to be seen well: how far down the Sun, how high up
+function needs(o, dark) {
+  if (o.t === "b") return o.i === 1 ? [0, 3] : bod[o.i].mag < 5 ? [-6, 5] : [dark, 10];
+  if (o.t === "n") return [-6, 5];
+  if (o.t === "s") return [st[o.i * 4 + 2] < 1.5 ? -6 : -12, 5];
+  return [o.t === "c" ? -12 : dark, 10];
+}
+function favourites() { // { up: in the order of their best moments tonight, not: the others }
+  const n = night(true), t0 = wallToUtc(n.noon), { sky, dark, best } = lookout(t0), out = { up: [], not: [] };
+  for (const key of S.saved) {
+    const o = fromKey(key); if (!o) continue;
+    if (o.t === "z") { const p = nextPass(); if (p && p.start.t < t0 + 864e5) out.up.push({ ...o, pass: p, best: p.start.t }); else out.not.push({ ...o, when: "no pass tonight" }); continue; }
+    if (o.t === "k" && !minors[o.i].h) { out.not.push({ ...o, when: "" }); continue; }
+    if (o.t === "b" && !o.i) { const p = passOf(o, Math.max(skyMs(), t0)); out.not.push({ ...o, when: p.never ? "doesn't rise today" : p.always ? "up all day" : `rises ${hm(p.rise)}, sets ${hm(p.set)}` }); continue; }
+    const [sunMax, minAlt] = needs(o, dark), g = { ...o, soft: o.t === "m" ? isSoft(MES[o.i][2], MES[o.i][3], MES[o.i][0]) : o.t === "d" ? isSoft(DS[o.i][2], dMag(DS[o.i]), DS[o.i][0]) : o.t === "f" };
+    const r = best(g, sunMax, minAlt), r2 = r || (g.soft && best({ ...g, soft: false }, sunMax, minAlt));
+    if (r2) out.up.push({ ...o, ...r2, when: r2.when + (r ? "" : " · moonlight") });
+    else { const p = passOf(o, t0 + 432e5); out.not.push({ ...o, when: p.never ? "doesn't rise" : p.topAlt < minAlt ? "too low" : "up in daylight" }); }
+  }
+  out.up.sort((a, b) => a.best - b.best);
+  return out;
+}
+function fillFavourites() {
+  const box = $("favList"), r = favourites(); box.textContent = "";
+  for (const [list, a, b] of [[r.up, "Up tonight", "Best"], [r.not, "Not tonight", ""]]) {
+    if (!list.length) continue;
+    const h = el("h3", "sub cols"), ul = el("ul", "objs"); h.append(el("span", "", a), el("span", "", b));
+    ul.append(...list.map((o) => (o.pass ? passRow(o.pass) : objRow(o)))); box.append(h, ul);
+  }
+  $("noFav").hidden = !!box.firstChild;
 }
 const PHASE = ["New moon", "First quarter", "Full moon", "Last quarter"];
 function fillEvents() {
@@ -2334,14 +2396,14 @@ function fillEvents() {
   }
   if (r.later.length) group("Later", [], r.later.map((e) => row(e, day(e.at, { day: "numeric", month: "short", year: "numeric" }))));
 }
+const TABS = { tonight: ["tabTonight", "tonightPane"], events: ["tabEvents", "eventList"], favs: ["tabFavs", "favPane"] };
 function showTab(t) {
-  const ev = t === "events";
-  $("tabTonight").setAttribute("aria-pressed", !ev); $("tabEvents").setAttribute("aria-pressed", ev);
-  $("tonightPane").hidden = ev; $("eventList").hidden = !ev; $("darkSide").hidden = ev;
+  for (const [k, [tab, pane]] of Object.entries(TABS)) { $(tab).setAttribute("aria-pressed", k === t); $(pane).hidden = k !== t; }
   $("tonightSheet").scrollTop = 0;
-  if (ev) setTimeout(fillEvents, 20); else fillTonight(); // a year of events takes a moment on a slow phone: show the tab first
+  if (t === "events") setTimeout(fillEvents, 20); // a year of events takes a moment on a slow phone: show the tab first
+  else if (t === "favs") fillFavourites(); else fillTonight();
 }
-$("tabTonight").onclick = () => showTab("tonight"); $("tabEvents").onclick = () => showTab("events");
+for (const [k, [tab]] of Object.entries(TABS)) $(tab).onclick = () => showTab(k);
 $("tonightBtn").onclick = () => { loadOrbit(); openS("tonightScrim"); showTab("tonight"); };
 
 /* display */

@@ -8,6 +8,8 @@ Tap Tonight for the Moon, planets, clusters, nebulae and galaxies worth looking 
 
 The Events tab next to it covers the coming year as seen from your place: Moon phases, eclipses, meteor showers with the rate to expect, planets at their best, and the Moon and planets close together. Tap one to see the sky at that moment; Now goes back to the live time.
 
+The star next to the name on the object card keeps an object as a favourite. The Favourites tab lists them with their best moment tonight, in that order, and says why the others can't be seen. They are stored on the phone.
+
 Passes of the International Space Station that you can see from your place are in both lists: tonight's under Tonight, the best of each of the next nights under Events. Tap one and the map draws its path with the times, and the arrow points to where it will appear. While it is up, it moves across the map as it does in the sky.
 
 Open it at https://marx1980.github.io/NightGlass/ and allow camera and motion access when asked.
