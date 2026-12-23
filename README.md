@@ -10,6 +10,8 @@ The Events tab next to it covers the coming year as seen from your place: Moon p
 
 Open it at https://marx1980.github.io/NightGlass/ and allow camera and motion access when asked.
 
+Under Display you can say how dark your sky is: City, Suburb, Country or Dark. The map then leaves out stars too faint to see there, and Tonight and Events follow.
+
 Once opened, it also works without a connection; only the photos need one. The page checks for a newer version each time it opens online.
 
 ## Layout
