@@ -6,6 +6,8 @@ Tap the magnifier to search for any object by name (or tap an object and press t
 
 Tap Tonight for the Moon, planets, clusters, nebulae and galaxies worth looking at from your place, grouped by what you need to see them, with the best moment for each. Bright moonlight and twilight are taken into account. Tap one to be guided to it. The object card shows when anything rises, stands highest and sets.
 
+Comets are on the map with their tail pointing away from the Sun, as in the sky. The app knows the orbits of those that get bright enough for a small telescope within about a year. They are in Find, and under Tonight when they are up and bright enough for your sky. How bright a comet gets is always an estimate.
+
 The bar at the top of Tonight shows the cloud cover hour by hour, with the clear hours of the night in words, the temperature and the wind. The longer a grey bar, the more of the sky is covered; fog counts as full cover. The forecast reaches a week ahead: change the date and Tonight shows that night.
 
 The Events tab next to it covers the coming year as seen from your place: Moon phases, eclipses, meteor showers with the rate to expect, planets at their best, and the Moon and planets close together. Tap one to see the sky at that moment; Now goes back to the live time.
@@ -35,7 +37,7 @@ Once opened, it also works without a connection; only the photos need one, the c
 - `tools/check.mjs`: sanity checks after a data change
 - `tools/mkdso.py`: rebuilds the deep-sky list from OpenNGC plus the Wikipedia tables
 - `tools/mkmgal.py`: rebuilds `data/mgal.json` (Messier galaxy shapes for the map icons) from OpenNGC
-- `tools/station.mjs`: fetches the Space Station's orbit. `.github/workflows/station.yml` runs it twice a day and stores the result in `station.json` on the `station-data` branch, where the app reads it. GitHub can switch off the schedule of a repository that has been quiet for 60 days; it is switched on again on the Actions page
+- `tools/station.mjs` and `tools/comets.mjs`: fetch the Space Station's orbit and those of bright comets. `.github/workflows/station.yml` runs them twice a day and stores the results in `station.json` and `comets.json` on the `station-data` branch, where the app reads them. GitHub can switch off the schedule of a repository that has been quiet for 60 days; it is switched on again on the Actions page
 - `tools/mkmilky.py`: rebuilds `data/milky.js` (the glow of the Milky Way) from d3-celestial's `mw.json`
 - `tools/mkfigures.py`: copies the drawings to `figures/` and writes `data/figures.json`, which pins each of them to three stars
 - `UPDATING.md`: the Wikipedia refresh procedure (yearly full refresh, quarterly moon counts)
@@ -61,4 +63,5 @@ Once opened, it also works without a connection; only the photos need one, the c
 - Events: computed with astronomy-engine; meteor showers from the International Meteor Organization's 2027 calendar
 - Space Station orbit: CelesTrak, twice a day; positions computed with satellite.js (SGP4), brightness estimated from distance and lighting
 - Weather: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), free for non-commercial use only: with ads or paid features the app would need their paid plan. The app asks it for your place rounded to 0.1° (about 10 km) when you open Tonight, at most once an hour
+- Comets: orbits and brightness from the [COBS Comet Observation Database](https://cobs.si/) (CC BY-NC-SA 4.0, non-commercial), twice a day; `comets.json` is a selection from it. The formula for the brightness is made less steep closer to the Sun than the comet is now
 - Cities and time zones: city-timezones

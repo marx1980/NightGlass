@@ -2,6 +2,7 @@
 //   node tools/station.mjs <output file> [input file instead of CelesTrak]
 // Run by .github/workflows/station.yml. One request, no retry: CelesTrak blocks programs that keep asking after an error.
 import fs from 'fs';
+import path from 'path';
 const [out, input] = process.argv.slice(2);
 if (!out) { console.error('usage: node tools/station.mjs <output file> [input file]'); process.exit(2); }
 const URL_ = 'https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=JSON';
@@ -25,6 +26,7 @@ try {
     const v = Number(o[k]); if (o[k] === undefined || o[k] === '' || !(v >= lo && v <= hi)) throw new Error(`${k} = ${o[k]} is out of range`);
     sat[k] = v;
   }
+  fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, JSON.stringify(sat) + '\n');
   console.log(`Space Station orbit of ${o.EPOCH} UTC, ${age.toFixed(1)} days old`);
 } catch (e) { console.error('Space Station orbit not updated: ' + e.message); process.exit(1); }
