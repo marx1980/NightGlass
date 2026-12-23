@@ -16,7 +16,7 @@ Open it at https://marx1980.github.io/NightGlass/ and allow camera and motion ac
 
 Tap the clock for the time bar: a tape of hours in the colours of the sky. Pull it to watch the sky turn, or tap an hour to go there. The path of the object you tapped is drawn across the map, with the hours along it. The calendar button next to the tape opens the exact date and time.
 
-Under Display you can say how dark your sky is: City, Suburb, Country or Dark. The map then leaves out stars too faint to see there, and Tonight and Events follow. The glow of the Milky Way shows under Country and Dark; it can be switched off there too.
+Under Display you can say how dark your sky is: City, Suburb, Country or Dark. The map then leaves out stars too faint to see there, and Tonight and Events follow. The glow of the Milky Way shows under Country and Dark. The Milky Way and the constellation figures can be switched off there too.
 
 Once opened, it also works without a connection; only the photos need one, and the Space Station's orbit has to be refreshed online at least once a week. The page checks for a newer version each time it opens online.
 
@@ -26,6 +26,7 @@ Once opened, it also works without a connection; only the photos need one, and t
 - `src/`: page markup, styles and app code
 - `data/`: catalogues the build bundles in
 - `lib/`: astronomy-engine 2.1.19 (MIT) and satellite.js 6.0.2 (MIT), bundled into the page
+- `figures/`: drawings of the constellations by Johan Meuris for Stellarium (Free Art License, see `figures/README.md`); loaded when figures are shown
 - `fonts/`: Barlow Semi Condensed and Instrument Serif (SIL Open Font License)
 - `sw.js`: keeps a copy of the page on the phone for offline use
 - `tools/build.sh`: rebuilds `index.html` and `dist/page.html`
@@ -34,12 +35,14 @@ Once opened, it also works without a connection; only the photos need one, and t
 - `tools/mkmgal.py`: rebuilds `data/mgal.json` (Messier galaxy shapes for the map icons) from OpenNGC
 - `tools/station.mjs`: fetches the Space Station's orbit. `.github/workflows/station.yml` runs it twice a day and stores the result in `station.json` on the `station-data` branch, where the app reads it. GitHub can switch off the schedule of a repository that has been quiet for 60 days; it is switched on again on the Actions page
 - `tools/mkmilky.py`: rebuilds `data/milky.js` (the glow of the Milky Way) from d3-celestial's `mw.json`
+- `tools/mkfigures.py`: copies the drawings to `figures/` and writes `data/figures.json`, which pins each of them to three stars
 - `UPDATING.md`: the Wikipedia refresh procedure (yearly full refresh, quarterly moon counts)
 
 ## Data sources
 
 - Star positions and names: d3-celestial (Yale Bright Star Catalogue)
 - Milky Way: outlines in five brightness steps from d3-celestial (BSD licence, text in `data/milky.js`), after Jose R. Vieira's Milky Way Outline Catalogs, smoothed into a glow
+- Constellation figures: Johan Meuris for Stellarium's Western sky culture (Free Art License 1.3)
 - Star distances, spectral types and luminosities: HYG Database v4.1 (CC BY-SA 4.0), built on Hipparcos parallaxes
 - Star sizes and masses: estimated from luminosity and temperature, typically within about 30% for nearby stars and rougher for distant supergiants
 - Messier objects: messier-api (MIT), based on SEDS values

@@ -43,5 +43,10 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(openPage(fresh));
   } else if (FILES.some((f) => url(f) === path)) {
     e.respondWith(caches.match(path).then((kept) => kept || fetch(q)));
+  } else if (path.startsWith(url("figures/"))) { // never change, so the first copy stays
+    e.respondWith(caches.match(path).then((kept) => kept || fetch(q).then((r) => {
+      if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then((c) => c.put(path, copy))); }
+      return r;
+    })));
   }
 });
