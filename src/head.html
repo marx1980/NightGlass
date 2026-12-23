@@ -89,6 +89,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
 .card-title { flex: 1; min-width: 0; }
 .kind { font-family: var(--ui); line-height: normal; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
 .name { font-family: var(--display); font-size: 32px; line-height: 1.05; font-weight: 400; margin: 2px 0 0; text-wrap: balance; overflow-wrap: anywhere; }
+.nameline { display: flex; align-items: flex-start; gap: 6px; }
+.fav { flex: none; position: relative; margin-top: 3px; width: 22px; height: 22px; padding: 0; background: none; border: 0; color: var(--dim); cursor: pointer; }
+.fav::after { content: ""; position: absolute; inset: -9px; } /* a finger needs more than the star itself */
+.card.name .fav { margin-top: 1px; }
+.fav svg { display: block; width: 22px; height: 22px; }
+.fav[aria-pressed="true"] { color: var(--amber); } .fav[aria-pressed="true"] svg { fill: currentColor; }
 .alias { font-family: var(--display); font-style: italic; color: var(--dim); font-size: 17px; }
 .close { width: 32px; height: 32px; }
 .card-btns { display: flex; gap: 6px; flex: none; }
@@ -168,8 +174,8 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
 /* lists of objects: symbol, name and times, best moment */
 .olist { display: grid; gap: 4px; }
 .olist .sub:not(:first-child) { margin-top: 14px; }
-.head-side { flex: 1; margin: 0; text-align: right; font-size: 13.5px; line-height: 1.35; color: var(--dim); font-variant-numeric: tabular-nums; }
-.head-side span { display: block; }
+#tonightSheet { height: 88%; align-content: start; } /* the tabs stay put when the lists differ in length */
+.nightline { margin: 0 0 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
 .cols { display: flex; justify-content: space-between; align-items: center; min-height: 20px; }
 .cols span + span { color: var(--dim); }
 .phases { display: flex; gap: 10px; font-size: 13px; font-weight: 500; letter-spacing: 0; font-variant-numeric: tabular-nums; }

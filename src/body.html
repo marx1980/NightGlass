@@ -41,7 +41,10 @@
     <div class="card-head">
       <div class="card-title">
         <div class="kind" id="kind">Constellation</div>
-        <h1 class="name" id="name">—</h1>
+        <div class="nameline">
+          <button class="fav" id="favBtn" hidden aria-pressed="false" aria-label="Favourite" title="Favourite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z"/></svg></button>
+          <h1 class="name" id="name">—</h1>
+        </div>
         <div class="alias" id="alias" hidden></div>
       </div>
       <div class="card-btns">
@@ -89,9 +92,10 @@
 <!-- tonight -->
 <div class="scrim" id="tonightScrim" hidden>
   <div class="sheet" id="tonightSheet">
-    <div class="sheet-head"><div class="seg" role="group" aria-label="List"><button type="button" id="tabTonight">Tonight</button><button type="button" id="tabEvents">Events</button></div><p class="head-side"><span id="darkSide"><span id="darkFrom"></span><span id="darkTo"></span></span></p><button type="button" class="icon close" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div id="tonightPane"><div class="olist" id="tonightList"></div><p class="note" id="noTonight" hidden>Nothing to see.</p></div>
+    <div class="sheet-head"><div class="seg" role="group" aria-label="List"><button type="button" id="tabTonight">Tonight</button><button type="button" id="tabEvents">Events</button><button type="button" id="tabFavs">Favourites</button></div><button type="button" class="icon close" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="tonightPane"><p class="cols nightline"><span id="darkFrom"></span><span id="darkTo"></span></p><div class="olist" id="tonightList"></div><p class="note" id="noTonight" hidden>Nothing to see.</p></div>
     <div class="olist" id="eventList" hidden></div>
+    <div id="favPane" hidden><div class="olist" id="favList"></div><p class="note" id="noFav" hidden>No favourites.</p></div>
   </div>
 </div>
 
