@@ -92,8 +92,14 @@
 <!-- tonight -->
 <div class="scrim" id="tonightScrim" hidden>
   <div class="sheet" id="tonightSheet">
-    <div class="sheet-head"><div class="seg" role="group" aria-label="List"><button type="button" id="tabTonight">Tonight</button><button type="button" id="tabEvents">Events</button><button type="button" id="tabFavs">Favourites</button></div><button type="button" class="icon close" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sheet-head"><div class="seg" role="group" aria-label="List"><button type="button" id="tabTonight">Tonight</button><button type="button" id="tabPlan">Plan</button><button type="button" id="tabEvents">Events</button><button type="button" id="tabFavs">Favourites</button></div><button type="button" class="icon close" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div id="tonightPane"><div class="sky" id="tonightSky"></div><div class="olist" id="tonightList"></div><p class="note" id="noTonight" hidden>Nothing to see.</p></div>
+    <div id="planPane" hidden>
+      <div class="planday"><button type="button" class="icon" id="planPrev" aria-label="Night before"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><p id="planDate" aria-live="polite"></p><button type="button" class="icon" id="planNext" aria-label="Night after"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      <div class="sky" id="planSky"></div>
+      <div class="planset"><select id="planFrom" aria-label="From"></select><select id="planTo" aria-label="To"></select><select id="planGear" aria-label="Equipment"><option value="0">Naked eye</option><option value="1">Binoculars</option><option value="2">Telescope</option></select></div>
+      <div class="olist" id="planList"></div><p class="note" id="noPlan" hidden>Nothing to see.</p>
+    </div>
     <div class="olist" id="eventList" hidden></div>
     <div id="favPane" hidden><div class="olist" id="favList"></div><p class="note" id="noFav" hidden>No favourites.</p></div>
   </div>
