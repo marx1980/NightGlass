@@ -28,7 +28,10 @@
   <button class="icon" id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 12h12"/></svg></button>
 </div>
 
-<button class="icon pill tonight" id="tonightBtn">Tonight</button>
+<div class="zoom left">
+  <button class="icon pill" id="nowBtn" hidden aria-label="Back to the live time">Now</button>
+  <button class="icon pill" id="tonightBtn">Tonight</button>
+</div>
 
 <button class="icon showcard" id="showCard" hidden aria-label="Show object card">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
@@ -81,9 +84,9 @@
 <!-- tonight -->
 <div class="scrim" id="tonightScrim" hidden>
   <div class="sheet" id="tonightSheet">
-    <div class="sheet-head"><h2>Tonight</h2><p class="head-side"><span id="tonightDay"></span><span id="tonightDark"></span></p><button type="button" class="icon close" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="olist" id="tonightList"></div>
-    <p class="note" id="noTonight" hidden>Nothing to see.</p>
+    <div class="sheet-head"><div class="seg" role="group" aria-label="List"><button type="button" id="tabTonight">Tonight</button><button type="button" id="tabEvents">Events</button></div><p class="head-side"><span id="darkSide"><span id="darkFrom"></span><span id="darkTo"></span></span></p><button type="button" class="icon close" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="tonightPane"><div class="olist" id="tonightList"></div><p class="note" id="noTonight" hidden>Nothing to see.</p></div>
+    <div class="olist" id="eventList" hidden></div>
   </div>
 </div>
 

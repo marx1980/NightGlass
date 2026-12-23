@@ -248,6 +248,7 @@ function proj(x, y, z) {
 const onScreen = (m) => P.c > (camOn ? 0.1 : -0.2) && P.x > -m && P.x < W + m && P.y > -m && P.y < H + m;
 
 /* ---------- drawing ---------- */
+const BACK_TO_FRONT = [9, 8, 7, 6, 5, 4, 3, 2, 0, 1]; // the Moon last: it covers the Sun in an eclipse
 let cands = [];
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 function skyColor() {
@@ -330,7 +331,7 @@ function draw() {
   }
 
   // sun, moon, planets (true size once zoomed in far enough)
-  for (let k = bod.length - 1; k >= 0; k--) {
+  for (const k of BACK_TO_FRONT) {
     const b = bod[k];
     proj(b.h[0], b.h[1], b.h[2]); if (!onScreen(30)) continue;
     const x = P.x, y = P.y, w = WIKI[b.n];
@@ -1147,7 +1148,7 @@ function fmtClock() {
     : { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   $("clock").textContent = s;
   $("timeBtn").setAttribute("aria-label", (T === null ? "Live time " : "Chosen time ") + s + ". Change date and time");
-  $("clock").className = T === null ? "" : "shift";
+  $("clock").className = T === null ? "" : "shift"; $("nowBtn").hidden = T === null;
   $("placeName").textContent = S.place || fmtCoord();
 }
 const placeLine = () => {
@@ -1776,7 +1777,7 @@ function readInputs() {
 $("fDate").onchange = readInputs; $("fTime").onchange = readInputs;
 $("fDate").onblur = () => { const y = parseInt($("fDate").value, 10); if (!(y >= 1000 && y <= 2999)) { if (y) toast("Pick a date between the years 1000 and 2999."); fillTime(); } };
 document.querySelectorAll("[data-step]").forEach((b) => (b.onclick = () => setWall(curWall() + +b.dataset.step * 60000)));
-$("liveBtn").onclick = () => { T = null; updateSky(); fmtClock(); fillTime(); };
+$("liveBtn").onclick = $("nowBtn").onclick = () => { T = null; updateSky(); fmtClock(); fillTime(); };
 $("duskBtn").onclick = () => {
   const n = night(true), t = n.dark || n.naut || (n.set != null ? n.set + 36e5 : null);
   setWall(t != null ? Math.ceil(utcToWall(t) / 3e5) * 3e5 : n.noon + 10 * 36e5);
@@ -1802,38 +1803,54 @@ const SHOWN = Object.entries(SHOW).flatMap(([group, ids]) => ids.map((id, rank) 
   i = DS.findIndex((o) => o[0] === id);
   return { t: "d", i, group, rank, soft: isSoft(DS[i][2], dMag(DS[i]), id) };
 }));
+const SUN = { t: "b", i: 0 }, MOON = { t: "b", i: 1 }, STEP = 6e5; // the night is looked at every 10 minutes
+const timeAt = (ms) => A.MakeTime(new Date(ms));
+const angle = (a, b) => Math.acos(Math.max(-1, Math.min(1, Math.sin(a.dec * D) * Math.sin(b.dec * D) + Math.cos(a.dec * D) * Math.cos(b.dec * D) * Math.cos((a.ra - b.ra) * 15 * D)))) / D;
+// one night, from a local noon to the next
+function nightSky(t0) {
+  const N = 145, sl = Math.sin(S.lat * D), cl = Math.cos(S.lat * D), lst0 = A.SiderealTime(timeAt(t0)) + S.lon / 15;
+  const steps = (f) => Array.from({ length: N }, (_, k) => f(k));
+  const sky = {
+    t0, t: (k) => t0 + k * STEP,
+    // where an object is at each step: computed every few hours, in between on a straight line
+    track(g, hours = 24) {
+      const n = 24 / hours, q = Array.from({ length: n + 1 }, (_, i) => eqAt(g, t0 + i * hours * 36e5));
+      return (k) => { const x = k * STEP / 36e5 / hours, i = Math.min(n - 1, Math.floor(x)), f = x - i, a = q[i], b = q[i + 1]; return { ra: a.ra + wrapH(b.ra - a.ra) * f, dec: a.dec + (b.dec - a.dec) * f }; };
+    },
+    alt: (e, k) => Math.asin(sl * Math.sin(e.dec * D) + cl * Math.cos(e.dec * D) * Math.cos((lst0 + k * STEP / 36e5 * SIDEREAL - e.ra) * 15 * D)) / D,
+    // the step with the greatest value among those that pass, and the first and last that pass
+    pick(ok, value) {
+      let r = null;
+      for (let k = 0; k < N; k++) { if (!ok(k)) continue; const v = value(k); if (!r) r = { k, v, first: k }; else if (v > r.v) { r.k = k; r.v = v; } r.last = k; }
+      return r;
+    },
+  };
+  const s = sky.track(SUN); sky.moonAt = sky.track(MOON, 3);
+  sky.sun = steps((k) => sky.alt(s(k), k)); sky.moon = steps((k) => sky.alt(sky.moonAt(k), k));
+  sky.lit = A.Illumination("Moon", timeAt(t0 + 432e5)).phase_fraction;
+  return sky;
+}
 function tonight() {
-  const n = night(true), t0 = wallToUtc(n.noon), STEP = 6e5, N = 145, now = skyMs(), from = now > t0 ? now : t0;
-  const T10 = Array.from({ length: N }, (_, k) => t0 + k * STEP), mid = t0 + 432e5, lat = S.lat * D;
-  const sun = T10.map((x) => altAzAt({ t: "b", i: 0 }, x).alt), moon = T10.map((x) => altAzAt({ t: "b", i: 1 }, x).alt);
-  const lst = T10.map((x) => A.SiderealTime(A.MakeTime(new Date(x))) + S.lon / 15);
-  const lit = A.Illumination("Moon", A.MakeTime(new Date(mid))).phase_fraction, mo = eqAt({ t: "b", i: 1 }, mid);
-  const angle = (a, b) => Math.acos(Math.max(-1, Math.min(1, Math.sin(a.dec * D) * Math.sin(b.dec * D) + Math.cos(a.dec * D) * Math.cos(b.dec * D) * Math.cos((a.ra - b.ra) * 15 * D)))) / D;
+  const n = night(true), t0 = wallToUtc(n.noon), now = skyMs(), from = Math.max(now, t0), mid = t0 + 432e5, sky = nightSky(t0);
   // fully dark where there are at least two hours of it, else as dark as it gets
-  const hours = (lim) => sun.filter((a) => a < lim).length / 6, dark = hours(-18) >= 2 ? -18 : -12;
+  const dark = sky.sun.filter((a) => a < -18).length >= 12 ? -18 : -12;
   const out = { n, eye: [], bin: [], tel: [] };
   // best moment left tonight: the object at its highest while the Sun is below `sunMax` (and no bright Moon is up, for faint glows)
   const add = (g, group, sunMax, minAlt, extra) => {
-    const e = g.i === 1 && g.t === "b" ? null : eqAt(g, mid);
-    if (g.group && lit > 0.35 && angle(e, mo) < 12) return; // lost in the Moon's glare
-    let bk = -1, ba = minAlt, first = -1, last = -1;
-    for (let k = 0; k < N; k++) {
-      if (T10[k] < from - STEP || !(sun[k] < sunMax) || (g.soft && lit > 0.35 && moon[k] > 0)) continue;
-      if (first < 0) first = k; last = k;
-      const alt = e ? Math.asin(Math.sin(lat) * Math.sin(e.dec * D) + Math.cos(lat) * Math.cos(e.dec * D) * Math.cos((lst[k] - e.ra) * 15 * D)) / D : moon[k];
-      if (alt > ba) { ba = alt; bk = k; }
-    }
-    if (bk < 0) return;
-    let best = Math.max(from, T10[bk]);
-    const p = passOf(g, best), start = Math.max(from, T10[first]), end = T10[last];
+    const moon = g.t === "b" && g.i === 1, e = moon ? null : eqAt(g, mid), at = moon ? sky.moonAt : () => e;
+    if (g.group && sky.lit > 0.35 && angle(e, sky.moonAt(72)) < 12) return; // lost in the Moon's glare
+    const r = sky.pick((k) => sky.t(k) >= from - STEP && sky.sun[k] < sunMax && !(g.soft && sky.lit > 0.35 && sky.moon[k] > 0), (k) => sky.alt(at(k), k));
+    if (!r || r.v < minAlt) return;
+    let best = Math.max(from, sky.t(r.k));
+    const p = passOf(g, best), start = Math.max(from, sky.t(r.first)), end = sky.t(r.last);
     if (p.top > start && p.top < end && Math.abs(p.top - best) < STEP) best = p.top;
     const when = [p.rise != null && p.rise > start && "rises " + hm(p.rise), p.set != null && p.set < end && "sets " + hm(p.set)].filter(Boolean).join(", ") || "up all night";
     out[group].push({ ...g, ...extra, best, ...altAzAt(g, best), when, now: T === null && best - now < 3e5 });
   };
   bod.forEach((b, i) => {
     if (b.n === "Sun" || b.n === "Pluto") return;
-    if (b.n === "Moon") { if (lit > 0.01) add({ t: "b", i }, "eye", 0, 3, { order: -99, lead: phaseName(A.MoonPhase(A.MakeTime(new Date(mid)))) }); return; }
-    const mag = A.Illumination(b.n, A.MakeTime(new Date(mid))).mag;
+    if (b.n === "Moon") { if (sky.lit > 0.01) add({ t: "b", i }, "eye", 0, 3, { order: -99, lead: phaseName(A.MoonPhase(timeAt(mid))) }); return; }
+    const mag = A.Illumination(b.n, timeAt(mid)).mag;
     if (mag < 5) add({ t: "b", i }, "eye", -6, 5, { order: mag - 50 }); else add({ t: "b", i }, "bin", dark, 15, { order: mag - 50 });
   });
   minors.forEach((m, i) => { if (m.h && m.mag < BIN_MAG) add({ t: "k", i }, "bin", dark, 15, { order: m.mag - 50 }); });
@@ -1842,6 +1859,103 @@ function tonight() {
   const rank = (o) => (o.order != null ? o.order : o.rank + Math.max(0, 50 - o.alt) * 0.3);
   for (const k of ["eye", "bin", "tel"]) out[k] = out[k].sort((a, b) => rank(a) - rank(b)).slice(0, k === "eye" ? 12 : 8);
   return out;
+}
+
+/* ---------- events: the coming year, as seen from here ---------- */
+// IMO working list 2027, the showers with 10 or more meteors an hour: name, constellation to look at, solar longitude of the peak (J2000),
+// radiant right ascension and declination (°), hourly rate in a perfect sky, and how fast it drops away from the peak (Jenniskens 1994)
+const SHOWERS = [
+  ["Quadrantid", "Boo", 283.15, 230, 49, 80, 2.5], ["Lyrid", "Lyr", 32.32, 271, 34, 18, 0.22], ["Eta Aquariid", "Aqr", 45.5, 338, -1, 50, 0.08],
+  ["Delta Aquariid", "Aqr", 128, 340, -16, 25, 0.09], ["Perseid", "Per", 140, 48, 58, 100, 0.35], ["Orionid", "Ori", 208, 95, 16, 20, 0.12],
+  ["Leonid", "Leo", 235.27, 152, 22, 15, 0.39], ["Geminid", "Gem", 262.2, 112, 33, 150, 0.39], ["Ursid", "UMi", 270.7, 217, 76, 10, 0.61],
+];
+const noonBefore = (ms) => wallToUtc(Math.floor((utcToWall(ms) - 432e5) / 864e5) * 864e5 + 432e5);
+const upTxt = (g, ms) => { const h = altAzAt(g, ms); return `${altTxt(h.alt)} up, ${COMPASS[Math.round(h.az / 22.5) % 16]}`; };
+const bodyI = (n) => bod.findIndex((b) => b.n === n);
+function events() {
+  const DAY = 864e5, from = skyMs(), to = from + 366 * DAY, ms = (t) => t.date.getTime(), out = [], later = [], phases = [], nights = {};
+  const nightOf = (x, shift = 0) => { const t0 = noonBefore(x + shift * DAY); return nights[t0] || (nights[t0] = nightSky(t0)); };
+  const add = (e) => { if (e.at >= from) (e.at <= to ? out : later).push(e); };
+  for (let q = A.SearchMoonQuarter(timeAt(from)); ms(q.time) < to; q = A.NextMoonQuarter(q)) phases.push({ at: ms(q.time), q: q.quarter });
+
+  // eclipses that can be seen from here; when none falls in this year, the next one goes under Later
+  for (let e = A.SearchLunarEclipse(timeAt(from - DAY)), n = 0; n < 40; e = A.NextLunarEclipse(e.peak), n++) {
+    if (ms(e.peak) > to && (later.length || out.some((x) => x.lunar))) break;
+    if (e.kind === "penumbral" || (ms(e.peak) > to && e.obscuration < 0.1)) continue; // hardly to be noticed
+    const peak = ms(e.peak), a = peak - e.sd_partial * 6e4, b = peak + e.sd_partial * 6e4;
+    let first = null, last = null, at = null;
+    for (let x = a; x <= b; x += 3e5) if (altAzAt(MOON, x).alt > 0) { if (first === null) first = x; last = x; if (at === null || Math.abs(x - peak) < Math.abs(at - peak)) at = x; }
+    if (at === null) continue;
+    const total = e.kind === "total" && peak - e.sd_total * 6e4 < last && peak + e.sd_total * 6e4 > first;
+    add({ at, lunar: true, g: MOON, pic: "lunar", title: (total ? "Total" : "Partial") + " lunar eclipse",
+      sub: [total ? `total ${hm(Math.max(first, peak - e.sd_total * 6e4))} to ${hm(Math.min(last, peak + e.sd_total * 6e4))}` : at === peak || e.kind === "partial" ? `${Math.max(1, Math.round(e.obscuration * 100))}% covered` : "",
+        first > a + 3e5 ? "Moon rises eclipsed" : last < b - 6e5 ? "Moon sets eclipsed" : `${hm(a)} to ${hm(b)}`] });
+  }
+  for (let e = A.SearchLocalSolarEclipse(timeAt(from - DAY), observer()), n = 0; n < 40; e = A.NextLocalSolarEclipse(e.peak.time, observer()), n++) {
+    const peak = ms(e.peak.time), a = ms(e.partial_begin.time), b = ms(e.partial_end.time), up = e.peak.altitude > 0;
+    const first = e.partial_begin.altitude > 0 ? a : passOf(SUN, b).rise, last = e.partial_end.altitude > 0 ? b : passOf(SUN, a).set;
+    if (first != null && last != null && last > first) {
+      const at = Math.max(first, Math.min(last, peak));
+      add({ at, g: SUN, pic: "solar", title: cap(up ? e.kind : "partial") + " solar eclipse",
+        sub: [up && (e.kind === "partial" ? `${Math.max(1, Math.round(e.obscuration * 100))}% covered` : `${e.kind} ${hm(ms(e.total_begin.time))} to ${hm(ms(e.total_end.time))}`),
+          first > a ? "Sun rises eclipsed" : last < b ? "Sun sets eclipsed" : `${hm(a)} to ${hm(b)}`, "eclipse glasses"] });
+    }
+    if (peak > to || out.some((x) => x.pic === "solar" && peak > to - 180 * DAY)) break;
+  }
+
+  // outer planets opposite the Sun, inner ones farthest from it
+  const see = (g, x, sunMax, minAlt) => { // best moment of that night
+    const sky = nightOf(x), at = sky.track(g), r = sky.pick((k) => sky.sun[k] < sunMax, (k) => sky.alt(at(k), k));
+    return r && r.v >= minAlt ? sky.t(r.k) : null;
+  };
+  for (const n of ["Mars", "Jupiter", "Saturn", "Uranus", "Neptune"]) {
+    const t = A.SearchRelativeLongitude(n, 0, timeAt(from - DAY)), g = { t: "b", i: bodyI(n) };
+    if (ms(t) > to) continue;
+    const at = see(g, ms(t), -12, 10), mag = A.Illumination(n, t).mag;
+    if (at) add({ at, g, title: n + " at its brightest", sub: ["opposition", magTxt(mag) + (mag > 5 ? ", binoculars" : "")] });
+  }
+  for (const n of ["Mercury", "Venus"]) for (let e = A.SearchMaxElongation(n, timeAt(from - DAY)); ms(e.time) < to; e = A.SearchMaxElongation(n, e.time.AddDays(5))) {
+    const g = { t: "b", i: bodyI(n) }, at = see(g, ms(e.time), -6, 8);
+    if (at) add({ at, g, title: `${n} in the ${e.visibility} sky`, sub: [upTxt(g, at), `${Math.round(e.elongation)}° from the Sun`] });
+  }
+
+  // two of the bright ones side by side
+  const five = ["Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"], days = 368;
+  const dirs = five.map((n) => Array.from({ length: days }, (_, d) => { const v = A.GeoVector(n, timeAt(from + (d - 1) * DAY), false); return norm([v.x, v.y, v.z]); }));
+  const sepOf = (a, b, d) => Math.acos(Math.min(1, dot(dirs[a][d], dirs[b][d]))) / D;
+  for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) {
+    if (!a && five[b] === "Mercury") continue; // too deep in twilight
+    const near = a ? 4 : 14, reach = a ? 3 : 1, minAlt = a ? 5 : 8;
+    for (let d = 1; d < days - 1; d++) {
+      const s = sepOf(a, b, d); if (s > near || s > sepOf(a, b, d - 1) || s >= sepOf(a, b, d + 1)) continue;
+      const ga = { t: "b", i: bodyI(five[a]) }, gb = { t: "b", i: bodyI(five[b]) };
+      let best = null;
+      for (let k = -reach; k <= reach; k++) { // the night on which they stand closest while both are up
+        const sky = nightOf(from + (d - 1) * DAY, k), pa = a ? sky.track(ga) : sky.moonAt, pb = sky.track(gb);
+        const r = sky.pick((x) => sky.t(x) >= from && sky.sun[x] < -6 && sky.alt(pa(x), x) > minAlt && sky.alt(pb(x), x) > minAlt, (x) => -angle(pa(x), pb(x)));
+        if (r && (!best || r.v > best.v)) best = { v: r.v, at: sky.t(r.k) };
+      }
+      if (!best || best.v < -3 || (a && A.Illumination(five[a], timeAt(best.at)).mag > 2)) continue;
+      add({ at: best.at, g: gb, pair: [ga, gb], title: `${five[a]} and ${five[b]}`, sub: [nf(-best.v, 1) + "° apart", upTxt(gb, best.at)] });
+    }
+  }
+
+  // meteor showers: the hour with the most meteors, allowing for the peak, the radiant's height, darkness and moonlight
+  for (const [name, con, lon, ra, dec, zhr, drop] of SHOWERS) {
+    const yr = new Date(from).getUTCFullYear(), t = A.SearchSunLongitude((lon + 0.01397 * (yr + 0.5 - 2000) + 360) % 360, timeAt(from - DAY), 368); // peak longitudes are for the equinox of 2000
+    if (!t) continue;
+    const e = { ra: ra / 15, dec }, peak = ms(t); let best = null;
+    for (let k = -1; k <= 1; k++) {
+      const sky = nightOf(peak, k), glare = (x) => (sky.moon[x] > 0 ? sky.lit : 0);
+      const r = sky.pick((x) => sky.sun[x] < -12, (x) => zhr * Math.pow(10, -drop * Math.abs(sky.t(x) - peak) / DAY) * Math.sin(Math.max(0, sky.alt(e, x)) * D) * (1 - 0.7 * glare(x)));
+      if (r && (!best || r.v > best.v)) best = { v: r.v, at: sky.t(r.k), glare: glare(r.k) };
+    }
+    if (!best || best.v < 4) continue;
+    add({ at: best.at, g: { t: "c", i: CONS.findIndex((c) => c[0] === con) }, pic: "meteor", title: name + " meteors",
+      sub: [`up to ${best.v > 20 ? Math.round(best.v / 5) * 5 : Math.round(best.v)} an hour`, best.glare > 0.5 ? "bright Moon" : best.glare > 0.15 ? "some moonlight" : "no moonlight"] });
+  }
+  const byTime = (a, b) => a.at - b.at;
+  return { list: out.sort(byTime), later: later.sort(byTime), phases };
 }
 // the map's own symbols, as small pictures for lists
 function symbol(o) {
@@ -1862,6 +1976,18 @@ function symbol(o) {
   if (ty === "pn" || ty === "PN") return svg('<circle r="4.5" stroke="#afc3eb"/><path d="M-9 0h3M6 0h3" stroke="#afc3eb"/>');
   return svg('<rect x="-6" y="-6" width="12" height="12" stroke="#afc3eb"/>');
 }
+function eventSymbol(e) {
+  const svg = (x) => `<svg viewBox="-12 -12 24 24" aria-hidden="true" fill="none" stroke-width="1.6" stroke-linecap="round">${x}</svg>`;
+  if (e.pic === "solar") return svg('<circle r="8.5" fill="#ffd36b"/><circle cx="4" cy="-3" r="7.6" fill="#0c1222"/>');
+  if (e.pic === "lunar") return svg('<circle r="8.5" fill="#c4603f"/><path d="M-6-6A8.5 8.5 0 0 0-6 6 12 12 0 0 1-6-6z" fill="#ece8dc"/>');
+  if (e.pic === "meteor") return svg('<path d="M9-9-5 5M9-1 1 7M1-9-7-1" stroke="#afc3eb"/><circle cx="-5.5" cy="5.5" r="2" fill="#fff"/>');
+  if (e.pair) return svg(e.pair.map((g, i) => { const b = bod[g.i], r = b.n === "Moon" ? 6 : b.r; return `<circle cx="${i ? 6 : -4}" cy="${i ? -4 : 3}" r="${r}" fill="${b.c}"/>`; }).join(""));
+  return symbol(e.g);
+}
+function phaseSymbol(q) { // 0 new, 1 first quarter, 2 full, 3 last quarter
+  const lit = (q === 1) === (S.lat >= 0) ? "M0-9A9 9 0 0 1 0 9z" : "M0-9A9 9 0 0 0 0 9z";
+  return `<svg viewBox="-10 -10 20 20" aria-hidden="true"><circle r="9" fill="${q === 2 ? "#ece8dc" : "#3c4048"}"/>${q % 2 ? `<path d="${lit}" fill="#ece8dc"/>` : ""}</svg>`;
+}
 function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 function listRow(pic, title, sub, right, rightSub, onTap) {
   const li = el("li"), b = el("button", "obj"), i = el("i"), m = el("span", "obj-main"), r = el("span", "obj-side");
@@ -1872,9 +1998,8 @@ function listRow(pic, title, sub, right, rightSub, onTap) {
 }
 function fillTonight() {
   const box = $("tonightList"), r = tonight(), n = r.n;
-  const day = new Date(n.noon).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-  $("tonightDay").textContent = day;
-  $("tonightDark").textContent = n.dark ? `Dark ${hm(n.dark)} to ${hm(n.dawn)}` : n.set || n.rise ? "Never fully dark" : n.noonAlt > 0 ? "Sun up all night" : "Sun down all day";
+  $("darkFrom").textContent = n.dark ? "Dark" : "";
+  $("darkTo").textContent = n.dark ? `${hm(n.dark)} to ${hm(n.dawn)}` : n.set || n.rise ? "Never fully dark" : n.noonAlt > 0 ? "Sun up all night" : "Sun down all day";
   box.textContent = "";
   for (const [k, title] of [["eye", "Naked eye"], ["bin", "Binoculars"], ["tel", "Small telescope"]]) {
     if (!r[k].length) continue;
@@ -1886,7 +2011,35 @@ function fillTonight() {
   }
   $("noTonight").hidden = !!box.children.length;
 }
-$("tonightBtn").onclick = () => { fillTonight(); openS("tonightScrim"); $("tonightScrim").querySelector(".sheet").scrollTop = 0; };
+const PHASE = ["New moon", "First quarter", "Full moon", "Last quarter"];
+let eventsKey = "";
+function fillEvents() {
+  const key = [S.lat, S.lon, S.tz, Math.floor(skyMs() / 36e5)].join(); if (key === eventsKey) return; eventsKey = key;
+  const box = $("eventList"), r = events(), wall = (ms) => new Date(utcToWall(ms)), month = (ms) => { const w = wall(ms); return w.getUTCFullYear() * 12 + w.getUTCMonth(); };
+  const day = (ms, o) => wall(ms).toLocaleDateString([], { timeZone: "UTC", ...o }), now = month(skyMs());
+  const row = (e, date) => listRow(eventSymbol(e), e.title, cap(e.sub.filter(Boolean).join(" · ")), date, hm(e.at), () => { closeS("tonightScrim"); setWall(utcToWall(e.at)); setGoal({ t: e.g.t, i: e.g.i }); });
+  const group = (title, ph, rows) => {
+    const h = el("h3", "sub cols"), side = el("span", "phases"), ul = el("ul", "objs");
+    for (const p of ph) { const q = el("span"); q.title = PHASE[p.q]; q.innerHTML = phaseSymbol(p.q); q.append(el("em", "", PHASE[p.q] + " "), el("b", "", String(wall(p.at).getUTCDate()))); side.append(q); }
+    h.append(el("span", "", title), side); ul.append(...rows); box.append(h, ul);
+  };
+  box.textContent = "";
+  for (let m = now; m <= now + 12; m++) {
+    const list = r.list.filter((e) => month(e.at) === m), ph = r.phases.filter((p) => month(p.at) === m); if (!list.length && !ph.length) continue;
+    const first = new Date(0); first.setUTCFullYear(Math.floor(m / 12), m % 12, 1);
+    group(first.toLocaleDateString([], { timeZone: "UTC", month: "long", ...(m === now || m % 12 === 0 ? { year: "numeric" } : {}) }), ph, list.map((e) => row(e, `${day(e.at, { weekday: "short" })} ${wall(e.at).getUTCDate()}`)));
+  }
+  if (r.later.length) group("Later", [], r.later.map((e) => row(e, day(e.at, { day: "numeric", month: "short", year: "numeric" }))));
+}
+function showTab(t) {
+  const ev = t === "events";
+  $("tabTonight").setAttribute("aria-pressed", !ev); $("tabEvents").setAttribute("aria-pressed", ev);
+  $("tonightPane").hidden = ev; $("eventList").hidden = !ev; $("darkSide").hidden = ev;
+  $("tonightSheet").scrollTop = 0;
+  if (ev) setTimeout(fillEvents, 20); else fillTonight(); // a year of events takes a moment on a slow phone: show the tab first
+}
+$("tabTonight").onclick = () => showTab("tonight"); $("tabEvents").onclick = () => showTab("events");
+$("tonightBtn").onclick = () => { openS("tonightScrim"); showTab("tonight"); };
 
 /* display */
 $("setBtn").onclick = () => { $("fLines").checked = S.lines; $("fLabels").checked = S.labels; openS("viewScrim"); };

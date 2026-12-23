@@ -6,6 +6,8 @@ Tap the magnifier to search for any object by name (or tap an object and press t
 
 Tap Tonight for the Moon, planets, clusters, nebulae and galaxies worth looking at from your place, grouped by what you need to see them, with the best moment for each. Bright moonlight and twilight are taken into account. Tap one to be guided to it. The object card shows when anything rises, stands highest and sets.
 
+The Events tab next to it covers the coming year as seen from your place: Moon phases, eclipses, meteor showers with the rate to expect, planets at their best, and the Moon and planets close together. Tap one to see the sky at that moment; Now goes back to the live time.
+
 Open it at https://marx1980.github.io/NightGlass/ and allow camera and motion access when asked.
 
 Once opened, it also works without a connection; only the photos need one. The page checks for a newer version each time it opens online.
@@ -40,4 +42,5 @@ Once opened, it also works without a connection; only the photos need one. The p
 - Galaxy icons: shape by Hubble type (OpenNGC; Messier types from Wikipedia), turned to the real position angle and squashed by the real axis ratio
 - Sagittarius A* (the Milky Way's central black hole): J2000 position and Wikipedia facts
 - Object photos: fetched from Wikipedia when you tap the photo button on the card (needs a connection; author and licence are on the linked article)
+- Events: computed with astronomy-engine; meteor showers from the International Meteor Organization's 2027 calendar
 - Cities and time zones: city-timezones
