@@ -6,6 +6,8 @@ Tap the magnifier to search for any object by name (or tap an object and press t
 
 Tap Tonight for the Moon, planets, clusters, nebulae and galaxies worth looking at from your place, grouped by what you need to see them, with the best moment for each. Bright moonlight and twilight are taken into account. Tap one to be guided to it. The object card shows when anything rises, stands highest and sets.
 
+The bar at the top of Tonight shows the cloud cover hour by hour, with the clear hours of the night in words, the temperature and the wind. The longer a grey bar, the more of the sky is covered; fog counts as full cover. The forecast reaches a week ahead: change the date and Tonight shows that night.
+
 The Events tab next to it covers the coming year as seen from your place: Moon phases, eclipses, meteor showers with the rate to expect, planets at their best, and the Moon and planets close together. Tap one to see the sky at that moment; Now goes back to the live time.
 
 The star next to the name on the object card keeps an object as a favourite. The Favourites tab lists them with their best moment tonight, in that order, and says why the others can't be seen. They are stored on the phone.
@@ -18,7 +20,7 @@ Tap the clock for the time bar: a tape of hours in the colours of the sky. Pull 
 
 Under Display you can say how dark your sky is: City, Suburb, Country or Dark. The map then leaves out stars too faint to see there, and Tonight and Events follow. The glow of the Milky Way shows under Country and Dark. The Milky Way and the constellation figures can be switched off there too.
 
-Once opened, it also works without a connection; only the photos need one, and the Space Station's orbit has to be refreshed online at least once a week. The page checks for a newer version each time it opens online.
+Once opened, it also works without a connection; only the photos need one, the cloud forecast is kept for a day, and the Space Station's orbit has to be refreshed online at least once a week. The page checks for a newer version each time it opens online.
 
 ## Layout
 
@@ -58,4 +60,5 @@ Once opened, it also works without a connection; only the photos need one, and t
 - Object photos: fetched from Wikipedia when you tap the photo button on the card (needs a connection; author and licence are on the linked article)
 - Events: computed with astronomy-engine; meteor showers from the International Meteor Organization's 2027 calendar
 - Space Station orbit: CelesTrak, twice a day; positions computed with satellite.js (SGP4), brightness estimated from distance and lighting
+- Weather: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), free for non-commercial use only: with ads or paid features the app would need their paid plan. The app asks it for your place rounded to 0.1° (about 10 km) when you open Tonight, at most once an hour
 - Cities and time zones: city-timezones
