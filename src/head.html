@@ -195,6 +195,8 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
 .phases em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .objs { list-style: none; margin: 0; padding: 0; }
 .objs li + li { border-top: 1px solid var(--hair); }
+.objs .later { padding: 12px 0 2px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.objs .later + li { border-top: 0; }
 .obj {
   width: 100%; min-height: 48px; box-sizing: border-box; padding: 5px 0; display: flex; align-items: center; gap: 10px;
   text-align: left; background: none; border: 0; border-radius: 6px; color: var(--ink); font: inherit; cursor: pointer; font-variant-numeric: tabular-nums;

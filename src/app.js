@@ -2229,7 +2229,7 @@ function nightSky(t0) {
   sky.lit = A.Illumination("Moon", timeAt(t0 + 432e5)).phase_fraction;
   return sky;
 }
-// the night from local noon t0, and the best moment left in it for an object: { best, alt, az, when, now }, or null.
+// the night from local noon t0, and the best moment left in it for an object: { best, alt, az, first, when, now }, or null; first: from when it can be seen.
 // The object is at its highest then while the Sun is below `sunMax`; a faint glow (soft) also waits until no bright Moon is up
 function lookout(t0) {
   const sky = nightSky(t0), now = skyMs(), from = Math.max(now, t0), mid = t0 + 432e5;
@@ -2238,18 +2238,18 @@ function lookout(t0) {
   const best = (g, sunMax, minAlt) => {
     const moon = g.t === "b" && g.i === 1, e = moon ? null : eqAt(g, mid), at = moon ? sky.moonAt : () => e;
     if (g.group && sky.lit > 0.35 && angle(e, sky.moonAt(72)) < 12) return null; // lost in the Moon's glare
-    const r = sky.pick((k) => sky.t(k) >= from - STEP && sky.sun[k] < sunMax && !(g.soft && sky.lit > 0.35 && sky.moon[k] > 0), (k) => sky.alt(at(k), k));
+    const seen = (k) => sky.t(k) >= from - STEP && sky.sun[k] < sunMax && !(g.soft && sky.lit > 0.35 && sky.moon[k] > 0), r = sky.pick(seen, (k) => sky.alt(at(k), k));
     if (!r || r.v < minAlt) return null;
-    let best = Math.max(from, sky.t(r.k));
+    let best = Math.max(from, sky.t(r.k)), k = r.first; while (k < r.k && !(seen(k) && sky.alt(at(k), k) >= minAlt)) k++;
     const p = passOf(g, best), start = Math.max(from, sky.t(r.first)), end = sky.t(r.last);
     if (p.top > start && p.top < end && Math.abs(p.top - best) < STEP) best = p.top;
     const when = [p.rise != null && p.rise > start && "rises " + hm(p.rise), p.set != null && p.set < end && "sets " + hm(p.set)].filter(Boolean).join(", ") || "up all night";
-    return { best, ...altAzAt(g, best), when, now: T === null && best - now < 3e5 };
+    return { best, ...altAzAt(g, best), first: Math.max(from, sky.t(k)), when, now: T === null && best - now < 3e5 };
   };
-  return { sky, dark, mid, best };
+  return { sky, dark, mid, from, best };
 }
 function tonight() {
-  const n = night(true), { sky, dark, mid, best } = lookout(wallToUtc(n.noon)), out = { n, eye: [], bin: [], tel: [] };
+  const n = night(true), { sky, dark, mid, from, best } = lookout(wallToUtc(n.noon)), out = { n, from, eye: [], bin: [], tel: [] };
   const add = (g, group, sunMax, minAlt, extra) => { const r = best(g, sunMax, minAlt); if (r) out[group].push({ ...g, ...extra, ...r }); };
   bod.forEach((b, i) => {
     if (b.n === "Sun" || b.n === "Pluto") return;
@@ -2266,7 +2266,8 @@ function tonight() {
   for (const g of SHOWN) { const to = groupHere(g); if (to) add(g, to, dark, to === "eye" ? 10 : 20); }
   // a famous object low in the haze ranks below a lesser one high up
   const rank = (o) => (o.order != null ? o.order : o.rank * (o.group === "eye" ? 0.3 : 1) + Math.max(0, 50 - o.alt) * 0.3);
-  for (const k of ["eye", "bin", "tel"]) out[k] = out[k].sort((a, b) => rank(a) - rank(b)).slice(0, k === "eye" ? 12 : 8);
+  // the best of them, in the order in which they can be seen: first what is up now
+  for (const k of ["eye", "bin", "tel"]) out[k] = out[k].sort((a, b) => rank(a) - rank(b)).slice(0, k === "eye" ? 12 : 8).sort((a, b) => a.first - b.first);
   return out;
 }
 
@@ -2643,11 +2644,11 @@ function fillTonight() {
   const iss = orbitGood(now) ? stationPasses(wallToUtc(n.noon)).filter((p) => p.end.t > now) : [];
   if (!orbitGood(now) && Math.abs(now - Date.now()) < ORBIT_DAYS * 864e5) line("Space Station", "Needs a connection");
   for (const [k, title] of [["eye", "Naked eye"], ["bin", "Binoculars"], ["tel", "Small telescope"]]) {
-    const first = k === "eye" ? iss : []; if (!r[k].length && !first.length) continue;
-    const ul = el("ul", "objs"); line(title, "Best");
-    for (const p of first) ul.append(passRow(p));
-    for (const o of r[k]) ul.append(objRow(o));
-    box.append(ul);
+    // a pass of the Space Station moves to the top two hours before it begins
+    const rows = [...(k === "eye" ? iss : []).map((p) => [Math.max(r.from, p.start.t - 72e5), passRow(p)]), ...r[k].map((o) => [o.first, objRow(o)])].sort((a, b) => a[0] - b[0]);
+    if (!rows.length) continue;
+    const up = now < r.from ? 0 : rows.filter((x) => x[0] === r.from).length; if (up && up < rows.length) rows.splice(up, 0, [0, el("li", "later", "Later")]);
+    const ul = el("ul", "objs"); line(title, "Best"); ul.append(...rows.map((x) => x[1])); box.append(ul);
   }
   $("noTonight").hidden = !!box.querySelector(".obj");
 }

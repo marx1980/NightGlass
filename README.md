@@ -4,7 +4,7 @@ A sky map that runs in your phone's browser. Point the phone at the sky, or turn
 
 Tap the magnifier to search for any object by name (or tap an object and press the arrow button on its card). In Drag mode the map turns to it; in Point mode a green arrow points the way as you move the phone. Stars, planets, and deep-sky objects get a light green ring once they're in view, and constellations get bold green lines. In red-light mode the guide turns bright red. The phone's compass points to magnetic north; the app corrects it to true north for your place, and Align corrects what is still off.
 
-Tap Tonight for the Moon, planets, clusters, nebulae and galaxies worth looking at from your place, grouped by what you need to see them, with the best moment for each. Bright moonlight and twilight are taken into account. Tap one to be guided to it. The object card shows when anything rises, stands highest and sets.
+Tap Tonight for the Moon, planets, clusters, nebulae and galaxies worth looking at from your place, grouped by what you need to see them, with the best moment for each. What is up now comes first; the rest follow under Later, in the order in which they appear. Bright moonlight and twilight are taken into account. Tap one to be guided to it. The object card shows when anything rises, stands highest and sets.
 
 Comets are on the map with their tail pointing away from the Sun, as in the sky. The app knows the orbits of those that get bright enough for a small telescope within about a year. They are in Find, and under Tonight when they are up and bright enough for your sky. How bright a comet gets is always an estimate.
 
