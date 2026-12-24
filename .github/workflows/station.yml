@@ -1,6 +1,6 @@
-# Twice a day, stores the Space Station's orbit (station.json) and the orbits of bright comets (comets.json) on the station-data
-# branch, where the app reads them. A branch of its own keeps these commits out of main, so they don't rebuild the site.
-name: Space Station and comets
+# Twice a day, stores the Space Station's orbit (station.json), the orbits of bright comets (comets.json) and the aurora forecast
+# (aurora.json) on the station-data branch, where the app reads them. A branch of its own keeps these commits out of main, so they don't rebuild the site.
+name: Space Station, comets and aurora
 on:
   schedule:
     - cron: "23 4,16 * * *"
@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
-      # one source being down doesn't hold back the other; the run is marked as failed at the end
+      # one source being down doesn't hold back the others; the run is marked as failed at the end
       - name: Fetch the Space Station's orbit from CelesTrak
         id: station
         continue-on-error: true
@@ -23,6 +23,10 @@ jobs:
         id: comets
         continue-on-error: true
         run: node tools/comets.mjs "$RUNNER_TEMP/new/comets.json"
+      - name: Fetch the aurora forecast from NOAA
+        id: aurora
+        continue-on-error: true
+        run: node tools/aurora.mjs "$RUNNER_TEMP/new/aurora.json"
       - name: Store them
         run: |
           ls "$RUNNER_TEMP"/new/*.json || exit 0
@@ -37,8 +41,8 @@ jobs:
           cp "$RUNNER_TEMP"/new/*.json .
           git add -- *.json
           git diff --cached --quiet && exit 0
-          git commit -qm "Space Station and comet orbits"
+          git commit -qm "Space Station and comet orbits, aurora forecast"
           git push origin station-data
       - name: Report a source that failed
-        if: steps.station.outcome == 'failure' || steps.comets.outcome == 'failure'
+        if: steps.station.outcome == 'failure' || steps.comets.outcome == 'failure' || steps.aurora.outcome == 'failure'
         run: exit 1

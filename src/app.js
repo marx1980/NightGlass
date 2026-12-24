@@ -784,7 +784,7 @@ function draw() {
     cands.push({ t: "k", i, x: P.x, y: P.y, w: 14 - m.mag * 0.5 });
   }
 
-  drawStation(); drawRadiants();
+  drawAurora(); drawStation(); drawRadiants();
 
   document.body.classList.toggle("moonlit", cands.some((c) => c.t === "b" && c.i && bod[c.i].disc > DISC && c.y - bod[c.i].disc < barEnd)); // a darker top bar, so that it can be read on the Moon or a planet
   // labels
@@ -1686,7 +1686,7 @@ function passOf(g, ms) {
 }
 let passKey = "", passVal = "";
 function passTxt(g) {
-  if (!g || g.t === "c" || g.t === "z" || (g.t === "k" && !minors[g.i].h)) return "";
+  if (!g || g.t === "c" || g.t === "z" || g.t === "a" || (g.t === "k" && !minors[g.i].h)) return "";
   const ms = skyDate.getTime(), key = [g.t, g.i, Math.floor(ms / 6e4), S.lat, S.lon, S.tz, S.place].join();
   if (key === passKey) return passVal;
   passKey = key; passVal = "";
@@ -1733,6 +1733,7 @@ function describe(o) {
   if (o.t === "f") return describeField(o);
   if (o.t === "z") return describeStation();
   if (o.t === "r") return describeShower(o);
+  if (o.t === "a") return describeAurora();
   if (o.t === "s") {
     const i = o.i, n = NAMES[i], h = [sH[i * 3], sH[i * 3 + 1], sH[i * 3 + 2]], aa = altaz(h), inf = SINFO[i] || [];
     const [hip, ly, sp, T, L, R, M, kc, vname, vmin, vmax, wf = 0] = inf;
@@ -1780,7 +1781,7 @@ function updateCard(force) {
   $("meta").textContent = d.meta; $("meta").hidden = !d.meta;
   $("goBtn").hidden = !o || guided || zoom;
   $("nearBtn").hidden = !zoom; $("nearBtn").classList.toggle("in", near); $("nearBtn").title = near ? "Back to the sky" : "Close-up"; $("nearBtn").setAttribute("aria-label", $("nearBtn").title);
-  $("favBtn").hidden = !o || o.t === "l" || o.t === "o" || o.t === "r"; $("favBtn").setAttribute("aria-pressed", fav);
+  $("favBtn").hidden = !o || o.t === "l" || o.t === "o" || o.t === "r" || o.t === "a"; $("favBtn").setAttribute("aria-pressed", fav);
   $("photoBtn").hidden = !photoTitles(o);
   if (d.key !== lastObj) { lastObj = d.key; $("cardText").scrollTop = 0; }
 }
@@ -1914,10 +1915,9 @@ function oriPose(e) {
   return { fw: [-Z[0], -Z[1], -Z[2]], up: [ct * Y[0] + st2 * X[0], ct * Y[1] + st2 * X[1], ct * Y[2] + st2 * X[2]] };
 }
 // How far the compass needle points east of true north, in degrees, from the World Magnetic Model: phones report magnetic north
-function declination(lat, lon, year) {
-  const la = Math.max(-89.9, Math.min(89.9, lat)) * D, a = 6378.137, b = 6356.7523142; // the poles have no north to point to
-  const n0 = a * a / Math.hypot(a * Math.cos(la), b * Math.sin(la)), x = n0 * Math.cos(la), z = n0 * Math.sin(la) * b * b / (a * a), r = Math.hypot(x, z);
-  const s = x / r, c = z / r, t = Math.max(0, Math.min(10, year - WMM.epoch)), p = [[1]], q = [[0]]; // Legendre functions of the colatitude, and their slopes
+// the field at a distance r from the Earth's centre (km), where s and c are the sine and cosine of the angle from the pole: [north, east, down] in nT
+function magField(s, c, lon, r, year) {
+  const t = Math.max(0, Math.min(10, year - WMM.epoch)), p = [[1]], q = [[0]]; s = Math.max(1e-6, s); // Legendre functions of the angle from the pole, and their slopes
   let north = 0, east = 0, down = 0;
   for (let n = 1, k = 0; n <= 12; n++) {
     p[n] = []; q[n] = [];
@@ -1933,6 +1933,12 @@ function declination(lat, lon, year) {
       north += w * (g * cm + h * sm) * q[n][m]; east += w * m * (g * sm - h * cm) * p[n][m] / s; down -= w * (n + 1) * (g * cm + h * sm) * p[n][m];
     }
   }
+  return [north, east, down];
+}
+function declination(lat, lon, year) {
+  const la = Math.max(-89.9, Math.min(89.9, lat)) * D, a = 6378.137, b = 6356.7523142; // the poles have no north to point to
+  const n0 = a * a / Math.hypot(a * Math.cos(la), b * Math.sin(la)), x = n0 * Math.cos(la), z = n0 * Math.sin(la) * b * b / (a * a), r = Math.hypot(x, z);
+  const [north, east, down] = magField(x / r, z / r, lon, r, year);
   const tilt = Math.atan2(z, x) - la; // from the Earth's round shape to its true one
   return Math.atan2(east, north * Math.cos(tilt) - down * Math.sin(tilt)) / D;
 }
@@ -2199,6 +2205,7 @@ function goalH(g) {
     case "o": return landH(g.i);
     case "k": return minors[g.i].h;
     case "r": return radiants[g.i].h;
+    case "a": return dirOf(auroraAlt(auroraTonight()), magHere().az);
     case "z": { const p = goalPass(); return p && !passOn(p) ? dirOf(p.start.alt, p.start.az) : station.h; }
   }
   return null;
@@ -2216,6 +2223,7 @@ function goalName(g) {
     case "o": return lands[g.i].name;
     case "k": return minors[g.i].el[0];
     case "r": return SHOWERS[g.i][0];
+    case "a": return "Aurora";
     case "z": return "Space Station";
   }
   return "";
@@ -2292,7 +2300,7 @@ function turnTo(g, near) {
   const h = goalH(g); if (!h || !byHand()) return;
   if (g.t === "o") { // a place on a planet: the whole planet, or closer in when it is small
     const f = lands[g.i], i = f.k, small = !landAway(g) && !f.ring && !f.belt && f.wide && f.wide / WIKI[f.p].r < 0.1; near = nearFov(i); if (small) near /= 3; else g = landHost(g.i); if (small) lift = 0;
-  } else { lift = 0; if (!near) near = g.t === "b" && g.i ? nearFov(g.i) : isSwarm(g) ? swarmFov(swarm(g)) : 0; }
+  } else { lift = 0; if (!near) near = g.t === "b" && g.i ? nearFov(g.i) : isSwarm(g) ? swarmFov(swarm(g)) : g.t === "a" ? 75 : 0; }
   const was = Math.max(g.t === "c" ? 55 : 30, Math.min(75, zoomed || V.fov)), mag = g.t === "m" ? MES[g.i][3] : g.t === "d" && DS[g.i][2] !== "BH" ? dMag(DS[g.i]) : 0;
   const shows = g.t === "n" ? 0.5 : g.t === "l" ? (LUNA[g.i][5] > 250 ? 0.6 : 0.3) : g.t === "o" ? near : g.t === "k" && !cometShown(minors[g.i]) ? 25 : mag ? 66 / Math.pow(2, (mag - 3 - skyHere().star) / 1.4) : 90; // see dsoLimit
   const fov = Math.max(near ? 0 : 0.3, Math.min(near || was, shows)), to = aim(g, fov);
@@ -2338,6 +2346,7 @@ function photoTitles(o) {
     case "d": { const d = DS[o.i], num = /^(NGC|IC) /.test(d[0]) ? d[0] : ""; return uniq([num, d[14] ? "Caldwell " + d[14] : "", d[1], d[0]]); }
     case "f": return [DF[o.i].name];
     case "z": return ["International Space Station"];
+    case "a": return ["Aurora"];
   }
   return null; // stars and constellations have no photo button
 }
@@ -2404,6 +2413,7 @@ function buildFind() {
   bod.forEach((b, i) => add(b.n, b.n === "Sun" || b.n === "Moon" ? "Sky" : b.n === "Pluto" ? "Dwarf planet" : "Planet", "b", i));
   minors.forEach((m, i) => (m.el.comet ? add(m.el[0], "Comet", "k", i, [m.el[0].replace(/^[^/]*\/|.*\(|\)$/g, ""), "Comet " + m.el[0].replace(/^[^/]*\/|.*\(|\)$/g, "")]) : add(m.el[0], "Dwarf planet or asteroid", "k", i)));
   SHOWERS.forEach((x, i) => add(x[0], "Meteor shower", "r", i, [x[0].slice(0, -1) + " meteors", "Shooting stars"]));
+  add("Aurora", "Northern and southern lights", "a", 0, ["Northern lights", "Southern lights", "Polar lights", "Aurora borealis", "Aurora australis"]);
   add("Space Station", "Satellite", "z", 0, ["ISS", "International Space Station"]);
   MOONS.forEach((m, i) => add(m.n, "Moon of " + m.p, "n", i));
   const moonside = (known) => LUNA.forEach((f, i) => { if (!f[7] === !known) add(f[0], f[2] + " on the Moon", "l", i, [f[1]], known ? 0 : 12); });
@@ -2673,7 +2683,7 @@ function drawTape() {
 // the way an object goes across the sky in the 24 hours around the displayed moment. Returns the hours to write along it
 let path = { key: "" };
 function drawPath(g) {
-  if (g.t === "z" || (g.t === "k" && !minors[g.i].h)) return [];
+  if (g.t === "z" || g.t === "a" || (g.t === "k" && !minors[g.i].h)) return [];
   const ms = skyMs(), off = tzOff(ms, S.tz), t0 = Math.floor((ms + off) / 36e5) * 36e5 - off - 432e5, key = [g.t, g.i, t0, S.lat, S.lon].join();
   if (path.key !== key) {
     const sky = turning(t0), at = sky.track(g, 3), sun = sky.track(SUN);
@@ -3003,6 +3013,98 @@ function describeShower(o) {
     meta: `They are dust from ${source}, burning up at ${speed} km/s.` };
 }
 
+/* ---------- aurora ---------- */
+// NOAA's forecast of the planetary K index (Kp, 0 quiet to 9 an extreme storm), three-hourly for about three days; stored twice a day by
+// .github/workflows/station.yml. The stronger the storm, the closer to the equator the aurora comes. Object type "a"
+const AURORA_URL = "https://raw.githubusercontent.com/marx1980/NightGlass/station-data/aurora.json";
+let kpNow = null, auroraAsked = 0; // { from, kp: [] }
+function setKp(o) {
+  try {
+    const from = Date.parse(o.from), kp = o.kp.map((x) => (typeof x === "number" && x >= 0 && x <= 9 ? x : null)); if (!isFinite(from) || !kp.length) return false;
+    kpNow = { from, kp }; eventsKey = noticeKey = ""; return true;
+  } catch (e) { return false; } // damaged: treated as missing
+}
+async function loadKp() { // at most once an hour; the stored copy serves until then, and offline
+  if (Date.now() - auroraAsked < 36e5) return; auroraAsked = Date.now();
+  try {
+    const r = await fetch(AURORA_URL, { cache: "no-cache" }); if (!r.ok) return;
+    const o = await r.json(); if (!setKp(o)) return;
+    try { localStorage.setItem("nightglass-aurora", JSON.stringify(o)); } catch (e) {}
+    cardDirty = dirty = true; idle(showNotice); if (!$("tonightScrim").hidden && !$("tonightPane").hidden) fillTonight();
+  } catch (e) { auroraAsked = 0; } // no connection: ask again next time
+}
+const kpAt = (ms) => { const v = kpNow && kpNow.kp[Math.floor((ms - kpNow.from) / 108e5)]; return v == null ? null : v; };
+// magnetic latitude: the field line through this place is followed out to its highest point, and that tells which part of the aurora's ring it belongs to.
+// It differs from the latitude on the map by up to 12°: New York is closer to the aurora than Rome, although both lie at 41° north
+function magLat(lat, lon, year) {
+  const la = Math.atan(0.99331 * Math.tan(Math.max(-89.9, Math.min(89.9, lat)) * D)), r0 = 6371.2 + 110; let sign = 0;
+  const pull = (p) => { // the direction of the field there, away from the Earth
+    const r = Math.hypot(...p), s = Math.hypot(p[0], p[1]) / r, c = p[2] / r, lon = Math.atan2(p[1], p[0]), cl = Math.cos(lon), sl = Math.sin(lon), [n, e, d] = magField(s, c, lon / D, r, year);
+    if (!sign) sign = d > 0 ? -1 : 1; return norm([-n * c * cl - e * sl - d * s * cl, -n * c * sl + e * cl - d * s * sl, n * s - d * c].map((x) => x * sign));
+  };
+  let p = [Math.cos(la) * Math.cos(lon * D), Math.cos(la) * Math.sin(lon * D), Math.sin(la)].map((x) => x * r0), far = r0;
+  for (let k = 0; k < 500; k++) {
+    const h = 0.04 * Math.hypot(...p), a = pull(p), b = pull(p.map((x, i) => x + a[i] * h / 2)); p = p.map((x, i) => x + b[i] * h);
+    const r = Math.hypot(...p); if (r < far) break; far = r;
+  }
+  return -sign * Math.acos(Math.sqrt(r0 / far)) / D;
+}
+let magKept = { key: "" };
+function magHere() { // { lat, az: the way to the aurora }
+  const key = [S.lat, S.lon].join(); if (magKept.key === key) return magKept;
+  const year = new Date().getUTCFullYear(), lat = magLat(S.lat, S.lon, year); return (magKept = { key, lat, az: (declination(S.lat, S.lon, year) + (lat < 0 ? 540 : 360)) % 360 });
+}
+// NOAA's rule: around midnight the edge of the aurora is at 66° magnetic latitude for Kp 0 and 2° closer to the equator for each step of Kp; it shows
+// from up to 1000 km, or 9°, away (https://www.spaceweather.gov/content/tips-viewing-aurora). Earlier and later the ring draws back toward the pole
+const REACH = 9, edgeOff = (kp, hours = 0) => 66 - 2 * kp + 3 * (1 - Math.cos(hours * 15 * D)) - Math.abs(magHere().lat);
+// the chance in the night from local noon t0: { off: how far away its edge gets (°, less than 0 when it passes overhead), kp, at, first }; null when it is
+// too light or beyond the forecast
+function auroraOn(t0, sky = nightSky(t0), from = skyMs()) {
+  const mid = sky.sun.indexOf(Math.min(...sky.sun)); let all = 0, known = 0, best = null, first = null;
+  for (let k = 0; k < 145; k++) {
+    const t = sky.t(k); if (sky.sun[k] > -9 || t < from - STEP) continue; all++; const kp = kpAt(t); if (kp === null) continue; known++;
+    const off = edgeOff(kp, (k - mid) * STEP / 36e5); if (!best || off < best.off) best = { off, kp, at: Math.max(from, t) }; if (off <= REACH && first === null) first = Math.max(from, t);
+  }
+  return known && known >= all * 0.6 ? { ...best, first } : null;
+}
+let auroraKept = { key: "" };
+function auroraTonight(noon = night(true).noon) {
+  const t0 = wallToUtc(noon), key = [t0, Math.floor(skyMs() / STEP), S.lat, S.lon, kpNow && kpNow.from].join(); if (auroraKept.key !== key) auroraKept = { key, q: kpNow && auroraOn(t0) };
+  return auroraKept.q;
+}
+const comes = (q) => !!q && q.off <= REACH;
+// how high something h km up stands from `off` degrees away
+const heightAt = (off, h) => { const a = Math.max(0.5, off) * D; return Math.atan2(Math.cos(a) - 6371 / (6371 + h), Math.sin(a)) / D; };
+const auroraAlt = (q) => (comes(q) ? heightAt(q.off, 170) : 5);
+const auroraWay = (q) => { const side = magHere().lat < 0 ? "south" : "north"; return q.off <= 1 ? "overhead" : (q.off <= 4.5 ? "in the " : "low in the ") + side; };
+const auroraRow = (q, stops) => listRow(symbol({ t: "a" }), "Aurora", `${cap(auroraWay(q))} · Kp ${nf(q.kp, 1)}`, T === null && q.at - skyMs() < 3e5 ? "Now" : hm(q.at), `${altTxt(auroraAlt(q))} ${COMPASS[Math.round(magHere().az / 22.5) % 16]}`,
+  stopAt(stops, { t: "a", i: 0, first: q.first, best: q.at, go: () => { closeS("tonightScrim"); setGoal({ t: "a", i: 0 }); } }));
+function drawAurora() { // where to look for it: a curtain along its edge, 100 to 260 km up
+  if (![goal, pinned].some((o) => o && o.t === "a")) return; const q = auroraTonight(); if (!comes(q)) return;
+  const m = magHere(), c0 = (90 - Math.abs(m.lat)) * D, c1 = Math.max(4 * D, c0 - Math.max(0.5, q.off) * D), pts = [];
+  for (let w = -80; w <= 80; w++) {
+    const f = 75 * Math.pow(w / 80, 3) * D, off = Math.acos(Math.min(1, Math.cos(c0) * Math.cos(c1) + Math.sin(c0) * Math.sin(c1) * Math.cos(f))) / D, az = m.az + Math.atan2(Math.sin(c1) * Math.sin(f), Math.cos(c1) * Math.sin(c0) - Math.sin(c1) * Math.cos(c0) * Math.cos(f)) / D * (m.lat < 0 ? -1 : 1);
+    const at = (h) => { const v = dirOf(heightAt(off, h), az); proj(v[0], v[1], v[2]); return P.c > 0.1 ? [P.x, P.y] : null; }; pts.push(heightAt(off, 260) > 0 && [at(100), at(260), az]); // the steps are finer in the middle, where it is closest
+  }
+  ctx.save();
+  for (let k = 1; k < pts.length; k++) {
+    const a = pts[k - 1], b = pts[k]; if (!a || !b || !a[0] || !a[1] || !b[0] || !b[1]) continue;
+    const g = ctx.createLinearGradient(a[0][0], a[0][1], a[1][0], a[1][1]), s = 0.36 + 0.13 * Math.sin(a[2] * 0.43) + 0.1 * Math.sin(a[2] * 0.17 + 1);
+    g.addColorStop(0, "rgba(120,255,170,0)"); g.addColorStop(0.08, `rgba(120,255,170,${s})`); g.addColorStop(0.45, `rgba(90,230,160,${s * 0.45})`); g.addColorStop(0.75, `rgba(220,90,140,${s * 0.25})`); g.addColorStop(1, "rgba(220,70,120,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(...a[0]); ctx.lineTo(...b[0]); ctx.lineTo(...b[1]); ctx.lineTo(...a[1]); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  const v = goalH({ t: "a", i: 0 }); proj(v[0], v[1], v[2]); if (onScreen(0)) cands.push({ t: "a", i: 0, x: P.x, y: P.y, w: 10 });
+}
+function describeAurora() {
+  const m = magHere(), q = auroraTonight(), need = Math.max(0, edgeOff(0) - REACH) / 2, sees = comes(q), light = !night(true).dark && Math.min(...nightSky(wallToUtc(night(true).noon)).sun) > -9;
+  return { key: "a0", kind: m.lat < 0 ? "Southern lights" : "Northern lights", name: "Aurora", alias: "",
+    a: [["Forecast", q ? "Kp " + nf(q.kp, 1) : "—"], ["Needed here", need > 9 ? "—" : "Kp " + nf(need, 1)], ["Best at", sees ? hm(q.at) : "—"]],
+    s1l: "Chance", s1: !q ? "—" : q.off <= 1 ? "Good" : q.off <= 4.5 ? "Fair" : sees ? "Low" : "None", alt: sees ? auroraAlt(q) : null, az: m.az,
+    fact: light ? "The nights are too light now." : need > 9 ? "It doesn't come this close to the equator." : !kpNow ? "The forecast needs a connection." : !q ? "The forecast reaches about three days ahead." : sees ? "A phone's night mode shows it before your eyes do." : "",
+    meta: "Kp is the strength of the magnetic storm: 0 is quiet, 9 extreme. The forecast is NOAA's." };
+}
+
 /* ---------- events: the coming year, as seen from here ---------- */
 const noonBefore = (ms) => wallToUtc(Math.floor((utcToWall(ms) - 432e5) / 864e5) * 864e5 + 432e5);
 // the nights around a moment, each worked out once
@@ -3147,6 +3249,8 @@ function events(from = skyMs(), span = 366) { // `span` in days
     const r = showerFrom(i, from - DAY, nightOf); if (!r || r.v < 3) return;
     add({ at: r.at, g: { t: "r", i }, title: name.slice(0, -1) + " meteors", sub: ["up to " + rateTxt(r.v), r.glare > 0.5 ? "bright Moon" : r.glare > 0.15 ? "some moonlight" : "no moonlight"] });
   });
+  // the aurora, as far as the forecast reaches
+  for (let d = 0; kpNow && d < 5; d++) { const x = from + d * DAY, q = auroraOn(noonBefore(x), nightOf(x), from); if (comes(q)) add({ at: q.at, g: { t: "a", i: 0 }, kp: q.kp, title: "Aurora", sub: [auroraWay(q), "Kp " + nf(q.kp, 1)] }); }
   // comets: the night on which one is brightest while it can be seen in the dark, if binoculars show it then
   minors.forEach((m, i) => {
     const c = m.el.comet; if (!c) return; const g = { t: "k", i }; let best = null;
@@ -3176,6 +3280,7 @@ function symbol(o) {
   if (o.t === "c") return svg('<path d="M-9 5-3-4 3-1 9-7" stroke="#8fa6d8"/><g fill="#ece8dc"><circle cx="-9" cy="5" r="1.8"/><circle cx="-3" cy="-4" r="1.8"/><circle cx="3" cy="-1" r="1.8"/><circle cx="9" cy="-7" r="1.8"/></g>');
   if (o.t === "n") return svg('<circle r="4" fill="#ece6d6"/>');
   if (o.t === "z") return stationSymbol;
+  if (o.t === "a") return svg('<path d="M-9 5C-6 1-3 8 0 4S6 1 9 5" stroke="#7dfab0"/><path d="M-8 0V-6M-4 1V-8M0-1V-9M4-2V-8M8 0V-6" stroke="#7dfab0" opacity="0.5"/>');
   if (o.t === "r") return svg('<path d="M9-9-5 5M9-1 1 7M1-9-7-1" stroke="#afc3eb"/><circle cx="-5.5" cy="5.5" r="2" fill="#fff"/>');
   if (o.t === "f") return svg('<rect x="-6" y="-6" width="12" height="12" stroke="#7fd8c4"/>');
   const ty = o.t === "m" ? MES[o.i][2] : DS[o.i][2];
@@ -3266,7 +3371,9 @@ function fillSky(box, n, plan) {
   const temp = mean(left, (x) => wx.temp[x.k]), wind = mean(left, (x) => wx.wind[x.k]);
   low.append(el("span", "", [temp != null && `${String(Math.round(temp)).replace("-", "−")} °C`, wind != null && `Wind ${Math.round(wind)} km/h`].filter(Boolean).join(" · ")));
   if (o.hours.length) low.append(credit());
-  const cv = el("canvas"); box.replaceChildren(top, cv, ...(o.hours.length ? [low] : [])); drawSky(cv, o, plan);
+  const q = auroraTonight(n.noon), say2 = !q || Math.abs(magHere().lat) < 39 ? "" : !comes(q) ? "No aurora" : plan !== undefined ? "Aurora possible" : ""; // the row in the list says it
+  if (say2) low.firstChild.append(low.firstChild.textContent ? " · " + say2 : say2);
+  const cv = el("canvas"); box.replaceChildren(top, cv, ...(o.hours.length || say2 ? [low] : [])); drawSky(cv, o, plan);
 }
 function brush(cv) { const c = cv.getContext("2d"), w = cv.clientWidth, h = cv.clientHeight; cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); c.setTransform(DPR, 0, 0, DPR, 0, 0); return [c, w, h]; }
 // the colour of the sky through the night, lighter while the Moon is up, with the clouds hanging down over it: the longer the bar, the more of the sky
@@ -3316,10 +3423,10 @@ function fillTonight() {
   const now = skyMs(), line = (a, b) => { const h = el("h3", "sub cols"); h.append(el("span", "", a), el("span", "", b)); box.append(h); };
   const iss = orbitGood(now) ? stationPasses(wallToUtc(n.noon)).filter((p) => p.end.t > now) : [];
   if (!orbitGood(now) && Math.abs(now - Date.now()) < ORBIT_DAYS * 864e5) line("Space Station", "Needs a connection");
-  const stops = [];
+  const stops = [], glow = auroraTonight(n.noon);
   for (const [k, title] of [["eye", "Naked eye"], ["bin", "Binoculars"], ["tel", "Small telescope"]]) {
-    // a pass of the Space Station moves to the top two hours before it begins
-    const rows = [...(k === "eye" ? iss : []).map((p) => [Math.max(r.from, p.start.t - 72e5), () => passRow(p, stops)]), ...r[k].map((o) => [o.first, () => objRow(o, stops)])].sort((a, b) => a[0] - b[0]);
+    // the aurora is at the top; a pass of the Space Station moves there two hours before it begins
+    const rows = [...(k === "eye" && comes(glow) ? [[r.from, () => auroraRow(glow, stops)]] : []), ...(k === "eye" ? iss : []).map((p) => [Math.max(r.from, p.start.t - 72e5), () => passRow(p, stops)]), ...r[k].map((o) => [o.first, () => objRow(o, stops)])].sort((a, b) => a[0] - b[0]);
     if (!rows.length) continue;
     const up = now < r.from ? 0 : rows.filter((x) => x[0] === r.from).length; if (up && up < rows.length) rows.splice(up, 0, [0, () => el("li", "later", "Later")]);
     const ul = el("ul", "objs"); line(title, "Best"); ul.append(...rows.map((x) => x[1]())); box.append(ul);
@@ -3660,7 +3767,7 @@ function showNotice() {
   const now = Date.now(), box = $("notice"), key = [Math.floor(now / 36e5), S.lat, S.lon, S.sky].join(); if (key === noticeKey) return; noticeKey = key; box.hidden = true;
   const night = noonBefore(now), days = (e) => Math.round((noonBefore(e.at) - night) / 864e5), day = (e) => Math.round((utcToWall(e.at) - utcToWall(now)) / 864e5 + (utcToWall(now) % 864e5 - utcToWall(e.at) % 864e5) / 864e5);
   const id = (e) => new Date(utcToWall(e.at)).toISOString().slice(0, 10) + (days(e) < 1 || day(e) < 1 ? " today " : " ") + e.title, hour = (ms) => new Date(utcToWall(ms)).getUTCHours();
-  let e; try { e = events(now, 8).list.find((x) => (x.end || x.at) > now && days(x) <= (x.pic === "solar" || x.pic === "lunar" ? 7 : 1) && !S.noticed.includes(id(x))); } catch (x) { return; } if (!e) return;
+  let e; try { e = events(now, 8).list.find((x) => (x.end || x.at) > now && days(x) <= (x.pic === "solar" || x.pic === "lunar" ? 7 : 1) && !(x.kp < 5) && !S.noticed.includes(id(x))); } catch (x) { return; } if (!e) return;
   const x = e.start || e.at, when = (day(e) === 0 && hour(x) >= 18) || (days(e) === 0 && hour(now) >= 12 && hour(x) < 8) ? "Tonight" : day(e) === 0 ? "Today" : day(e) === 1 ? "Tomorrow" : fmtTime(e.at, { weekday: "short", day: "numeric", month: "short" });
   const done = () => { S.noticed.push(id(e)); save(); box.hidden = true; }, li = listRow(eventSymbol(e), e.title, `${when} ${hm(x)} · ${e.sub.filter(Boolean)[0]}`, "", "", () => { done(); openEvent(e); });
   const b = el("button", "icon close"); b.type = "button"; b.setAttribute("aria-label", "Close"); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'; b.onclick = done;
@@ -3685,7 +3792,7 @@ function fillEvents() {
     h.append(el("span", "", title), side); ul.append(...rows); box.append(h, ul);
   };
   box.textContent = "";
-  if (r.list.length + r.later.length) { const b = el("button", "btn slim", "Add all to calendar"); b.type = "button"; b.onclick = () => saveCalendar([...r.list, ...r.later]); box.append(b); }
+  if (r.list.length + r.later.length) { const b = el("button", "btn slim", "Add all to calendar"); b.type = "button"; b.onclick = () => saveCalendar([...r.list, ...r.later].filter((e) => e.kp == null)); box.append(b); } // a forecast can change
   const best = []; // the finest Space Station pass of each coming night
   for (let d = 1, t0 = noonBefore(skyMs()); d <= 5; d++) { t0 = noonBefore(t0 + 1.5 * 864e5); const l = orbitGood(t0) ? stationPasses(t0) : []; if (l.length) best.push(l.reduce((a, b) => (b.top.alt > a.top.alt ? b : a))); }
   if (best.length) {
@@ -3709,7 +3816,7 @@ function showTab(t, y = 0) {
 }
 for (const [k, [tab]] of Object.entries(TABS)) $(tab).onclick = () => showTab(k);
 $("tonightBtn").onclick = () => {
-  loadOrbit(); loadComets(); loadWeather();
+  loadOrbit(); loadComets(); loadKp(); loadWeather();
   const b = back && Date.now() - back.at < 36e5 ? back : null; back = null; // to the row that was tapped last, unless the list was closed since
   planDay = b ? Math.max(0, Math.round((b.noon - night(true).noon) / 864e5)) : 0; openS("tonightScrim"); showTab(b ? b.tab : "tonight", b ? b.y : 0);
 };
@@ -3735,7 +3842,8 @@ function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = fals
 /* ---------- loop ---------- */
 try { const o = JSON.parse(localStorage.getItem("nightglass-orbit")); if (o) setOrbit(o); } catch (e) {}
 try { const o = JSON.parse(localStorage.getItem("nightglass-comets")); if (o && setComets(o)) { updateSky(); dirty = true; } } catch (e) {}
-loadOrbit(); loadComets();
+try { const o = JSON.parse(localStorage.getItem("nightglass-aurora")); if (o) setKp(o); } catch (e) {}
+loadOrbit(); loadComets(); loadKp();
 let stationTick = 0;
 // it crosses the sky in minutes, so while it is up it moves ten times a second; otherwise a look each second is enough
 function stepStation(now) {
