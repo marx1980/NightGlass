@@ -38,8 +38,14 @@ for (const id of Object.values(show).flat()) ok(ids.includes(id) || SKY.messier.
 const WMM = JSON.parse(fs.readFileSync('data/wmm.json', 'utf8'));
 const declination = new Function('WMM', 'const D = Math.PI / 180;' + fs.readFileSync('src/app.js', 'utf8').match(/function declination\([\s\S]*?\n\}/)[0] + '\nreturn declination;')(WMM);
 if (WMM.epoch === 2025) for (const [la, lo, d] of [[45.8, 16, 5.04], [40.7, -74, -12.46], [-36.9, 174.8, 20.38], [-33.9, 18.4, -26.82], [64.1, -21.9, -10.95]]) ok(Math.abs(declination(la, lo, 2027) - d) < 0.02, `compass correction at ${la}, ${lo}: ${declination(la, lo, 2027).toFixed(2)}° instead of ${d}°`);
+// names on the Moon: [name, Latin name, kind, longitude, latitude, width km, depth km, best known, brightness of its rays]
+const LUNA = JSON.parse(fs.readFileSync('data/moon.json', 'utf8'));
+ok(LUNA.length > 300 && LUNA.length < 700, 'moon.json: expected a few hundred names'); ok(new Set(LUNA.map((f) => f[0])).size === LUNA.length, 'moon.json: a name is listed twice');
+for (const f of LUNA) ok(f[0] && f[2] && Math.abs(f[3]) < 101 && Math.abs(f[4]) <= 90 && f[5] > 1 && f[5] < 3500 && (f[2] === 'Crater' ? f[6] > 0 && f[6] < 9 : !f[6]), `moon.json: ${f[0]} is out of range`);
+for (const [n, lon, lat] of [['Copernicus', -20.1, 9.6], ['Tycho', -11.2, -43.3], ['Plato', -9.4, 51.6], ['Sea of Crises', 59.1, 17]]) ok(LUNA.some((f) => f[0] === n && Math.hypot(f[3] - lon, f[4] - lat) < 1), `moon.json: ${n} is missing or in the wrong place`);
+for (const f of ['light', 'east', 'north']) ok(fs.existsSync(`moon/${f}.webp`) && fs.statSync(`moon/${f}.webp`).size < 1e6, `moon/${f}.webp is missing or too large`);
 const html = fs.readFileSync('index.html', 'utf8');
-for (const f of ['src/head.html', 'src/body.html', 'src/app.js', 'data/stars.js', 'data/sinfo.json', 'data/dso.json', 'data/wmm.json', 'data/solar.json']) ok(html.includes(fs.readFileSync(f, 'utf8').trim()), `index.html is out of date with ${f} (run tools/build.sh)`);
+for (const f of ['src/head.html', 'src/body.html', 'src/app.js', 'data/stars.js', 'data/sinfo.json', 'data/dso.json', 'data/wmm.json', 'data/moon.json', 'data/solar.json']) ok(html.includes(fs.readFileSync(f, 'utf8').trim()), `index.html is out of date with ${f} (run tools/build.sh)`);
 ok(!/<script[^>]+src=|<link[^>]+href="https?:/.test(html), 'index.html: loads something from another site, so it would not work offline');
 const sw = fs.readFileSync('sw.js', 'utf8'), kept = new Function(sw.match(/const FILES = \[[\s\S]*?\];/)[0] + '\nreturn FILES;')();
 for (const f of kept) ok(fs.existsSync(f), `sw.js: ${f} doesn't exist, so the offline copy would fail`);

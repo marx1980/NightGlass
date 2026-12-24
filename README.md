@@ -6,6 +6,8 @@ Tap the magnifier to search for any object by name, also by everyday names such 
 
 Tap Tonight for the Moon, planets, clusters, nebulae and galaxies worth looking at from your place, grouped by what you need to see them, with the best moment for each. What is up now comes first; the rest follow under Later, in the order in which they appear. Bright moonlight and twilight are taken into account. Tap one to be guided to it, and Next goes on to the next one that is up; in the Plan it goes on to the next planned one. The object card shows when anything rises, stands highest and sets.
 
+Choose the Moon, or zoom in on it, and it shows its real surface, turned and lit as it is at that moment from your place, with the shadows in the craters. The seas, craters and mountains are named; those that stand out just then are in amber and on the Moon's card. They stand out where the Sun is low and shadows are long, and around full Moon it is the craters with bright rays. Tap a name for its size, its depth and when it stands out most, or look it up in Find, also by its Latin name.
+
 Comets are on the map with their tail pointing away from the Sun, as in the sky. The app knows the orbits of those that get bright enough for a small telescope within about a year. They are in Find, and under Tonight when they are up and bright enough for your sky. How bright a comet gets is always an estimate.
 
 The bar at the top of Tonight shows the cloud cover hour by hour, with the clear hours of the night in words, the temperature and the wind. The longer a grey bar, the more of the sky is covered; fog counts as full cover. The forecast reaches a week ahead: change the date and Tonight shows that night.
@@ -35,6 +37,7 @@ Once opened, it also works without a connection; only the photos need one, the c
 - `data/`: catalogues the build bundles in
 - `lib/`: astronomy-engine 2.1.19 (MIT) and satellite.js 6.0.2 (MIT), bundled into the page
 - `figures/`: drawings of the constellations by Johan Meuris for Stellarium (Free Art License, see `figures/README.md`); loaded when figures are shown
+- `moon/`: brightness and slopes of the Moon's near side; loaded the first time the Moon is seen close up
 - `fonts/`: Barlow Semi Condensed and Instrument Serif (SIL Open Font License)
 - `sw.js`: keeps a copy of the page on the phone for offline use
 - `tools/build.sh`: rebuilds `index.html` and `dist/page.html`
@@ -44,6 +47,7 @@ Once opened, it also works without a connection; only the photos need one, the c
 - `tools/station.mjs` and `tools/comets.mjs`: fetch the Space Station's orbit and those of bright comets. `.github/workflows/station.yml` runs them twice a day and stores the results in `station.json` and `comets.json` on the `station-data` branch, where the app reads them. GitHub can switch off the schedule of a repository that has been quiet for 60 days; it is switched on again on the Actions page
 - `tools/mkmilky.py`: rebuilds `data/milky.js` (the glow of the Milky Way) from d3-celestial's `mw.json`
 - `tools/mkfigures.py`: copies the drawings to `figures/` and writes `data/figures.json`, which pins each of them to three stars
+- `tools/mkmoon.py`: rebuilds `moon/` and `data/moon.json` (names on the Moon) from NASA's and USGS's maps
 - `tools/mkwmm.mjs`: packs the World Magnetic Model into `data/wmm.json`
 - `UPDATING.md`: the Wikipedia refresh procedure (yearly full refresh, quarterly moon counts)
 
@@ -69,5 +73,6 @@ Once opened, it also works without a connection; only the photos need one, the c
 - Space Station orbit: CelesTrak, twice a day; positions computed with satellite.js (SGP4), brightness estimated from distance and lighting
 - Weather: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), free for non-commercial use only: with ads or paid features the app would need their paid plan. The app asks it for your place rounded to 0.1° (about 10 km) when you open Tonight, at most once an hour
 - Comets: orbits and brightness from the [COBS Comet Observation Database](https://cobs.si/) (CC BY-NC-SA 4.0, non-commercial), twice a day; `comets.json` is a selection from it. The formula for the brightness is made less steep closer to the Sun than the comet is now
+- The Moon's surface: brightness from the Clementine UVVIS mosaic, heights from the laser altimeter LOLA on Lunar Reconnaissance Orbiter (NASA, processed by USGS), names from the IAU's Gazetteer of Planetary Nomenclature (USGS); all public domain. Crater depths are measured in the height map, from the rim to the floor. The Moon's turning comes from astronomy-engine and agrees with NASA's DE421 orientation data within 0.2 arcseconds as seen from Earth
 - True north: World Magnetic Model 2025 by NOAA and the British Geological Survey (public domain), valid to the end of 2029
 - Cities and time zones: city-timezones
