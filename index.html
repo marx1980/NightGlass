@@ -131,6 +131,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
 .stats + .stats { border-top: 0; padding-top: 0; margin-top: -2px; }
 .meta { margin: 0; color: var(--dim); font-size: 14.8px; line-height: 1.45; max-width: 62ch; }
 .card-head { cursor: pointer; }
+#nearBtn.in .plus { display: none; }
+.zoom .icon { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* + and − can be held down */
 .pass { margin: 0; text-wrap: balance; color: var(--ink); font-size: 15px; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .fact { margin: 0; color: #c4cbdb; font-size: 15.8px; line-height: 1.4; max-width: 62ch; }
 
@@ -372,6 +374,9 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
         <button class="icon close" id="goBtn" hidden aria-label="Guide me to this object" title="Guide me to this object">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 17-7-4-7 4z"/></svg>
         </button>
+        <button class="icon close" id="nearBtn" hidden aria-label="Close-up" title="Close-up">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5M7.8 10.5h5.4"/><path class="plus" d="M10.5 7.8v5.4"/></svg>
+        </button>
         <button class="icon close" id="photoBtn" hidden aria-label="Show a photo" title="Show a photo">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>
         </button>
@@ -546,7 +551,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
     <button type="button" class="btn" id="resetCam">Reset compass correction and camera scale</button>
     <h3 class="sub">Data</h3>
     <p class="note" id="dataNote"></p>
-    <p class="note">Constellation figures: Johan Meuris for <a href="https://github.com/Stellarium/stellarium-skycultures" target="_blank" rel="noopener">Stellarium</a>, <a href="http://artlibre.org/licence/lal/en/" target="_blank" rel="noopener">Free Art License</a>. Comets: <a href="https://cobs.si/" target="_blank" rel="noopener">COBS Comet Observation Database</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></p>
+    <p class="note">Constellation figures: Johan Meuris for <a href="https://github.com/Stellarium/stellarium-skycultures" target="_blank" rel="noopener">Stellarium</a>, <a href="http://artlibre.org/licence/lal/en/" target="_blank" rel="noopener">Free Art License</a>. Map of Saturn: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Comets: <a href="https://cobs.si/" target="_blank" rel="noopener">COBS Comet Observation Database</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></p>
     <div class="brand">
       <svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="92" cy="92" r="68" fill="#121B36" stroke="#F1B45C" stroke-width="10"></circle><line x1="141" y1="141" x2="196" y2="196" stroke="#F1B45C" stroke-width="18" stroke-linecap="round"></line><polyline points="52,118 72,82 104,66 128,98 116,132" fill="none" stroke="#8FA6D8" stroke-width="3" stroke-linejoin="round"></polyline><circle cx="52" cy="118" r="5" fill="#EEF1F8"></circle><circle cx="72" cy="82" r="4.5" fill="#EEF1F8"></circle><circle cx="128" cy="98" r="5" fill="#EEF1F8"></circle><circle cx="116" cy="132" r="4" fill="#EEF1F8"></circle><path d="M104 50 L108 62 L120 66 L108 70 L104 82 L100 70 L88 66 L100 62 Z" fill="#FFFFFF"></path></svg>
       <div class="brand-name">Night<i>Glass</i></div>
@@ -871,6 +876,57 @@ const FIGURES=[["Aql","aquila",512,[[163,232,297.696,8.868],[385,131,284.906,15.
 const WMM={"model":"WMM-2025","epoch":2025,"c":[[-29351.8,0,12,0],[-1410.8,4545.4,9.7,-21.5],[-2556.6,0,-11.6,0],[2951.1,-3133.6,-5.2,-27.7],[1649.3,-815.1,-8,-12.1],[1361,0,-1.3,0],[-2404.1,-56.6,-4.2,4],[1243.8,237.5,0.4,-0.3],[453.6,-549.5,-15.6,-4.1],[895,0,-1.6,0],[799.5,278.6,-2.4,-1.1],[55.7,-133.9,-6,4.1],[-281.1,212,5.6,1.6],[12.1,-375.6,-7,-4.4],[-233.2,0,0.6,0],[368.9,45.4,1.4,-0.5],[187.2,220.2,0,2.2],[-138.7,-122.9,0.6,0.4],[-142,43,2.2,1.7],[20.9,106.1,0.9,1.9],[64.4,0,-0.2,0],[63.8,-18.4,-0.4,0.3],[76.9,16.8,0.9,-1.6],[-115.7,48.8,1.2,-0.4],[-40.9,-59.8,-0.9,0.9],[14.9,10.9,0.3,0.7],[-60.7,72.7,0.9,0.9],[79.5,0,0,0],[-77,-48.9,-0.1,0.6],[-8.8,-14.4,-0.1,0.5],[59.3,-1,0.5,-0.8],[15.8,23.4,-0.1,0],[2.5,-7.4,-0.8,-1],[-11.1,-25.1,-0.8,0.6],[14.2,-2.3,0.8,-0.2],[23.2,0,-0.1,0],[10.8,7.1,0.2,-0.2],[-17.5,-12.6,0,0.5],[2,11.4,0.5,-0.4],[-21.7,-9.7,-0.1,0.4],[16.9,12.7,0.3,-0.5],[15,0.7,0.2,-0.6],[-16.8,-5.2,0,0.3],[0.9,3.9,0.2,0.2],[4.6,0,0,0],[7.8,-24.8,-0.1,-0.3],[3,12.2,0.1,0.3],[-0.2,8.3,0.3,-0.3],[-2.5,-3.3,-0.3,0.3],[-13.1,-5.2,0,0.2],[2.4,7.2,0.3,-0.1],[8.6,-0.6,-0.1,-0.2],[-8.7,0.8,0.1,0.4],[-12.9,10,-0.1,0.1],[-1.3,0,0.1,0],[-6.4,3.3,0,0],[0.2,0,0.1,0],[2,2.4,0.1,-0.2],[-1,5.3,0,0.1],[-0.6,-9.1,-0.3,-0.1],[-0.9,0.4,0,0.1],[1.5,-4.2,-0.1,0],[0.9,-3.8,-0.1,-0.1],[-2.7,0.9,0,0.2],[-3.9,-9.1,0,0],[2.9,0,0,0],[-1.5,0,0,0],[-2.5,2.9,0,0.1],[2.4,-0.6,0,0],[-0.6,0.2,0,0.1],[-0.1,0.5,-0.1,0],[-0.6,-0.3,0,0],[-0.1,-1.2,0,0.1],[1.1,-1.7,-0.1,0],[-1,-2.9,-0.1,0],[-0.2,-1.8,-0.1,0],[2.6,-2.3,-0.1,0],[-2,0,0,0],[-0.2,-1.3,0,0],[0.3,0.7,0,0],[1.2,1,0,-0.1],[-1.3,-1.4,0,0.1],[0.6,0,0,0],[0.6,0.6,0.1,0],[0.5,-0.1,0,0],[-0.1,0.8,0,0],[-0.4,0.1,0,0],[-0.2,-1,-0.1,0],[-1.3,0.1,0,0],[-0.7,0.2,-0.1,-0.1]]}
 ;
 const LUNA=[["Ocean of Storms","Oceanus Procellarum","Sea",-56.68,20.67,2592,0,1],["Sea of Cold","Mare Frigoris","Sea",-0.01,57.59,1446,0,1],["Sea of Showers","Mare Imbrium","Sea",-14.91,34.72,1146,0,1],["Sea of Tranquility","Mare Tranquillitatis","Sea",30.83,8.35,876,0,1],["Sea of Fecundity","Mare Fecunditatis","Sea",53.67,-7.83,840,0,1],["Sea of Clouds","Mare Nubium","Sea",-17.29,-20.59,714,0,1],["Sea of Serenity","Mare Serenitatis","Sea",18.36,27.29,674,0,1],["Sea of Crises","Mare Crisium","Sea",59.1,16.18,556,0,1],["Sea of Moisture","Mare Humorum","Sea",-38.57,-24.48,420,0,1],["Sea of Nectar","Mare Nectaris","Sea",34.6,-15.19,339,0,1],["Bay of Rainbows","Sinus Iridum","Bay",-31.67,45.01,249,0,1],["Apennine Mountains","Montes Apenninus","Mountains",0.03,19.87,600,0,1],["Alps","Montes Alpes","Mountains",-0.58,48.36,334,0,1],["Grimaldi","","Crater",-68.36,-5.38,235,3.4,1],["Clavius","","Crater",-14.73,-58.62,231,5,1],["Schickard","","Crater",-55.11,-44.38,212,2.9,1],["Janssen","","Crater",40.82,-44.96,201,4.2,1],["Humboldt","","Crater",80.96,-27.02,199,4.3,1],["Petavius","","Crater",60.78,-25.39,184,3.2,1],["Maginus","","Crater",-5.98,-50.03,156,4.6,1],["Alpine Valley","Vallis Alpes","Valley",3.63,49.21,155,0,1],["Ptolemaeus","","Crater",-1.84,-9.16,154,2.3,1],["Longomontanus","","Crater",-21.88,-49.55,145,4.8,1],["Pythagoras","","Crater",-62.98,63.68,145,4.5,1],["Langrenus","","Crater",61.04,-8.86,132,4.5,1,6],["Albategnius","","Crater",4.01,-11.24,131,3.8,1],["Cleomedes","","Crater",55.5,27.6,131,4,1],["Endymion","","Crater",56.48,53.61,122,3.8,1],["Fracastorius","","Crater",33.07,-21.36,121,2.8,1],["Straight Wall","Rupes Recta","Cliff",-7.7,-21.67,116,0,1],["Maurolycus","","Crater",13.92,-41.77,115,5,1],["Alphonsus","","Crater",-2.85,-13.39,111,2.2,1],["Gassendi","","Crater",-39.96,-17.55,111,2.1,1],["Plato","","Crater",-9.38,51.62,101,2.2,1],["Catharina","","Crater",23.55,-17.98,99,3.6,1],["Theophilus","","Crater",26.28,-11.45,99,4.5,1],["Cyrillus","","Crater",24.07,-13.29,98,3.3,1],["Arzachel","","Crater",-1.93,-18.26,97,3.7,1],["Copernicus","","Crater",-20.08,9.62,96,4,1,10],["Posidonius","","Crater",29.99,31.88,95,1.8,1],["Aristoteles","","Crater",17.32,50.24,88,3.8,1],["Atlas","","Crater",44.38,46.74,88,3,1],["Piccolomini","","Crater",32.2,-29.7,88,3.9,1],["Tycho","","Crater",-11.22,-43.3,85,4.9,1,11],["Archimedes","","Crater",-3.99,29.72,81,1.9,1],["Eudoxus","","Crater",16.23,44.27,70,4.2,1],["Hercules","","Crater",39.21,46.82,68,3.6,1],["Bullialdus","","Crater",-22.26,-20.75,61,3.4,1],["Eratosthenes","","Crater",-11.32,14.47,59,3.4,1],["Aristarchus","","Crater",-47.49,23.73,40,3,1,8],["Kepler","","Crater",-38.01,8.12,29,2.7,1,9],["Proclus","","Crater",46.89,16.09,27,3.9,1,7],["Southern Sea","Mare Australe","Sea",91.99,-47.77,997,0],["Sea of Islands","Mare Insularum","Sea",-30.64,7.79,512,0],["Smyth’s Sea","Mare Smythii","Sea",87.05,-1.71,374,0],["Sea of the Edge","Mare Marginis","Sea",86.52,12.7,358,0],["Known Sea","Mare Cognitum","Sea",-22.31,-10.53,350,0],["Eastern Sea","Mare Orientale","Sea",-94.67,-19.87,294,0],["Sea of Waves","Mare Undarum","Sea",68.66,7.49,245,0],["Sea of Vapours","Mare Vaporum","Sea",4.09,13.2,242,0],["Humboldt’s Sea","Mare Humboldtianum","Sea",81.54,56.92,231,0],["Serpent Sea","Mare Anguis","Sea",67.58,22.43,146,0],["Foaming Sea","Mare Spumans","Sea",65.3,1.3,143,0],["Lake of Dreams","Lacus Somniorum","Lake",30.8,37.56,425,0],["Lake of Spring","Lacus Veris","Lake",-85.91,-16.48,383,0],["Seething Bay","Sinus Aestuum","Bay",-8.34,12.1,316,0],["Marsh of Epidemics","Palus Epidemiarum","Marsh",-27.54,-32,300,0],["Bay of the Centre","Sinus Medii","Bay",1.03,1.63,287,0],["Bay of Roughness","Sinus Asperitatis","Bay",27.49,-5.41,219,0],["Lake of Time","Lacus Temporis","Lake",56.21,46.77,205,0],["Lake of Excellence","Lacus Excellentiae","Lake",-43.58,-35.65,198,0],["Lake of Autumn","Lacus Autumni","Lake",-83.17,-11.82,196,0],["Bay of Dew","Sinus Roris","Bay",-50.86,50.26,195,0],["Bay of Love","Sinus Amoris","Bay",37.29,19.92,189,0],["Marsh of Decay","Palus Putredinis","Marsh",0,27.36,180,0],["Marsh of Sleep","Palus Somni","Marsh",44.72,13.69,163,0],["Lake of Death","Lacus Mortis","Lake",27.32,45.13,159,0],["Bay of Harmony","Sinus Concordiae","Bay",42.47,10.98,159,0],["Lake of Fear","Lacus Timoris","Lake",-27.95,-39.42,154,0],["Bay of Success","Sinus Successus","Bay",58.52,1.12,127,0],["Lake of Goodness","Lacus Bonitatis","Lake",44.32,23.18,122,0],["Lunik Bay","Sinus Lunicus","Bay",-1.85,32.36,119,0],["Bay of Honour","Sinus Honoris","Bay",17.87,11.72,112,0],["Lake of Sorrow","Lacus Doloris","Lake",8.61,16.8,103,0],["Lake of Happiness","Lacus Felicitatis","Lake",5.36,18.52,98,0],["Cordillera Mountains","Montes Cordillera","Mountains",-94.93,-19.44,964,0],["Snellius Valley","Vallis Snellius","Valley",57.84,-30.93,640,0],["Altai Scarp","Rupes Altai","Cliff",23.12,-24.32,545,0],["Rheita Valley","Vallis Rheita","Valley",51.65,-42.51,509,0],["Caucasus Mountains","Montes Caucasus","Mountains",9.93,37.52,444,0],["Jura Mountains","Montes Jura","Mountains",-36.11,47.49,421,0],["Haemus Mountains","Montes Haemus","Mountains",12.03,17.11,385,0],["Carpathian Mountains","Montes Carpatus","Mountains",-23.62,14.57,334,0],["Bailly","","Crater",-68.9,-66.82,301,5.9],["Pyrenees","Montes Pyrenaeus","Mountains",41.51,-14.05,251,0],["Ariadaeus Rille","Rima Ariadaeus","Rille",13.44,6.48,247,0],["Deslandres","","Crater",-5.57,-32.55,227,2.2],["Hyginus Rille","Rima Hyginus","Rille",6.77,7.62,204,0],["Riphaean Mountains","Montes Riphaeus","Mountains",-27.6,-7.48,190,0],["Schröter’s Valley","Vallis Schröteri","Valley",-51.58,26.16,185,0],["Schiller","","Crater",-39.78,-51.72,179,4],["W. Bond","","Crater",3.52,65.41,171,1.6],["Gauss","","Crater",79.08,36.01,171,3],["Taurus Mountains","Montes Taurus","Mountains",40.34,27.32,166,0],["Struve","","Crater",-76.65,23.41,164,0.9],["Drygalski","","Crater",-87.18,-79.57,162,5.8],["Lagrange","","Crater",-71.45,-32.6,162,2.6],["Hedin","","Crater",-76.57,2.87,157,2.5],["Riccioli","","Crater",-74.42,-2.9,156,2.5],["J. Herschel","","Crater",-41.86,62.31,154,1.8],["Lyot","","Crater",84.8,-50.47,151,2.8],["Babbage","","Crater",-57.38,59.56,147,2.4],["Hipparchus","","Crater",4.91,-5.36,144,1.7],["Neper","","Crater",84.58,8.76,144,4.3],["Vendelinus","","Crater",61.55,-16.46,141,2.9],["Abel","","Crater",85.78,-34.63,137,2.4],["Balmer","","Crater",70.22,-20.27,136,1.6],["De La Rue","","Crater",52.84,59.02,135,2.1],["Furnerius","","Crater",60.54,-36,135,3.8],["Hecataeus","","Crater",79.68,-22.06,134,4.9],["Mee","","Crater",-35.19,-43.63,134,3.4],["Walther","","Crater",0.62,-33.25,134,3.8],["Stöfler","","Crater",5.93,-41.24,130,3.4],["Boussingault","","Crater",53.73,-70.21,128,7.2],["Regiomontanus","","Crater",-1.09,-28.28,127,2.6],["Le Gentil","","Crater",-76.02,-74.27,125,5.7],["Meton","","Crater",19.63,73.57,125,1.6],["Darwin","","Crater",-69.21,-19.93,122,2.4],["Demonax","","Crater",59.36,-78.09,122,6],["Messala","","Crater",60.06,39.31,122,2],["Klaproth","","Crater",-26.26,-69.85,121,2.8],["Orontius","","Crater",-3.96,-40.37,121,4],["Eddington","","Crater",-72.02,21.5,120,1],["South","","Crater",-50.94,57.58,119,1.5],["Letronne","","Crater",-42.49,-10.5,118,0.5],["Riemann","","Crater",87.18,39.38,118,3],["Xenophanes","","Crater",-82.01,57.49,118,3.1],["Volta","","Crater",-84.77,53.9,117,3.2],["Hadley Rille","Rima Hadley","Rille",3.15,25.72,116,0],["Barnard","","Crater",85.95,-29.79,116,3.6],["Kästner","","Crater",78.94,-6.9,116,2.5],["Lamarck","","Crater",-70.06,-23.12,115,2.6],["Phocylides","","Crater",-57.31,-52.79,115,3.3],["Purbach","","Crater",-2.03,-25.51,115,2.4],["Goldschmidt","","Crater",-3.37,73.04,115,2.6],["Hevelius","","Crater",-67.46,2.2,114,2.3],["Hommel","","Crater",32.93,-54.74,114,4.3],["Moretus","","Crater",-5.95,-70.63,114,5],["Tenerife Mountains","Montes Teneriffe","Mountains",-13.19,47.89,112,0],["Helmholtz","","Crater",65.34,-68.64,110,5],["Scheiner","","Crater",-27.81,-60.35,110,4.4],["Repsold","","Crater",-78.41,51.31,109,2.1],["Pascal","","Crater",-70.63,74.36,108,4.4],["Scott","","Crater",48.52,-82.35,108,5.5],["Blancanus","","Crater",-21.63,-63.77,106,4.8],["Phillips","","Crater",75.67,-26.57,104,3.8],["Amundsen","","Crater",83.07,-84.44,103,4.4],["Casatus","","Crater",-30.75,-72.7,103,4],["Piazzi","","Crater",-68.01,-36.16,103,3.2],["Russell","","Crater",-75.55,26.51,103,1],["Gärtner","","Crater",34.76,59.24,102,1.1],["Cabeus","","Crater",-42.13,-85.33,101,4.7],["Pitatus","","Crater",-13.53,-29.88,101,1.6],["Wilhelm","","Crater",-20.94,-43.21,101,3],["Gilbert","","Crater",76.16,-3.19,100,2.9],["Banachiewicz","","Crater",80.01,5.28,99,3],["Curtius","","Crater",4.4,-67.08,99,4.6],["Gerard","","Crater",-80.51,44.54,99,1],["Sacrobosco","","Crater",16.64,-23.75,98,3.3],["Fra Mauro","","Crater",-16.97,-6.06,97,0.8],["Byrd","","Crater",10.07,85.43,97,1.7],["Manzinus","","Crater",26.37,-67.51,96,4.6],["Alexander","","Crater",13.69,40.25,95,2.4],["Boguslawsky","","Crater",43.26,-72.9,95,4.4],["Inghirami","","Crater",-68.95,-47.49,95,3.5],["Barrow","","Crater",7.59,71.28,94,2],["Vasco da Gama","","Crater",-83.94,13.78,94,3.5],["Harbinger Mountains","Montes Harbinger","Mountains",-41.29,26.89,93,0],["Arnold","","Crater",35.83,66.98,93,1.7],["Rosenberger","","Crater",43.15,-55.49,92,3.4],["Ansgarius","","Crater",79.72,-12.92,91,4.5],["Gruemberger","","Crater",-10.3,-67.04,91,4.6],["Pontécoulant","","Crater",66.07,-58.78,91,5],["Birmingham","","Crater",-10.7,65.12,90,1.1],["Brenner","","Crater",39.11,-39.09,90,3.4],["Baillaud","","Crater",37.35,74.61,89,1.5],["Gemma Frisius","","Crater",13.37,-34.33,89,4.4],["Lagalla","","Crater",-22.36,-44.48,89,2.8],["Vlacq","","Crater",38.69,-53.39,89,4.3],["Pingré","","Crater",-73.95,-58.64,88,4.2],["Schlüter","","Crater",-83.39,-5.93,88,3.8],["Hahn","","Crater",73.55,31.22,87,3.8],["Vieta","","Crater",-56.53,-29.31,87,3.9],["Wurzelbauer","","Crater",-16.06,-34.04,87,1.6],["Hayn","","Crater",83.87,64.56,86,4.3],["Heraclitus","","Crater",6.42,-49.31,86,2.9],["Schomberger","","Crater",24.69,-76.64,86,5.1],["Snellius","","Crater",55.7,-29.33,86,4.2],["Desargues","","Crater",-73.42,70.25,85,2.9],["Julius Caesar","","Crater",15.21,9.17,85,1.6],["Wargentin","","Crater",-60.44,-49.53,85,0.7],["Byrgius","","Crater",-65.38,-24.73,84,2.7,0,1],["Lamé","","Crater",64.56,-14.76,84,3],["Mersenius","","Crater",-49.34,-21.49,84,2.7],["Metius","","Crater",43.37,-40.42,84,4.2],["Neumayer","","Crater",70.92,-71.16,84,4.8],["Newton","","Crater",-17.44,-76.52,84,4.8],["Rocca","","Crater",-72.89,-12.89,84,3.3],["Barocius","","Crater",16.81,-44.98,83,3.5],["Straight Range","Montes Recti","Mountains",-19.72,48.3,83,0],["Lamont","","Crater",23.32,5.14,83,0.4],["Mouchez","","Crater",-26.82,78.38,83,1.4],["Geminus","","Crater",56.66,34.42,82,4.2],["Hubble","","Crater",86.91,22.29,82,3.1],["Hase","","Crater",62.68,-29.37,82,3.2],["Rabbi Levi","","Crater",23.46,-34.78,82,2.8],["Sasserides","","Crater",-9.44,-39.28,82,2.4],["Anaximenes","","Crater",-44.98,72.48,81,1.7],["Aliacensis","","Crater",5.13,-30.6,80,4],["Gauricus","","Crater",-12.74,-33.91,80,2.4],["Hagecius","","Crater",46.63,-59.92,80,4.2],["La Pérouse","","Crater",76.28,-10.67,80,4.5],["Pitiscus","","Crater",30.57,-50.61,80,4.2],["Colombo","","Crater",46.02,-15.26,79,3],["Fabricius","","Crater",41.84,-42.75,79,4.1],["Gibbs","","Crater",84.27,-18.37,79,4.2],["Nobile","","Crater",53.27,-85.28,79,3.5],["Oken","","Crater",76.09,-43.76,79,2.3],["Zagut","","Crater",21.89,-31.94,79,3.5],["Peary","","Crater",24.4,88.63,79,1.5],["Hartwig","","Crater",-80.47,-6.14,78,1.9],["Nasmyth","","Crater",-56.39,-50.49,78,1.3],["Legendre","","Crater",70.02,-28.92,78,3.7],["Montanari","","Crater",-20.76,-45.83,77,2.5],["Biela","","Crater",51.63,-54.99,77,4.2],["Clairaut","","Crater",13.86,-47.84,77,4.3],["Cuvier","","Crater",9.69,-50.29,77,3.3],["Galvani","","Crater",-84.56,49.51,77,2.6],["Petermann","","Crater",67.89,74.35,77,3.3],["Flammarion","","Crater",-3.73,-3.33,76,0.9],["Mutus","","Crater",29.93,-63.65,76,4.1],["Berosus","","Crater",69.99,33.5,75,3],["Condorcet","","Crater",69.58,12.1,75,3],["Licetus","","Crater",6.54,-47.19,75,3.9],["Hédervári","","Crater",85.6,-81.77,74,4],["Vega","","Crater",63.27,-45.41,74,4],["Reiner Gamma","","Bright patch",-58.96,7.39,73,0],["Goclenius","","Crater",45.03,-10.05,73,2],["Nearch","","Crater",39.01,-58.58,73,3.6],["Mount Rümker","Mons Rümker","Mountain",-58.38,40.76,73,0],["Oenopides","","Crater",-64.2,57.13,73,1.6],["Olbers","","Crater",-76.14,7.3,73,2.3],["Bettinus","","Crater",-45.16,-63.4,72,4],["Malapert","","Crater",11.4,-85,72,5.4],["Riccius","","Crater",26.43,-37.02,72,2.7],["Stevinus","","Crater",54.14,-32.49,72,4.3,0,2],["Gutenberg","","Crater",41.25,-8.61,71,2.3],["Hainzel","","Crater",-33.52,-41.23,71,4.6],["Kircher","","Crater",-45.48,-67.01,71,3.9],["Lavoisier","","Crater",-81.25,38.17,71,1.1],["Nonius","","Crater",3.79,-34.9,71,3.3],["Philolaus","","Crater",-32.88,72.22,71,3.7],["Parrot","","Crater",3.29,-14.57,71,1.9],["Rheita","","Crater",47.17,-37.1,71,3.9],["Werner","","Crater",3.29,-28.03,71,4.3],["Young","","Crater",50.98,-41.54,71,3.5],["Bohr","","Crater",-86.52,12.71,70,3.5],["Plutarch","","Crater",79.05,24.18,70,4.2],["Anaximander","","Crater",-51.44,66.97,69,2],["Balboa","","Crater",-83.31,19.24,69,1.8],["Faraday","","Crater",8.75,-42.45,69,3.8],["Simpelius","","Crater",14.74,-72.61,69,4.7],["Zach","","Crater",5.25,-60.92,69,4.2],["Florey","","Crater",-19.75,87.04,69,1.3],["Fernelius","","Crater",4.86,-38.18,68,2.6],["Kiess","","Crater",84.11,-6.41,68,1],["Le Monnier","","Crater",30.5,26.66,68,1],["Poncelet","","Crater",-54.57,75.91,68,1.2],["Segner","","Crater",-48.68,-58.96,68,1.6],["Short","","Crater",-7.68,-74.54,68,4],["Stadius","","Crater",-13.77,10.48,68,0.3],["Watt","","Crater",48.48,-49.6,67,3.1],["Weiss","","Crater",-19.59,-31.76,67,1.1],["Wilson","","Crater",-42.83,-69.33,67,3],["Zeno","","Crater",72.98,45.15,67,3.4],["La Caille","","Crater",1.08,-23.68,67,2],["Huggins","","Crater",-1.52,-41.07,66,4.2],["Jacobi","","Crater",11.3,-56.82,66,3.9],["Baco","","Crater",19.1,-51.04,65,3.5],["Doppelmayer","","Crater",-41.51,-28.48,65,0.6],["Heinsius","","Crater",-17.82,-39.48,65,4],["Reichenbach","","Crater",47.95,-30.48,65,3.4],["De Sitter","","Crater",38.57,79.81,64,3.1],["Gill","","Crater",75.95,-63.77,64,3.9],["Lexell","","Crater",-4.27,-35.78,64,1.7],["Mercurius","","Crater",66.07,46.66,64,3.6],["Pilâtre","","Crater",-86.7,-60.17,64,4.2],["Adams","","Crater",68.39,-31.89,63,4.3],["Apianus","","Crater",7.87,-26.96,63,2.7],["Cleostratus","","Crater",-77.4,60.32,63,2.9],["Euctemon","","Crater",30.57,76.26,63,1.9],["Harlan","","Crater",79.65,-38.31,63,2.5],["Macrobius","","Crater",45.97,21.26,63,3.9],["Steinheil","","Crater",46.66,-48.71,63,4.5],["Zucchius","","Crater",-50.65,-61.38,63,4.7],["Abulfeda","","Crater",13.91,-13.87,62,2.7],["Peirescius","","Crater",67.8,-46.41,62,3.8],["Santbech","","Crater",44.06,-20.99,62,3.7],["von Braun","","Crater",-78.08,41.04,62,1.4],["Boole","","Crater",-87.29,63.79,61,3.1],["Cusanus","","Crater",69.4,71.82,61,3.9],["Dalton","","Crater",-84.45,17.07,61,2.5],["Guericke","","Crater",-14.19,-11.57,61,0.8],["Lilius","","Crater",6.09,-54.6,61,3.5],["Schumacher","","Crater",60.81,42.42,61,1.6],["Miller","","Crater",0.78,-39.37,61,3.9],["Blanchinus","","Crater",2.44,-25.32,60,1.7],["Capuanus","","Crater",-26.73,-34.09,60,1.8],["Hanno","","Crater",71.38,-56.46,60,3],["Pictet","","Crater",-7.49,-43.56,60,3.1],["Bonpland","","Crater",-17.33,-8.38,59,0.5],["Carpenter","","Crater",-51.23,69.52,59,4.5],["Cavalerius","","Crater",-66.93,5.1,59,4.1],["Langley","","Crater",-86.05,51.17,59,2.6],["Mallet","","Crater",54.05,-45.41,59,3.9],["Spitsbergen Mountains","Montes Spitzbergen","Mountains",-5.21,34.47,59,0],["Street","","Crater",-10.74,-46.58,59,2.3],["Sylvester","","Crater",-81.22,82.65,59,3.8],["Wilkins","","Crater",19.58,-29.58,59,1.9],["Baade","","Crater",-82.03,-44.75,58,4.4],["Cannon","","Crater",81.36,19.88,58,1.9],["Fraunhofer","","Crater",59.06,-39.52,58,2.7],["Lade","","Crater",9.99,-1.33,58,1.1],["Oberbeck","","Crater",68.14,-83.55,58,2.8],["Wrottesley","","Crater",56.62,-23.9,58,3.7],["Murchison","","Crater",-0.21,5.07,58,1.4],["Cassini","","Crater",4.64,40.25,57,1.6],["Firmicus","","Crater",63.43,7.25,57,2.3],["Hamilton","","Crater",84.41,-42.77,57,3.7],["Hippalus","","Crater",-30.42,-24.92,57,0.9],["Marinus","","Crater",76.57,-39.38,57,2.7],["Taruntius","","Crater",46.54,5.5,57,1.3],["Ulugh Beigh","","Crater",-81.96,32.67,57,0.8],["Franklin","","Crater",47.64,38.73,56,2.9],["Behaim","","Crater",79.41,-16.61,56,3.8],["Pontanus","","Crater",14.36,-28.42,56,2.8],["Pentland","","Crater",11.34,-64.57,56,3.4],["Bunsen","","Crater",-85.46,41.4,55,1.7],["Thebit","","Crater",-4.02,-22.01,55,2.8],["Anaxagoras","","Crater",-10.17,73.48,52,4.1,0,5],["Krafft","","Crater",-72.72,16.56,51,3.8],["Chacornac","","Crater",31.67,29.88,50,1.3],["Cardanus","","Crater",-72.5,13.27,50,3.3],["Pallas","","Crater",-1.65,5.48,50,1.8],["Capella","","Crater",34.92,-7.65,48,3.3],["Billy","","Crater",-50.24,-13.83,46,1.2],["Campanus","","Crater",-27.9,-28.04,46,2.3],["Kies","","Crater",-22.63,-26.31,46,0.3],["Mercator","","Crater",-26.11,-29.25,46,2],["Cook","","Crater",48.81,-17.5,45,1.1],["Hansteen","","Crater",-52.06,-11.53,45,1.4],["Seleucus","","Crater",-66.66,21.09,45,2.6],["Agrippa","","Crater",10.47,4.1,44,3.2],["Römer","","Crater",36.41,25.43,44,3.4],["Plana","","Crater",28.22,42.25,43,1.4],["Reinhold","","Crater",-22.86,3.28,43,3.1],["Vitello","","Crater",-37.55,-30.42,43,1.9],["Boscovich","","Crater",11.01,9.71,42,1.1],["Bürg","","Crater",28.21,45.07,41,3.1],["Isidorus","","Crater",33.5,-7.96,41,2.7],["Plinius","","Crater",23.61,15.36,41,3],["Alpetragius","","Crater",-4.51,-16.05,40,2.9],["Harpalus","","Crater",-43.49,52.73,40,3.1],["Marius","","Crater",-50.84,11.9,40,1.6],["Autolycus","","Crater",1.49,30.68,39,3.5],["Cepheus","","Crater",45.78,40.68,39,3.4],["Herschel","","Crater",-2.09,-5.69,39,3.6],["Lansberg","","Crater",-26.63,-0.31,39,3],["Mairan","","Crater",-43.5,41.6,39,3.1],["Bianchini","","Crater",-34.37,48.78,38,3.1],["Manilius","","Crater",9.07,14.45,38,3],["Sharp","","Crater",-40.22,45.75,38,3.3],["Magelhaens","","Crater",44.07,-11.98,37,2.1],["Herodotus","","Crater",-49.84,23.25,36,1.1],["Calippus","","Crater",10.72,38.92,34,3.3],["Davy","","Crater",-8.15,-11.85,34,1.1],["Godin","","Crater",10.16,1.82,34,3.2],["Timocharis","","Crater",-13.1,26.72,34,2.9],["Mason","","Crater",30.51,42.7,33,1.2],["Kant","","Crater",20.2,-10.62,31,3.7],["Vitruvius","","Crater",31.28,17.66,31,2],["Torricelli","","Crater",28.4,-4.72,31,2.2],["Lambert","","Crater",-20.99,25.77,30,2.4],["Reiner","","Crater",-54.98,6.92,30,2.8],["Ritter","","Crater",19.17,1.96,30,1.3],["Sabine","","Crater",20.07,1.38,30,1.3],["Littrow","","Crater",31.39,21.5,29,0.8],["Encke","","Crater",-36.68,4.57,28,0.9],["Menelaus","","Crater",15.93,16.26,27,3.3,0,3],["Arago","","Crater",21.43,6.15,26,2.4],["Euler","","Crater",-29.18,23.26,26,2.2],["Mount Hadley","Mons Hadley","Mountain",4.12,26.69,26,0],["Delisle","","Crater",-34.68,29.98,25,2.4],["Gambart","","Crater",-15.24,0.92,25,0.9],["Triesnecker","","Crater",3.6,4.18,25,2.1],["Theaetetus","","Crater",6.06,37.01,25,2.7],["Helicon","","Crater",-23.11,40.43,24,1.8],["Lalande","","Crater",-8.65,-4.46,24,2.6],["Mount Pico","Mons Pico","Mountain",-8.87,45.82,24,0],["Mösting","","Crater",-5.88,-0.7,24,2.6],["Ross","","Crater",21.74,11.67,24,2.1],["Mount Piton","Mons Piton","Mountain",-0.92,40.72,23,0],["Maskelyne","","Crater",30.04,2.16,22,2.2],["Lassell","","Crater",-7.9,-15.49,22,0.8],["Picard","","Crater",54.72,14.57,22,2.1],["Ukert","","Crater",1.37,7.71,22,2.7],["Le Verrier","","Crater",-20.61,40.33,21,2],["Conon","","Crater",1.95,21.66,21,2.8],["Lichtenberg","","Crater",-67.72,31.85,19.5,2.4],["Flamsteed","","Crater",-44.34,-4.49,19.3,1.8],["Peirce","","Crater",53.35,18.26,18.9,1.9],["Pytheas","","Crater",-20.59,20.57,18.8,2.3],["Kunowsky","","Crater",-32.53,3.22,18.3,0.7],["Bode","","Crater",-2.45,6.71,17.8,2.7],["Dawes","","Crater",26.34,17.21,17.6,2.2],["Diophantus","","Crater",-34.3,27.62,17.6,2.9],["Dionysius","","Crater",17.29,2.77,17.2,2.8,0,4],["Galilaei","","Crater",-62.83,10.48,16,2],["Birt","","Crater",-8.59,-22.36,15.8,3.4],["Bessel","","Crater",17.92,21.73,15.6,1.6],["Hortensius","","Crater",-28,6.47,14.2,2.7],["Messier","","Crater",47.65,-1.9,13.8,1.6],["Milichius","","Crater",-30.23,10.01,12.2,2.6],["Hyginus","","Crater",6.27,7.76,8.7,0.7],["Censorinus","","Crater",32.69,-0.42,4.1,0.8],["Linné","","Crater",11.8,27.75,2.2,0.3]];
+const LANDS=[
+["Mars","Olympus Mons","","Volcano",-133.8,18.7,610,1,"The highest volcano known, about 22 km high."],
+["Mars","Valles Marineris","","Canyon",-58.6,-14,3761,1,"A system of canyons, up to 7 km deep."],
+["Mars","Syrtis Major","Syrtis Major Planum","Dark plain",67.1,9.2,1215,1,"The easiest dark marking to see, first drawn by Christiaan Huygens in 1659.","Syrtis Major Planum"],
+["Mars","Hellas","Hellas Planitia","Basin",70.5,-42.4,2299,1,"A huge impact basin, about 7 km deep. It is often bright with frost or haze.","Hellas Planitia"],
+["Mars","Mare Acidalium","Acidalia Planitia","Dark plain",-30,44.7,3505,1,"The largest dark marking in the north.","Acidalia Planitia"],
+["Mars","Sinus Meridiani","Meridiani Planum","Dark plain",-1,-4.5,1059,1,"The rover Opportunity drove here from 2004 to 2018.","Meridiani Planum"],
+["Mars","Solis Lacus","Solis Planum","Dark plain",-90,-27.7,1811,1,"The Eye of Mars. Dust storms change its shape.","Solis Lacus"],
+["Mars","North polar cap","Planum Boreum","Ice cap",0,88,1100,1,"Water ice, up to 3 km thick.","Planum Boreum"],
+["Mars","South polar cap","Planum Australe","Ice cap",-45,-87.5,400,1,"Water ice under a layer of frozen carbon dioxide.","Planum Australe"],
+["Mars","Elysium Mons","","Volcano",147.2,25,401,1,"A volcano about 13 km high."],
+["Mars","Ascraeus Mons","","Volcano",-104.1,11.9,456,0,"The second highest volcano on Mars, about 18 km high."],
+["Mars","Pavonis Mons","","Volcano",-113,1.5,367,0,"A volcano about 14 km high, right on the equator."],
+["Mars","Arsia Mons","","Volcano",-120.1,-8.3,470,0,"A volcano nearly 18 km high."],
+["Mars","Alba Mons","","Volcano",-110.7,41.1,548,0,"A very wide volcano with gentle slopes."],
+["Mars","Argyre","Argyre Planitia","Basin",-43.3,-49.8,893,1,"An impact basin, bright when frost covers it.","Argyre Planitia"],
+["Mars","Utopia Planitia","","Plain",117.5,46.7,3560,1,"Viking 2 landed here in 1976 and the rover Zhurong in 2021."],
+["Mars","Chryse Planitia","","Plain",-40.3,28.4,1542,0,"Viking 1 landed here in 1976."],
+["Mars","Isidis Planitia","","Basin",88.4,13.9,1225,0,"An impact basin next to Syrtis Major."],
+["Mars","Mare Erythraeum","","Dark plain",-40,-24.7,0,0],
+["Mars","Mare Cimmerium","","Dark plain",140,-19.8,0,1],
+["Mars","Mare Sirenum","","Dark plain",-155,-29.7,0,1],
+["Mars","Mare Tyrrhenum","","Dark plain",105,-19.8,0,0],
+["Mars","Sinus Sabaeus","","Dark plain",20,-7.9,0,0],
+["Mars","Gale","","Crater",137.8,-5.4,154,0,"The rover Curiosity landed here in 2012.","Gale (crater)"],
+["Mars","Jezero","","Crater",77.7,18.4,48,0,"The rover Perseverance landed here in 2021.","Jezero (crater)"],
+["Mars","Gusev","","Crater",175.5,-14.5,158,0,"The rover Spirit drove here from 2004 to 2010.","Gusev (Martian crater)"],
+["Mercury","Caloris Basin","Caloris Planitia","Basin",162,31.7,1500,1,"One of the largest impact basins in the Solar System.","Caloris Planitia"],
+["Mercury","Rembrandt","","Basin",87.9,-32.9,716,1,"The second largest impact basin on Mercury.","Rembrandt (crater)"],
+["Mercury","Beethoven","","Basin",-124.2,-20.9,630,1,"An old impact basin, flooded by lava.","Beethoven (crater)"],
+["Mercury","Tolstoj","","Basin",-164.6,-16.2,355,0,"An old impact basin, flooded by lava.","Tolstoj (crater)"],
+["Mercury","Rachmaninoff","","Basin",57.4,27.7,305,1,"A young basin with a ring of peaks inside.","Rachmaninoff (crater)"],
+["Mercury","Shakespeare","","Basin",-152.3,48.1,399,0,"","Shakespeare (crater)"],
+["Mercury","Hokusai","","Crater",16.6,57.8,114,1,"Its bright rays reach thousands of kilometres.","Hokusai (crater)"],
+["Mercury","Debussy","","Crater",12.5,-34,81,1,"A young crater with bright rays.","Debussy (crater)"],
+["Mercury","Kuiper","","Crater",-31.3,-11.3,62,1,"One of the brightest craters on Mercury, with rays.","Kuiper (Mercurian crater)"],
+["Jupiter","Great Red Spot","GRS","Storm",0,-20.2,14000,1,"A storm wider than Earth, watched since at least 1831.","Great Red Spot"],
+["Jupiter","North Equatorial Belt","","Cloud belt",null,12,0,1,"One of the two belts that a small telescope shows first.","Atmosphere of Jupiter"],
+["Jupiter","South Equatorial Belt","","Cloud belt",null,-12.5,0,1,"One of the two belts that a small telescope shows first. Now and then it fades for months.","Atmosphere of Jupiter"],
+["Jupiter","Equatorial Zone","","Cloud zone",null,0,0,1,"Bright, high clouds of ammonia ice.","Atmosphere of Jupiter"],
+["Saturn","Cassini Division","","Gap",117580,122170,0,1,"The widest gap in the rings, found by Giovanni Cassini in 1675.","Rings of Saturn"],
+["Saturn","A Ring","","Ring",122170,136775,0,1,"The outermost of the bright rings.","Rings of Saturn"],
+["Saturn","B Ring","","Ring",92000,117580,0,1,"The brightest ring, and the one with the most ice.","Rings of Saturn"],
+["Saturn","C Ring","","Ring",74658,92000,0,1,"A thin, dark ring that the planet shines through.","Rings of Saturn"],
+["Saturn","Encke Gap","","Gap",133420,133745,0,0,"The small moon Pan keeps this gap clear.","Rings of Saturn"],
+["Pluto","Tombaugh Regio","","Bright plain",-176.8,7.6,2300,1,"Pluto’s bright heart, named after its discoverer."],
+["Pluto","Sputnik Planitia","","Plain",178.7,24.5,1492,1,"A plain of frozen nitrogen without a single crater, so it is young."],
+["Pluto","Belton Regio","","Dark plain",91.4,-9.2,3255,1,"Dark ground in the shape of a whale."],
+["Pluto","Burney","","Crater",133.8,45.7,296,1,"Named after Venetia Burney, who gave Pluto its name at the age of 11.","Burney (crater)"]
+]
+;
 const SOLAR={
  "checked": "2026-11-07",
  "note": "Values from Wikipedia. See UPDATING.md for the pages and fields.",
@@ -1628,7 +1684,7 @@ function updateSky() {
       b.alt = h.altitude; b.az = h.azimuth;
       const ca = Math.cos(b.alt * D);
       b.h = [ca * Math.sin(b.az * D), ca * Math.cos(b.az * D), Math.sin(b.alt * D)];
-      b.mag = A.Illumination(b.n, t).mag; b.dist = e.dist;
+      const l = A.Illumination(b.n, t); b.mag = l.mag; b.lit = l.phase_fraction; b.dist = e.dist;
     } catch (err) { b.h = [0, 0, -1]; }
   }
   moonPhase = A.MoonPhase(t); updateUmbra(t); updateLuna(t);
@@ -1814,8 +1870,9 @@ function drawFigures() {
 const LUNA_EDGE = 2 * Math.sin(101 / 2 * D), LUNA_PX = 14; // how far from its middle the pictures reach, and the size of the Moon (radius on the screen) from which they are used
 const luna = { cv: null, gl: null, ready: false, axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], sun: [1, 0, 0] };
 // the directions out of its middle (0° north, 0° east), its east and its north, in J2000 coordinates
-function lunaAxes(t) {
-  const q = A.RotationAxis("Moon", t), n = [q.north.x, q.north.y, q.north.z], a = (q.ra * 15 + 90) * D, w = q.spin * D, u = [Math.cos(a), Math.sin(a), 0], v = cross(n, u);
+const lunaAxes = (t) => { const q = A.RotationAxis("Moon", t); return axesOf(q, q.spin); };
+function axesOf(q, spin) {
+  const n = [q.north.x, q.north.y, q.north.z], a = (q.ra * 15 + 90) * D, w = spin * D, u = [Math.cos(a), Math.sin(a), 0], v = cross(n, u);
   const x = u.map((k, i) => k * Math.cos(w) + v[i] * Math.sin(w)); return [x, cross(n, x), n];
 }
 // where the Sun stands, as seen from the middle of the Moon, along those three directions
@@ -1823,18 +1880,45 @@ function lunaSun(t, axes = lunaAxes(t)) {
   const s = A.GeoVector("Sun", t, true), m = A.GeoVector("Moon", t, true), d = norm([s.x - m.x, s.y - m.y, s.z - m.z]); return axes.map((a) => dot(a, d));
 }
 function updateLuna(t) { const e = lunaAxes(t); luna.sun = lunaSun(t, e); luna.axes = e.map((a) => horOf(a[0], a[1], a[2])); }
-function startLuna() {
-  const c = luna.cv = document.createElement("canvas"), gl = luna.gl = c.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
+// a canvas o.cv for a ball: v goes from −1 to 1 across it. o.gl is null without WebGL. at: the names of the shader's settings, maps: those of its pictures
+function startBall(o, shader, at, maps, again) {
+  const c = o.cv = document.createElement("canvas"), gl = o.gl = c.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
   if (!gl) return;
-  const pr = gl.createProgram(), sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); gl.attachShader(pr, o); };
+  const pr = gl.createProgram(), sh = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); gl.attachShader(pr, x); }; gl.getExtension("OES_standard_derivatives");
   sh(gl.VERTEX_SHADER, "attribute vec2 p; uniform vec4 q; varying vec2 v; void main() { v = q.xy + p * q.zw; gl_Position = vec4(p, 0.0, 1.0); }");
   sh(gl.FRAGMENT_SHADER, `
+#ifdef GL_OES_standard_derivatives
+#extension GL_OES_standard_derivatives : enable
+#endif
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
 precision mediump float;
 #endif
-varying vec2 v; uniform mat3 b; uniform vec3 s; uniform vec4 e; uniform float w; uniform sampler2D light, east, north;
+varying vec2 v;` + shader);
+  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { o.gl = null; return; }
+  gl.useProgram(pr); o.at = {}; for (const k of ["q", ...at]) o.at[k] = gl.getUniformLocation(pr, k);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const l = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+  maps.forEach((n, i) => gl.uniform1i(gl.getUniformLocation(pr, n), i)); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  c.addEventListener("webglcontextlost", (e) => { e.preventDefault(); o.gl = null; o.ready = false; });
+  c.addEventListener("webglcontextrestored", again);
+}
+// the part of the screen that a ball at (x, y) covers, reaching r pixels out: made ready for drawing, or null when it is empty. unit: the radius for which v is 1
+function ballBox(o, x, y, r, unit) {
+  const gl = o.gl, c = o.cv, cw = Math.round(W * DPR), ch = Math.round(H * DPR), x0 = Math.max(0, Math.floor(x - r - 2)), y0 = Math.max(0, Math.floor(y - r - 2)), w = Math.min(W, Math.ceil(x + r + 2)) - x0, h = Math.min(H, Math.ceil(y + r + 2)) - y0;
+  if (w <= 0 || h <= 0) return null; if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
+  const pw = Math.round(w * DPR), ph = Math.round(h * DPR); gl.viewport(0, 0, pw, ph); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform4f(o.at.q, (x0 + w / 2 - x) / unit, (y - y0 - h / 2) / unit, w / 2 / unit, h / 2 / unit); return [c, 0, ch - ph, pw, ph, x0, y0, w, h];
+}
+// right and up on the screen and towards us, as directions in the sky at m
+function screenAxes(m) {
+  const k = dot(R, m), a = norm(R.map((v, i) => v - k * m[i])), b = cross(a, m);
+  proj(m[0], m[1], m[2]); const px = P.x, py = P.y; proj(m[0] + a[0] * 1e-3, m[1] + a[1] * 1e-3, m[2] + a[2] * 1e-3); const g = Math.atan2(py - P.y, P.x - px), cos = Math.cos(g), sin = Math.sin(g);
+  return [a.map((v, i) => v * cos - b[i] * sin), a.map((v, i) => v * sin + b[i] * cos), m.map((v) => -v)];
+}
+const startLuna = () => startBall(luna, `
+uniform mat3 b; uniform vec3 s; uniform vec4 e; uniform float w; uniform sampler2D light, east, north;
 float slope(float k) { k = k * 2.0 - 1.0; return sign(k) * pow(abs(k), 1.0 / 0.6) * 0.6; }
 void main() {
   float r = dot(v, v), up = sqrt(max(0.0, 1.0 - r)); if (r > 1.1) discard;
@@ -1849,15 +1933,7 @@ void main() {
     col = mix(vec3(0.80, 0.30, 0.15) * (0.12 + pow(l, 0.8)), col, smoothstep(e.z - 0.05, e.z + 0.05, d));
   }
   gl_FragColor = vec4(min(col, 1.0), 1.0) * (1.0 - smoothstep(1.0 - w, 1.0 + w, sqrt(r)));
-}`);
-  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { luna.gl = null; return; }
-  gl.useProgram(pr); luna.at = {}; for (const k of ["q", "b", "s", "e", "w"]) luna.at[k] = gl.getUniformLocation(pr, k);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  const l = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
-  LUNA_FILES.forEach((n, i) => gl.uniform1i(gl.getUniformLocation(pr, n), i)); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-  c.addEventListener("webglcontextlost", (e) => { e.preventDefault(); luna.gl = null; luna.ready = false; });
-  c.addEventListener("webglcontextrestored", () => { startLuna(); loadLuna(); });
-}
+}`, ["b", "s", "e", "w"], LUNA_FILES, () => { startLuna(); loadLuna(); });
 const LUNA_FILES = ["light", "east", "north"], lunaUrl = (n) => "moon/" + n + ".webp";
 async function loadLuna() {
   if (luna.asked || luna.ready) return; luna.asked = true; const gl = luna.gl;
@@ -1874,22 +1950,16 @@ async function loadLuna() {
   } catch (e) { setTimeout(() => { luna.asked = false; dirty = true; }, 3e4); } // no connection: ask again later
 }
 // like the figures, they are fetched in the background for use without a connection
-setTimeout(async () => { if (navigator.serviceWorker && navigator.serviceWorker.controller) try { for (const n of LUNA_FILES) await (await fetch(lunaUrl(n))).blob(); } catch (e) { /* the next visit */ } }, 15000);
+setTimeout(async () => { if (navigator.serviceWorker && navigator.serviceWorker.controller) try { for (const n of [...LUNA_FILES.map(lunaUrl), ...ORB_FILES]) await (await fetch(n)).blob(); } catch (e) { /* the next visit */ } }, 15000);
 // the Moon at (x, y) with radius r, both in pixels. False as long as there are no pictures
 function drawLuna(x, y, r, shadow) {
   if (r < LUNA_PX) return false; if (!luna.cv) startLuna(); if (!luna.gl) return false; if (!luna.ready) { loadLuna(); return false; }
-  const gl = luna.gl, c = luna.cv, cw = Math.round(W * DPR), ch = Math.round(H * DPR), x0 = Math.max(0, Math.floor(x - r - 2)), y0 = Math.max(0, Math.floor(y - r - 2)), w = Math.min(W, Math.ceil(x + r + 2)) - x0, h = Math.min(H, Math.ceil(y + r + 2)) - y0;
-  if (w <= 0 || h <= 0) return true; if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
-  // right and up on the screen, as directions in the sky at the Moon
-  const m = bod[1].h, k = dot(R, m), a = norm(R.map((v, i) => v - k * m[i])), b = cross(a, m);
-  proj(m[0], m[1], m[2]); const px = P.x, py = P.y; proj(m[0] + a[0] * 1e-3, m[1] + a[1] * 1e-3, m[2] + a[2] * 1e-3); const g = Math.atan2(py - P.y, P.x - px), cos = Math.cos(g), sin = Math.sin(g);
-  const right = a.map((v, i) => v * cos - b[i] * sin), top = a.map((v, i) => v * sin + b[i] * cos), us = m.map((v) => -v), pw = Math.round(w * DPR), ph = Math.round(h * DPR);
-  gl.viewport(0, 0, pw, ph); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-  gl.uniform4f(luna.at.q, (x0 + w / 2 - x) / r, (y - y0 - h / 2) / r, w / 2 / r, h / 2 / r); gl.uniform3fv(luna.at.s, luna.sun); gl.uniform1f(luna.at.w, 0.7 / (r * DPR));
-  gl.uniformMatrix3fv(luna.at.b, false, [right, top, us].flatMap((v) => luna.axes.map((e) => dot(e, v)))); gl.uniform4fv(luna.at.e, shadow || [0, 0, 0, 0]);
+  const gl = luna.gl, box = ballBox(luna, x, y, r, r); if (!box) return true;
+  gl.uniform3fv(luna.at.s, luna.sun); gl.uniform1f(luna.at.w, 0.7 / (r * DPR)); gl.uniform4fv(luna.at.e, shadow || [0, 0, 0, 0]);
+  gl.uniformMatrix3fv(luna.at.b, false, screenAxes(bod[1].h).flatMap((v) => luna.axes.map((e) => dot(e, v))));
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); ctx.save();
   if (!camOn) { ctx.fillStyle = `rgb(${skyColor()})`; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.globalCompositeOperation = "lighter"; } // the air in front of it is as bright as beside it: by day its dark side is blue
-  if (S.red) ctx.globalAlpha = 0.6; ctx.drawImage(c, 0, ch - ph, pw, ph, x0, y0, w, h); ctx.restore(); return true;
+  if (S.red) ctx.globalAlpha = 0.6; ctx.drawImage(...box); ctx.restore(); return true;
 }
 // LUNA: seas, craters and mountains as [name, Latin name, kind, longitude, latitude, width in km, depth in km, 1 for the best known, how bright its rays are]
 const lunaAt = LUNA.map((f) => { const l = f[3] * D, b = f[4] * D; return [Math.cos(b) * Math.cos(l), Math.cos(b) * Math.sin(l), Math.sin(b)]; }), FLAT = ["Sea", "Lake", "Marsh", "Bright patch"];
@@ -1914,10 +1984,9 @@ function standTxt(sun, n = 3) {
   return fullLit(sun) ? `The rays of ${listing(l)} stand out` : listing(l) + (l.length > 1 || /s$/.test(LUNA[standouts(sun)[0]][2]) ? " stand out" : " stands out");
 }
 // names on the Moon, once it is large: first what someone looks for, then what stands out, then the largest
-function labelLuna(place, boxes) {
+function labelLuna(place) {
   const size = bod[1].px; if (size < 75) return; const m = bod[1].h, own = [goal, pinned].filter((o) => o && o.t === "l").map((o) => o.i), hot = umbra ? [] : standouts(luna.sun);
   proj(m[0], m[1], m[2]); if (P.c < 0) return;
-  document.querySelectorAll(".zoom button, .guide, .card").forEach((e) => { const q = e.getBoundingClientRect(); if (q.width) boxes.push([q.x, q.y, q.width, q.height]); }); // no names behind the buttons
   for (const i of new Set([...own, ...hot, ...LUNA.keys()])) {
     const f = LUNA[i], crater = f[2] === "Crater", r = lunaR(i), mine = own.includes(i), lit = hot.includes(i); if (!mine && !lit && 2 * r < (crater ? (f[7] ? 12 : 24) : f[7] ? 34 : 70)) continue;
     if (-dot(lunaOut(i), m) < (mine ? 0.02 : 0.2) || (!mine && sunOver(i) < -1)) continue; // on the far side, right at the edge, or in the dark
@@ -1925,6 +1994,138 @@ function labelLuna(place, boxes) {
     const x = P.x, y = P.y, ly = crater ? y + Math.max(5, r) + 14 : y + 4; if (ly < barEnd + 8 && !mine) continue;
     const w = place(f[0], x, ly, (FLAT.includes(f[2]) || f[2] === "Bay" ? "italic 400 15px " + dispFont : (lit || mine ? "600" : "500") + " 12.5px " + uiFont), lit ? "#ffc873" : "#f4f6fb", true, true);
     if (w) cands.push({ t: "l", i, x, y, w: 42, r: crater ? r : 0, ly: ly - 4, lw: w / 2 });
+  }
+}
+/* ---------- the planets up close ---------- */
+// Each is a ball in the colours of its map (tools/mkplanets.py makes the maps), turned and lit as it is at that moment. flat: how far the poles are pressed in,
+// limb: how fast it darkens towards the edge, tone: its colours from north to south, used where there is no map (clouds without marks) or until it is loaded
+const ORBS = {
+  Mercury: { flat: 0, limb: 0.6, map: 1, tone: ["#8d877e"] },
+  Venus: { flat: 0, limb: 0.8, tone: ["#ddd0b0", "#f1e7cb", "#f8f0d9", "#f3e9ce", "#f8f0d9", "#f1e7cb", "#ddd0b0"] },
+  Mars: { flat: 0.0059, limb: 0.65, map: 1, tone: ["#eee6dc", "#a9764f", "#c98f60", "#b77f55", "#8a5d41", "#b0794f", "#e4d3c2"] },
+  Jupiter: { flat: 0.0649, limb: 0.8, map: 1, tone: ["#9c9b90", "#a7937c", "#b7a48c", "#d5d1c8", "#bd8a5c", "#e0dcd0", "#dcd8ce", "#bb8c62", "#d2cfc6", "#b9ab98", "#a69785", "#9fa096"] },
+  Saturn: { flat: 0.098, limb: 0.8, map: 1, tone: ["#8f9a90", "#b3a780", "#cfb88b", "#dcc193", "#f4dcb8", "#fbe6c9", "#e3cd95", "#e6d5a6", "#cdbfae", "#b9b3ad"] },
+  Uranus: { flat: 0.0229, limb: 0.75, tone: ["#d2f0ee", "#cdeeed", "#b9e4e7", "#a9dade", "#a5d5dc", "#a3d2da", "#a0ced8"] },
+  Neptune: { flat: 0.0171, limb: 0.75, tone: ["#7fa6dc", "#7397d6", "#86aee4", "#82aae2", "#789fdb", "#86aee4", "#6f93d2"] },
+  Pluto: { flat: 0, limb: 0.6, map: 1, tone: ["#cdb59a", "#c7ad90", "#9f7f63", "#6d503d", "#b79a7e", "#c0a283"] },
+};
+// Saturn's rings from the inside out: thousands of km from its middle, how bright, how much they cover. The edges and gaps are the measured ones
+const RINGS = [[74.5, 0, 0], [74.66, 84, 0.13], [76.2, 86, 0.12], [76.3, 112, 0.3], [76.5, 112, 0.3], [76.6, 88, 0.13], [77.1, 90, 0.13], [77.2, 118, 0.32], [77.3, 90, 0.13], [77.8, 90, 0.13], [77.85, 0, 0], [78, 92, 0.14],
+  [79.2, 94, 0.14], [79.25, 120, 0.35], [79.45, 120, 0.35], [79.5, 96, 0.15], [81.9, 98, 0.15], [82, 122, 0.33], [82.1, 98, 0.15], [84.7, 100, 0.16], [84.75, 130, 0.4], [84.95, 130, 0.4], [85, 102, 0.16], [85.65, 102, 0.17], [85.7, 132, 0.4],
+  [85.9, 132, 0.4], [85.95, 104, 0.17], [87.45, 106, 0.18], [87.5, 0, 0], [87.75, 0, 0], [87.8, 108, 0.2], [88.3, 108, 0.2], [88.35, 136, 0.45], [88.6, 136, 0.45], [88.65, 112, 0.22], [89.1, 112, 0.22], [89.2, 138, 0.48], [89.3, 114, 0.24],
+  [89.75, 114, 0.25], [89.8, 140, 0.5], [89.95, 116, 0.26], [90.4, 118, 0.27], [90.45, 142, 0.5], [90.6, 120, 0.28], [91.9, 126, 0.32], [92, 178, 0.75], [93.5, 186, 0.82], [94.4, 176, 0.78], [95.3, 190, 0.85], [96.3, 180, 0.8], [97.5, 192, 0.88],
+  [98.9, 184, 0.83], [99.2, 204, 0.95], [100.6, 210, 0.97], [101.6, 198, 0.92], [102.5, 212, 0.97], [103.6, 202, 0.94], [104.5, 222, 1], [107, 228, 1], [109.8, 232, 1], [110.2, 222, 0.98], [112, 230, 1], [113.4, 220, 0.97], [115, 228, 1],
+  [117.5, 226, 1], [117.58, 30, 0], [117.9, 30, 0.02], [118, 104, 0.14], [118.9, 108, 0.14], [118.93, 40, 0.02], [119, 108, 0.15], [120, 116, 0.2], [120.3, 110, 0.15], [121.2, 124, 0.22], [122, 140, 0.3], [122.17, 198, 0.85], [123.5, 196, 0.8],
+  [125.5, 190, 0.7], [128, 184, 0.62], [131, 182, 0.6], [133.3, 184, 0.62], [133.42, 0, 0], [133.74, 0, 0], [133.8, 186, 0.66], [136.4, 184, 0.64], [136.49, 0, 0], [136.52, 0, 0], [136.55, 182, 0.62], [136.78, 176, 0.55], [136.85, 0, 0]];
+const RING_IN = 1.2, RING_OUT = 2.3, orbs = { cv: null, gl: null, maps: {} }, orbUrl = (n) => "planets/" + n.toLowerCase() + ".webp", ORB_FILES = Object.keys(ORBS).filter((n) => ORBS[n].map).map(orbUrl);
+// The Great Red Spot drifts along Jupiter: its longitude in System II (degrees west) on 1 June 2026 and its drift in a day, from Sky & Telescope
+const spotLon = (t) => 91 + 1.75 / 30.44 * (t.tt - 9647.5);
+// A planet at a moment: the directions out of its 0° north 0° east, its east and its north (J2000), and along those three where the Sun is and where we are.
+// We see it as it was when its light left. Jupiter's 0° is where the Great Red Spot is: its clouds turn with the spot, not with the planet's magnetic field
+function orbAt(n, t) {
+  const g = A.GeoVector(n, t, true), u = t.AddDays(-Math.hypot(g.x, g.y, g.z) / 173.1446), q = A.RotationAxis(n, u), h = A.HelioVector(n, u), axes = axesOf(q, n === "Jupiter" ? 43.3 + 870.27 * u.tt - spotLon(u) : q.spin);
+  const from = (v) => { const d = norm([-v.x, -v.y, -v.z]); return axes.map((a) => dot(a, d)); }; return { axes, sun: from(h), us: from(g) };
+}
+const orbKept = {};
+function orbNow(n) { // now, with the directions in the local sky as well
+  const k = skyDate.getTime() + "," + S.lat + "," + S.lon, o = orbKept[n]; if (o && o.k === k) return o;
+  const e = orbAt(n, A.MakeTime(skyDate)); return (orbKept[n] = Object.assign(e, { k, sky: e.axes.map((a) => horOf(a[0], a[1], a[2])) }));
+}
+function startOrbs() {
+  orbs.maps = {}; startBall(orbs, `
+uniform mat3 b; uniform vec3 s, sky; uniform float w, flat_, limb, ringed, soft; uniform vec4 moons[4]; uniform sampler2D map, rings;
+vec4 ringAt(float r) { return texture2D(rings, vec2((r - ${RING_IN.toFixed(2)}) / ${(RING_OUT - RING_IN).toFixed(2)}, 0.5)) * step(${RING_IN.toFixed(2)}, r) * step(r, ${RING_OUT.toFixed(2)}); }
+void main() {
+  // everything in radii of the planet, along its own axes; q stretches it into a round ball
+  vec3 us = b[2], o = b * vec3(v, 0.0), q = vec3(1.0, 1.0, 1.0 / (1.0 - flat_)), oq = o * q, uq = us * q;
+  float a = dot(uq, uq), c = dot(oq, uq), r = dot(oq, oq) - c * c / a, k = (sqrt(max(0.0, 1.0 - r) * a) - c) / a;
+  vec3 p = o + k * us, n = normalize(p * q * q);
+  float light = min(1.15, pow(max(dot(n, s), 0.0), limb) * pow(max(dot(n, us), 0.06), limb - 1.0));
+  for (int i = 0; i < 4; i++) { // the shadows of the moons
+    vec3 m = moons[i].xyz - p; float far = dot(m, s); if (moons[i].w > 0.0 && far > 0.0) light *= 0.04 + 0.96 * smoothstep(moons[i].w - soft, moons[i].w + soft, length(m - far * s));
+  }
+  if (ringed > 0.0 && p.z * s.z < 0.0) light *= 1.0 - 0.8 * ringAt(length((p - p.z / s.z * s).xy)).a; // and of the rings
+  float l0 = fract(atan(p.y, p.x) / 6.2831853 + 0.5), l1 = fract(l0 + 0.5) - 0.5;
+#ifdef GL_OES_standard_derivatives
+  if (fwidth(l1) < fwidth(l0)) l0 = l1; // no seam where the map begins again
+#endif
+  vec3 col = texture2D(map, vec2(l0, acos(clamp(p.z / length(p), -1.0, 1.0)) / 3.14159265)).rgb;
+  float disc = 1.0 - smoothstep(1.0 - w, 1.0 + w, sqrt(max(r, 0.0)));
+  vec4 sum = vec4(1.0 - (1.0 - min(col * (pow(light, 0.65) + 0.015), 1.0)) * (1.0 - sky), 1.0) * disc;
+  if (ringed > 0.0 && abs(us.z) > 0.0005) {
+    float kr = -o.z / us.z; vec3 g = o + kr * us, gq = g * q, sq = s * q; vec4 t = ringAt(length(g.xy)); float back = -dot(gq, sq) / dot(sq, sq);
+    float lit = s.z * us.z > 0.0 ? 1.0 : 0.75 * (1.0 - t.a); if (back > 0.0) lit *= 0.03 + 0.97 * smoothstep(0.985, 1.005, length(gq + back * sq)); // its night side, and the shadow of the planet
+    vec4 ring = vec4(1.0 - (1.0 - t.rgb * lit) * (1.0 - sky), 1.0) * t.a; sum = kr > k || r > 1.0 ? ring + sum * (1.0 - ring.a) : sum + ring * (1.0 - sum.a);
+  }
+  gl_FragColor = sum;
+}`, ["b", "s", "sky", "w", "flat_", "limb", "ringed", "soft", "moons"], ["map", "rings"], () => { startOrbs(); dirty = true; });
+  const gl = orbs.gl; if (!gl) return;
+  const px = new Uint8Array(4096); for (let i = 0, j = 0; i < 1024; i++) {
+    const r = (RING_IN + (i + 0.5) / 1024 * (RING_OUT - RING_IN)) * WIKI.Saturn.r / 1000; while (j < RINGS.length - 2 && RINGS[j + 1][0] < r) j++;
+    const [a, b] = [RINGS[j], RINGS[j + 1]], f = Math.max(0, Math.min(1, (r - a[0]) / (b[0] - a[0]))), v = a[1] + (b[1] - a[1]) * f, warm = Math.min(1, v / 230); px.set([v, v * (1 - 0.07 * warm), v * (1 - 0.2 * warm), 255 * (r < 74.5 || r > 136.85 ? 0 : a[2] + (b[2] - a[2]) * f)], i * 4);
+  }
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); orbs.rings = orbTex(px, 1024, 1);
+}
+function orbTex(px, w, h) { // from a picture, or from numbers
+  const gl = orbs.gl, t = gl.createTexture(), T2 = gl.TEXTURE_2D; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(T2, t);
+  if (w) gl.texImage2D(T2, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, px); else gl.texImage2D(T2, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, px); gl.generateMipmap(T2);
+  gl.texParameteri(T2, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(T2, gl.TEXTURE_WRAP_S, w > 1 ? gl.CLAMP_TO_EDGE : gl.REPEAT); gl.texParameteri(T2, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t;
+}
+// the colours of a planet: its tones at once, its map as soon as it is there. The two last used stay in memory
+function orbMap(n) {
+  const o = ORBS[n], gl = orbs.gl, m = orbs.maps[n] || (orbs.maps[n] = {}); m.used = performance.now();
+  if (!m.tex) {
+    const px = new Uint8Array(64 * 4), c = o.tone.map((x) => [1, 3, 5].map((k) => parseInt(x.slice(k, k + 2), 16)));
+    for (let i = 0; i < 64; i++) { const f = i / 63 * (c.length - 1), j = Math.min(Math.floor(f), c.length - 2), a = c[Math.max(0, j)], b = c[Math.max(0, j) + 1] || a; px.set([0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * (f - j)).concat(255), i * 4); }
+    m.tex = orbTex(px, 1, 64);
+  }
+  if (o.map && !m.asked && !m.full) { m.asked = true; loadOrb(n, m, gl); }
+  return m.tex;
+}
+async function loadOrb(n, m, gl) {
+  try {
+    let im = new Image(); im.src = orbUrl(n); await im.decode(); if (gl !== orbs.gl || orbs.maps[n] !== m) return;
+    const most = gl.getParameter(gl.MAX_TEXTURE_SIZE); if (im.width > most) { const c = document.createElement("canvas"); c.width = most; c.height = most / 2; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); im = c; }
+    gl.deleteTexture(m.tex); m.tex = orbTex(im); m.full = true; dirty = true;
+    const old = Object.keys(orbs.maps).filter((k) => orbs.maps[k].full).sort((a, b) => orbs.maps[b].used - orbs.maps[a].used).slice(2); for (const k of old) { gl.deleteTexture(orbs.maps[k].tex); delete orbs.maps[k]; }
+  } catch (e) { setTimeout(() => { m.asked = false; dirty = true; }, 3e4); } // no connection: ask again later
+}
+// planet k with its middle at (x, y) and radius r in pixels. False without WebGL
+function drawOrb(k, x, y, r) {
+  const b = bod[k], o = ORBS[b.n]; if (!o) return false; if (!orbs.cv) startOrbs(); const gl = orbs.gl; if (!gl) return false;
+  const ringed = b.n === "Saturn", e = orbNow(b.n), tex = orbMap(b.n), box = ballBox(orbs, x, y, ringed ? r * RING_OUT : r, r); if (!box) return true;
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, orbs.rings);
+  gl.uniformMatrix3fv(orbs.at.b, false, screenAxes(b.h).flatMap((v) => e.sky.map((a) => dot(a, v)))); gl.uniform3fv(orbs.at.s, e.sun); gl.uniform3fv(orbs.at.sky, camOn ? [0, 0, 0] : skyColor().map((c) => c / 255));
+  gl.uniform1f(orbs.at.w, 0.7 / (r * DPR)); gl.uniform1f(orbs.at.flat_, o.flat); gl.uniform1f(orbs.at.limb, o.limb); gl.uniform1f(orbs.at.ringed, ringed ? 1 : 0);
+  const u = AU_KM / WIKI[b.n].r, own = MOONS.filter((m) => m.p === b.n && m.v && dot(m.v, e.toSun || (e.toSun = [0, 1, 2].map((i) => e.sun[0] * e.axes[0][i] + e.sun[1] * e.axes[1][i] + e.sun[2] * e.axes[2][i]))) > 0).sort((a, c) => c.r - a.r).slice(0, 4);
+  gl.uniform1f(orbs.at.soft, own.length ? own[0].a / WIKI[b.n].r * WIKI.Sun.r / (WIKI[b.n].au || 7.8e8) : 0.01); gl.uniform4fv(orbs.at.moons, [0, 1, 2, 3].flatMap((i) => (own[i] ? [...e.axes.map((a) => dot(a, own[i].v) * u), own[i].r / WIKI[b.n].r] : [0, 0, 0, 0])));
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); ctx.save(); if (S.red) ctx.globalAlpha = 0.8; ctx.drawImage(...box); ctx.restore(); return true;
+}
+// Names on the planets: [planet, name, other name, kind, degrees east, degrees north, width in km, 1 for the best known, what it is, Wikipedia page].
+// The rings have their inner and outer edge in km instead of a place; the belts of Jupiter go all the way round and have no degrees east
+const lands = LANDS.map(([p, name, other, kind, lon, lat, wide, known, fact, page]) => ({ k: BODIES.findIndex((b) => b.n === p), p, name, other: other || "", kind, lon, lat, wide, known, fact: fact || "", page: page || name, ring: p === "Saturn", belt: lon === null }));
+const landHost = (i) => ({ t: "b", i: lands[i].k }), landSpot = (f) => !f.ring && !f.belt && /Crater|Volcano|Storm|Basin|cap/.test(f.kind);
+// where it is on its planet, in radii along the planet's axes, and how squarely it faces us there (1: right in the middle, below 0: on the far side)
+function landAt(i, e = orbNow(lands[i].p)) {
+  const f = lands[i], q = ORBS[f.p].flat;
+  if (f.ring) { const s = norm([e.us[1], -e.us[0], 0]), r = (f.lon + f.lat) / 2 / WIKI.Saturn.r * (/^[AC]/.test(f.name) ? -1 : 1); return { at: s.map((x) => x * r), face: 1 }; }
+  const b = f.lat * D, l = f.belt ? Math.atan2(e.us[1], e.us[0]) + Math.sign(f.lat) * 0.6 : f.lon * D, up = [Math.cos(b) * Math.cos(l), Math.cos(b) * Math.sin(l), Math.sin(b)], r = (1 - q) / Math.sqrt((1 - q) ** 2 * (1 - up[2] ** 2) + up[2] ** 2);
+  return { at: up.map((x) => x * r), face: dot(up, e.us), sun: dot(up, e.sun) };
+}
+function landH(i) { const f = lands[i], e = orbNow(f.p), b = bod[f.k], k = WIKI[f.p].r / (b.dist * AU_KM), a = landAt(i, e).at; return norm(b.h.map((v, j) => v + k * (a[0] * e.sky[0][j] + a[1] * e.sky[1][j] + a[2] * e.sky[2][j]))); }
+const landR = (i) => lands[i].wide / 2 / WIKI[lands[i].p].r * bod[lands[i].k].disc; // half its width on the screen
+const landAway = (o) => !!o && o.t === "o" && landAt(o.i).face < 0.05;
+function labelLands(place) {
+  const own = [goal, pinned].filter((o) => o && o.t === "o").map((o) => o.i);
+  for (const i of new Set([...own, ...lands.keys()])) {
+    const f = lands[i], b = bod[f.k], mine = own.includes(i), on = b.disc >= 45 && findCand({ t: "b", i: f.k }); if (!on) continue;
+    const r = landR(i), size = f.ring ? (f.lat - f.lon) / WIKI.Saturn.r * b.disc : f.belt ? b.disc / 9 : 2 * r, w = landAt(i); if (!mine && size < (f.ring ? 9 : f.belt ? 10 : f.known ? 7 : 24)) continue;
+    if (!f.ring && (w.face < (mine ? 0.05 : 0.25) || (!mine && w.sun < 0.03))) continue; // on the far side, at the edge, or in the dark
+    const h = landH(i); proj(h[0], h[1], h[2]); if (!onScreen(0)) continue; const x = P.x, y = P.y, spot = landSpot(f), ly = spot ? y + Math.max(5, r * (f.kind === "Storm" ? 0.6 : 1)) + 14 : y + 4; if (ly < barEnd + 8 && !mine) continue;
+    const font = /plain|zone|belt/i.test(f.kind) ? "italic 400 15px " + dispFont : (mine ? "600" : "500") + " 12.5px " + uiFont; ctx.font = font;
+    const free = Math.sqrt(Math.max(0, b.disc ** 2 - (ly - 4 - on.y) ** 2)) - ctx.measureText(f.name).width / 2 - 4, off = f.ring || free < 0 ? 0 : Math.max(-free, Math.min(free, x - on.x)) - (x - on.x), lx = x + Math.max(-40, Math.min(40, off)); if (free < 0 && !f.ring && !mine) continue; // keep the name on the planet
+    const t = place(f.name, lx, ly, font, "#f4f6fb", true, true);
+    if (t) cands.push({ t: "o", i, x, y, lx, w: 42, r: spot ? r : 0, ly: ly - 4, lw: t / 2 });
   }
 }
 const figOf = (con) => ({ Pup: "Car", Vel: "Car", Ser: "Oph" })[con] || con;
@@ -2008,12 +2209,13 @@ function draw() {
   for (const k of BACK_TO_FRONT) {
     const b = bod[k];
     const w = WIKI[b.n], rTrue = w && b.dist ? (w.r / (b.dist * AU_KM)) * sc : 0;
+    const r0 = b.r * Math.min(2.2, zf * (b.n === "Sun" || b.n === "Moon" ? 70 / V.fov : 1)), r = Math.max(r0, rTrue), big = rTrue > r0;
+    b.px = b.n === "Moon" ? Math.max(7, r) : b.n === "Saturn" && big ? r * 2.3 : r; b.disc = b.n === "Moon" ? b.px : r; b.big = big;
     proj(b.h[0], b.h[1], b.h[2]); if (!onScreen(Math.max(30, rTrue * 2.4))) continue; // the middle of a disc can be off the screen
     const x = P.x, y = P.y;
-    const r0 = b.r * Math.min(2.2, zf * (b.n === "Sun" || b.n === "Moon" ? 70 / V.fov : 1)), r = Math.max(r0, rTrue), big = rTrue > r0;
-    b.px = b.n === "Moon" ? Math.max(7, r) : b.n === "Saturn" && big ? r * 2.3 : r;
+    if (b.n === "Saturn" || b.n === "Jupiter") drawMoons(b.n, true);
     if (b.n === "Moon") drawMoon(x, y, b.px);
-    else {
+    else if (!big || !drawOrb(k, x, y, r)) {
       if (b.n === "Saturn" && big) drawRings(b, false);
       if (!big) {
         const g = ctx.createRadialGradient(x, y, 0, x, y, r * 3.2);
@@ -2026,17 +2228,10 @@ function draw() {
         else { ctx.strokeStyle = b.c; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x, y, r * 2.1, r * 0.7, -0.35, 0, Math.PI * 2); ctx.stroke(); }
       }
     }
-    if (b.px > DISC) cands = cands.filter((c) => Math.hypot(c.x - x, c.y - y) > b.px); // what it hides
+    if (b.disc > DISC) cands = cands.filter((c) => Math.hypot(c.x - x, c.y - y) > b.disc); // what it hides
     cands.push({ t: "b", i: k, x, y, w: 40 });
   }
-  // moons of Jupiter and Saturn, once zoomed in far enough to tell them apart
-  if (V.fov < 8) for (let i = 0; i < MOONS.length; i++) {
-    const m = MOONS[i]; if (!m.h || (m.mag > 12 && V.fov > 2)) continue;
-    proj(m.h[0], m.h[1], m.h[2]); if (!onScreen(10)) continue;
-    const rr = Math.max(1.8, (m.r / (m.dist * AU_KM)) * sc);
-    ctx.fillStyle = "#ece6d6"; ctx.beginPath(); ctx.arc(P.x, P.y, rr, 0, Math.PI * 2); ctx.fill();
-    cands.push({ t: "n", i, x: P.x, y: P.y, w: 22 - m.mag });
-  }
+  drawMoons("Jupiter"); drawMoons("Saturn");
   // dwarf planets and large asteroids
   ctx.strokeStyle = "rgba(196,178,240,0.9)"; ctx.lineWidth = 1.2;
   for (let i = 0; i < minors.length; i++) {
@@ -2050,7 +2245,7 @@ function draw() {
 
   drawStation();
 
-  const lit = findCand({ t: "b", i: 1 }); document.body.classList.toggle("moonlit", !!lit && bod[1].px > DISC && lit.y - bod[1].px < barEnd); // a darker top bar, so that it can be read on the Moon
+  document.body.classList.toggle("moonlit", cands.some((c) => c.t === "b" && c.i && bod[c.i].disc > DISC && c.y - bod[c.i].disc < barEnd)); // a darker top bar, so that it can be read on the Moon or a planet
   // labels
   const boxes = [];
   let hidden = []; // discs that cover what is behind them
@@ -2066,19 +2261,21 @@ function draw() {
   const beside = (t, i, d) => (goal && goal.t === t && goal.i === i ? Math.max(d, ringR(goal, 22) + 6) : d); // clear of the rings around the object you are guided to
   if (camOn) { ctx.shadowColor = "rgba(0,0,0,0.95)"; ctx.shadowBlur = 4; }
   if (S.labels) {
-    ctx.textBaseline = "alphabetic"; labelLuna(place, boxes);
-    hidden = cands.filter((c) => c.t === "b" && bod[c.i].px > DISC).map((c) => [c.x, c.y, bod[c.i].px]);
+    ctx.textBaseline = "alphabetic"; if (bod.some((b, k) => k && b.disc >= 45)) document.querySelectorAll(".zoom button, .guide, .card").forEach((e) => { const q = e.getBoundingClientRect(); if (q.width) boxes.push([q.x, q.y, q.width, q.height]); }); // no names behind the buttons
+    labelLuna(place); labelLands(place);
+    hidden = cands.filter((c) => c.t === "b" && bod[c.i].disc > DISC).map((c) => [c.x, c.y, bod[c.i].disc, c.i]);
     for (const h of hours) place(h.txt, h.x + 7, h.y - 6, "500 12px " + uiFont, "rgba(233,237,246,0.85)");
     const iss = cands.find((c) => c.t === "z"); if (iss) place("Space Station", iss.x + beside("z", iss.i, 20), iss.y + 5, "600 13px " + uiFont, "#ffffff");
     for (let k = 0; k < bod.length; k++) {
-      const b = bod[k]; proj(b.h[0], b.h[1], b.h[2]); if (!onScreen(0) || (k === 1 && b.px >= 75)) continue; // the Moon carries the names of its seas then
+      const b = bod[k]; proj(b.h[0], b.h[1], b.h[2]); if (!onScreen(0) || (k && b.px >= 75)) continue; // it carries the names of its seas and craters then
       place(b.n, P.x + beside("b", k, Math.max(10, b.px + 5)), P.y + 4, "600 13px " + uiFont, b.n === "Pluto" ? "rgba(214,195,174,0.9)" : "#f3c98a");
     }
-    if (V.fov < 4) for (const m of MOONS) {
-      if (!m.h || (m.mag > 12 && V.fov > 2)) continue;
+    const discs = hidden; if (V.fov < 4) for (const m of MOONS) {
+      if (!m.h || (m.mag > 12 && V.fov > 2)) continue; hidden = m.far ? discs : discs.filter((d) => bod[d[3]].n !== m.p);
       proj(m.h[0], m.h[1], m.h[2]); if (!onScreen(0)) continue;
-      place(m.n, P.x + beside("n", MOONS.indexOf(m), 6), P.y - 5, "500 11.5px " + uiFont, "rgba(236,230,214,0.88)");
+      place(m.n, P.x + beside("n", MOONS.indexOf(m), 6), P.y - 5, "500 11.5px " + uiFont, "rgba(236,230,214,0.88)", false, !m.far && bod[bodyI(m.p)].disc > DISC);
     }
+    hidden = discs;
     for (const m of minors) {
       const c = !!m.el.comet; if (!m.h || !(m.mag < (c ? 11 : 9) || V.fov < 30) || (c && !cometShown(m))) continue;
       proj(m.h[0], m.h[1], m.h[2]); if (!onScreen(0)) continue;
@@ -2110,6 +2307,20 @@ function draw() {
   if (timeBar.open) drawTape();
 }
 
+// the moons of a planet, once zoomed in far enough to tell them apart: those behind it before it, the others after it
+const MOON_COLORS = { Io: "#eadb92", Europa: "#e9e0cf", Ganymede: "#bdb1a0", Callisto: "#94897c", Titan: "#e0b060" };
+function drawMoons(p, behind) {
+  if (V.fov >= 8) return; const b = bod[bodyI(p)];
+  for (let i = 0; i < MOONS.length; i++) {
+    const m = MOONS[i]; if (m.p !== p || !m.h || (m.mag > 12 && V.fov > 2) || (b.big && !!m.far) !== !!behind) continue;
+    proj(m.h[0], m.h[1], m.h[2]); if (!onScreen(10)) continue;
+    const rr = Math.max(1.8, (m.r / (m.dist * AU_KM)) * sc);
+    if (m.dark && b.big) ctx.globalAlpha = 0.18; // in the planet's shadow
+    ctx.fillStyle = MOON_COLORS[m.n] || "#ece6d6"; ctx.beginPath(); ctx.arc(P.x, P.y, rr, 0, Math.PI * 2); ctx.fill();
+    if (b.big && b.disc > DISC) { ctx.strokeStyle = "rgba(20,16,10,0.45)"; ctx.lineWidth = 0.8; ctx.stroke(); } ctx.globalAlpha = 1;
+    cands.push({ t: "n", i, x: P.x, y: P.y, w: 22 - m.mag });
+  }
+}
 // a comet: its glow, and the tail that always points away from the Sun
 const cometShown = (m) => m.mag < 13 || V.fov < 30;
 function drawComet(m) {
@@ -2171,7 +2382,7 @@ function drawGround(sky) {
       ctx.moveTo(p[0][0], p[0][1]); ctx.lineTo(p[1][0], p[1][1]); ctx.lineTo(p[2][0], p[2][1]); ctx.lineTo(p[3][0], p[3][1]); ctx.closePath();
     }
   }
-  ctx.fillStyle = "rgba(12,17,14,0.80)";
+  ctx.fillStyle = `rgba(12,17,14,${0.8 * Math.max(0, Math.min(1, (V.fov - 1) / 3))})`; // clear in a close-up, so that what is below the horizon can be seen too
   if (!camOn) ctx.fill("nonzero"); // in camera view the real ground is visible
   // horizon line
   ctx.beginPath(); let pen = false;
@@ -2209,16 +2420,17 @@ function drawGround(sky) {
 
 let target = null, pinned = null;
 const DISC = 30; // a disc of more than this many pixels is no longer a point
-const ringR = (o, r) => (o.t === "b" ? Math.max(r, bod[o.i].px + 6) : o.t === "l" ? Math.max(5, lunaR(o.i)) + 3 : r);
+const ringR = (o, r) => (o.t === "b" ? Math.max(r, bod[o.i].px + 6) : o.t === "l" ? Math.max(5, lunaR(o.i)) + 3 : o.t === "o" ? Math.max(5, landR(o.i)) + 3 : r);
 function ring(o, x, y, r) { // around the object, or around the name of a sea
-  const c = o.t === "l" && LUNA[o.i][2] !== "Crater" && findCand(o); ctx.beginPath();
-  if (c) { ctx.arc(c.x - c.lw, c.ly - 1, 12, Math.PI / 2, Math.PI * 1.5); ctx.arc(c.x + c.lw, c.ly - 1, 12, -Math.PI / 2, Math.PI / 2); ctx.closePath(); } else ctx.arc(x, y, ringR(o, r), 0, Math.PI * 2);
+  if (landAway(o)) return; const c = (o.t === "l" ? LUNA[o.i][2] !== "Crater" : o.t === "o" && !landSpot(lands[o.i])) && findCand(o); ctx.beginPath();
+  if (o.t === "o" && !c) { const b = bod[lands[o.i].k]; proj(b.h[0], b.h[1], b.h[2]); const q = ringR(o, r); ctx.ellipse(x, y, Math.max(8, q * Math.min(1, landAt(o.i).face * 1.15)), q, Math.atan2(y - P.y, x - P.x), 0, Math.PI * 2); } // it looks narrow near the edge
+  else if (c) { const mid = c.lx || c.x; ctx.arc(mid - c.lw, c.ly - 1, 12, Math.PI / 2, Math.PI * 1.5); ctx.arc(mid + c.lw, c.ly - 1, 12, -Math.PI / 2, Math.PI / 2); ctx.closePath(); } else ctx.arc(x, y, ringR(o, r), 0, Math.PI * 2);
   ctx.stroke();
 }
 // how far a point on the screen is from an object: a large disc counts everywhere, but what is on it comes first; on the Moon a name counts like what it names
 function awayFrom(c, x, y) {
   const d = Math.hypot(c.x - x, c.y - y), r = c.t === "b" ? bod[c.i].px : 0; if (r > DISC) return 18 + Math.max(0, d - r);
-  return c.t === "l" ? Math.min(Math.max(0, d - c.r * 0.7) + c.r * 0.02, 0.5 + Math.hypot(Math.max(0, Math.abs(c.x - x) - c.lw), Math.max(0, Math.abs(c.ly - y) - 7))) : d;
+  return c.t === "l" || c.t === "o" ? Math.min(Math.max(0, d - c.r * 0.7) + c.r * 0.02, 0.5 + Math.hypot(Math.max(0, Math.abs((c.lx || c.x) - x) - c.lw), Math.max(0, Math.abs(c.ly - y) - 7))) : d;
 }
 const bodyAt = (b, r) => { proj(b.h[0], b.h[1], b.h[2]); return P.c > 0 && Math.hypot(P.x - cx, P.y - cy) < r; };
 function drawReticle() {
@@ -2450,6 +2662,11 @@ function offsetDir(parent, g0, g) {
   const v = [parent.h[0] + b[0] / lb - a[0] / la, parent.h[1] + b[1] / lb - a[1] / la, parent.h[2] + b[2] / lb - a[2] / la], l = Math.hypot(v[0], v[1], v[2]);
   return [v[0] / l, v[1] / l, v[2] / l];
 }
+// a moon's place in space, from the middle of its planet (J2000, AU). far: on the far side of the planet, dark: in its shadow
+function moonIn(m, v, away, t) {
+  const s = A.HelioVector(m.p, t), d = norm([s.x, s.y, s.z]), k = dot(v, d); m.v = v; m.far = dot(v, away) > 0;
+  m.dark = k > 0 && Math.hypot(v[0] - k * d[0], v[1] - k * d[1], v[2] - k * d[2]) < WIKI[m.p].r * (1 - ORBS[m.p].flat / 2) / AU_KM;
+}
 function updateMoonsMinor(t) {
   const jup = bod.find((b) => b.n === "Jupiter"), sat = bod.find((b) => b.n === "Saturn");
   try {
@@ -2457,7 +2674,7 @@ function updateMoonsMinor(t) {
     const mo = A.JupiterMoons(t.AddDays(-jd / 173.1446));
     ["io", "europa", "ganymede", "callisto"].forEach((k, i) => {
       const v = mo[k], g = [jv.x + v.x, jv.y + v.y, jv.z + v.z];
-      MOONS[i].h = offsetDir(jup, jv, g); MOONS[i].dist = Math.hypot(g[0], g[1], g[2]);
+      MOONS[i].h = offsetDir(jup, jv, g); MOONS[i].dist = Math.hypot(g[0], g[1], g[2]); moonIn(MOONS[i], [v.x, v.y, v.z], [jv.x / jd, jv.y / jd, jv.z / jd], t);
     });
   } catch (e) { for (let i = 0; i < 4; i++) MOONS[i].h = null; }
   try {
@@ -2467,11 +2684,12 @@ function updateMoonsMinor(t) {
     const a0 = (40.589 - 0.036 * T) * D, d0 = (83.537 - 0.004 * T) * D;
     const P = Math.atan2(Math.cos(d0) * Math.sin(a0 - ra), Math.sin(d0) * Math.cos(dec) - Math.cos(d0) * Math.sin(dec) * Math.cos(a0 - ra));
     const ev = [-Math.sin(ra), Math.cos(ra), 0], nv = [-Math.sin(dec) * Math.cos(ra), -Math.sin(dec) * Math.sin(ra), Math.cos(dec)];
-    const RS = WIKI.Saturn.r / AU_KM, pos = SatMoons.saturnMoons(t.tt + 2451545.0, helioEcl2000);
-    pos.forEach((p, i) => {
+    const RS = WIKI.Saturn.r / AU_KM, pos = SatMoons.saturnMoons(t.tt + 2451545.0, helioEcl2000), next = SatMoons.saturnMoons(t.tt + 2451545.02, helioEcl2000);
+    pos.forEach((p, i) => { // a moon that is moving west is on our side of Saturn
       const E = (-p.x * Math.cos(P) + p.y * Math.sin(P)) * RS, N = (p.x * Math.sin(P) + p.y * Math.cos(P)) * RS;
       const g = [sv.x + E * ev[0] + N * nv[0], sv.y + E * ev[1] + N * nv[1], sv.z + E * ev[2] + N * nv[2]];
       MOONS[4 + i].h = offsetDir(sat, sv, g); MOONS[4 + i].dist = sd;
+      const z = Math.sqrt(Math.max(0, (MOONS[4 + i].a / WIKI.Saturn.r) ** 2 - p.x ** 2 - p.y ** 2)) * RS * (next[i].x > p.x ? -1 : 1), away = [sv.x / sd, sv.y / sd, sv.z / sd]; moonIn(MOONS[4 + i], [0, 1, 2].map((k) => E * ev[k] + N * nv[k] + z * away[k]), away, t);
     });
     ringGeo = { sv, sd, pole: [Math.cos(d0) * Math.cos(a0), Math.cos(d0) * Math.sin(a0), Math.sin(d0)] };
   } catch (e) { for (let i = 4; i < 12; i++) MOONS[i].h = null; ringGeo = null; }
@@ -2551,7 +2769,13 @@ function describeBody(o) {
   }
   if (!sun) parts.push(`Gravity ${w.gas ? "at the cloud tops " : "at the surface "}is ${nf(sig(w.g / 9.80665, 2), 2)} times Earth's`);
   parts.push(`Now ${fmtKm(b.dist)} away; its light takes ${lightPhrase(b.dist)} to reach you`);
-  if (b.n === "Jupiter" || b.n === "Saturn") parts.push("Zoom in close to see its moons");
+  if (!sun && o.i > 1) {
+    const wide = 2 * Math.asin(w.r / (b.dist * AU_KM)) / D * 3600; parts.push(`It looks ${nf(wide, wide < 10 ? 1 : 0)}″ across`);
+    if (/Mercury|Venus|Mars/.test(b.n)) fact = `${Math.round(b.lit * 100)}% lit. ` + fact;
+    if (b.n === "Jupiter") fact = `The Great Red Spot ${spotTxt()}. ` + fact;
+    if (b.n === "Saturn") { const tilt = Math.abs(Math.asin(orbNow("Saturn").us[2]) / D); fact = `The rings are tilted ${nf(tilt, tilt < 10 ? 1 : 0)}° towards us. ` + fact; }
+    if (b.n === "Jupiter" || b.n === "Saturn") parts.push("Zoom out a little to see its moons");
+  }
   return { key: "b" + o.i, kind, name: b.n, alias: sun ? "Our own star" : "",
     a: [["Distance", fmtLight(b.dist)], ["Size", sun ? "1 Sun" : sizeE(w.r)], ["Mass", sun ? "1 Sun" : massE(w.m)]],
     s1l, s1, alt: b.alt, az: b.az, fact, meta: sentence(parts) };
@@ -2571,6 +2795,39 @@ function describeLuna(o) {
     s1l: "Phase", s1: phaseName(moonPhase), alt: aa.alt, az: aa.az,
     fact: gone ? "Turned away from us now." : a <= 0.5 && flat ? low.length ? `In the dark until ${low[0]}.` : "" : now ? (f[2] === "Mountains" ? "They stand out now, because their shadows are long." : "It stands out now, because its shadows are long.") : rays ? "Its bright rays stand out now." : flat || !low.length ? "" : `${f[2] === "Mountains" ? "They stand" : "Stands"} out most on ${listing(low)}.`,
     meta: sentence([f[2] === "Sea" && f[5] > 300 && edge > 0.3 ? "Visible to the naked eye" : f[5] >= 45 && !/^(Valley|Cliff|Rille)$/.test(f[2]) ? "Visible in binoculars" : "Needs a small telescope", edge < 0.16 ? "It lies at the edge, so it isn't always in view" : f[6] && `It lies at ${at} on the Moon`]) };
+}
+// how fast the side of a planet that we see changes, in degrees east a day
+const turns = {}, facedLon = (n, ms) => { const u = orbAt(n, A.MakeTime(new Date(ms))).us; return Math.atan2(u[1], u[0]) / D; };
+const turnOf = (n) => turns[n] || (turns[n] = wrap180(facedLon(n, Date.UTC(2027, 0, 1) + 864e3) - facedLon(n, Date.UTC(2027, 0, 1))) / 0.01);
+// when a place on a planet next comes past the middle of that side (ms), from a moment on
+function facingAt(i, ms) {
+  const f = lands[i], v = turnOf(f.p); let x = ms;
+  for (let k = 0; k < 4; k++) { const d = wrap180(f.lon - facedLon(f.p, x)); x += (k ? d / v : (d * Math.sign(v) + 360) % 360 / Math.abs(v)) * 864e5; }
+  return x;
+}
+const SPOT = LANDS.findIndex((f) => f[1] === "Great Red Spot"), spotAt = (x, i) => (i === SPOT ? "about " + hm(Math.round(x / 3e5) * 3e5) : hm(x)); // the spot drifts, so its time can be a quarter of an hour off
+const comesRound = (f) => !f.ring && !f.belt && Math.abs(f.lat) < 75 && f.p !== "Mercury"; // Mercury takes months
+let faceKey = "", faceVal = 0;
+function facing(i) { // the next time, or the last one while it is still less than 25° past the middle
+  const f = lands[i], ms = skyDate.getTime(), v = turnOf(f.p), key = i + ":" + Math.floor(ms / 6e4); if (key !== faceKey) { faceKey = key; faceVal = facingAt(i, ms - 25 / Math.abs(v) * 864e5); } return faceVal;
+}
+const facesTxt = (x, i) => { const d = x - skyDate.getTime(); return Math.abs(d) < 3e5 ? "now" : d < 20 * 36e5 ? spotAt(x, i) : fmtTime(x, d < 6 * 864e5 ? { weekday: "short", hour: HOUR, minute: "2-digit" } : { day: "numeric", month: "short", ...(d > 300 * 864e5 ? { year: "numeric" } : {}) }); };
+// the next time that it faces us while its planet is up in a dark sky here
+let seenKey = "", seenVal = null;
+function bestSeen(i) {
+  const ms = skyDate.getTime(), key = [i, Math.floor(ms / 6e5), S.lat, S.lon].join(); if (key === seenKey) return seenVal; seenKey = key; seenVal = null;
+  const g = landHost(i), v = Math.abs(turnOf(lands[i].p));
+  if (v > 100) for (let x = facingAt(i, ms - 5e5), n = 0; n < 90 && x < ms + 45 * 864e5; x = facingAt(i, x + 180 / v * 864e5), n++) if (altAzAt(SUN, x).alt < -6 && altAzAt(g, x).alt > 10) { seenVal = x; break; }
+  return seenVal;
+}
+function spotTxt() { const x = facing(SPOT), t = facesTxt(x, SPOT); return t === "now" ? "faces us now" : (x < skyDate.getTime() ? "faced us at " : "faces us at ") + t; }
+function describeLand(o) {
+  const f = lands[o.i], aa = altaz(landH(o.i)), b = bod[f.k], km = (x) => nf(x, 0) + " km", at = f.ring || f.belt ? "" : `${Math.abs(Math.round(f.lat))}°${f.lat < 0 ? "S" : "N"} ${Math.abs(Math.round(f.lon))}°${f.lon < 0 ? "W" : "E"}`;
+  const spot = f.kind === "Storm", round = comesRound(f), best = round ? bestSeen(o.i) : null, gone = landAway(o), sun = landAt(o.i).sun;
+  const a = f.ring ? [["Width", km(f.lat - f.lon)], ["From", km(f.lon)], ["To", km(f.lat)]] : f.belt ? [] : [[f.kind === "Canyon" ? "Length" : "Width", f.wide ? km(f.wide) : "—"], ["Position", spot ? "20°S" : at],
+    round ? [facing(o.i) < skyDate.getTime() - 3e5 ? "Faced us" : "Faces us", cap(facesTxt(facing(o.i), o.i))] : ["Sun there", sun > 0 ? Math.round(Math.asin(sun) / D) + "° up" : "Not up"]];
+  return { key: "o" + o.i, kind: f.kind + " · " + f.p, name: f.name, alias: f.other, a, s1l: "Brightness", s1: magTxt(b.mag), alt: aa.alt, az: aa.az, fact: (gone ? "Turned away from us now. " : "") + f.fact,
+    meta: sentence([best && `It next faces us in a dark sky here on ${fmtTime(best, { weekday: "long", day: "numeric", month: "long" })} at ${spotAt(best, o.i)}`, f.p === "Jupiter" && !spot && !/small telescope/.test(f.fact) ? "Needs a small telescope" : f.p === "Pluto" || f.p === "Mercury" ? "Only seen by spacecraft" : ""]) };
 }
 function describeMoon(o) {
   const m = MOONS[o.i], aa = m.h ? altaz(m.h) : { alt: null, az: null };
@@ -2796,11 +3053,12 @@ const SIDEREAL = 1.00273790935; // turns of the sky per day
 const wrapH = (h) => ((h % 24) + 36) % 24 - 12; // hours, −12 to 12
 const observer = () => new A.Observer(S.lat, S.lon, 0);
 const FIXED = { s: sEq, m: mEq, d: dEq, f: fEq, c: cEq };
+const hostOf = (g) => (g.t === "l" ? MOON : g.t === "o" ? landHost(g.i) : g); // a crater rises with its Moon or planet
 // where an object is at a moment, seen from here: right ascension (hours) and declination (degrees) of that date
 function eqAt(g, ms) {
   const t = A.MakeTime(new Date(ms));
   if (g.t === "n") g = { t: "b", i: bod.findIndex((b) => b.n === MOONS[g.i].p) }; // a moon rises with its planet
-  if (g.t === "l") g = MOON;
+  g = hostOf(g);
   if (g.t === "b") { const e = A.Equator(bod[g.i].n, t, observer(), true, true); return { t, ra: e.ra, dec: e.dec, dist: e.dist }; }
   const a = FIXED[g.t], v = g.t === "k" ? minorGeo(minors[g.i].el, t)[1] : [a[g.i * 3], a[g.i * 3 + 1], a[g.i * 3 + 2]];
   const e = A.EquatorFromVector(A.RotateVector(A.Rotation_EQJ_EQD(t), new A.Vector(v[0], v[1], v[2], t)));
@@ -2810,7 +3068,7 @@ function altAzAt(g, ms) { const e = eqAt(g, ms), h = A.Horizon(e.t, observer(), 
 // the pass over the horizon that is under way at a moment, or the next one: { up, rise, top, topAlt, set } in ms.
 // rise and set are null for an object that stays up (always) or down (never)
 function passOf(g, ms) {
-  if (g.t === "l") g = MOON;
+  g = hostOf(g);
   const lat = S.lat * D, name = g.t === "b" ? bod[g.i].n : "";
   const at = (x) => {
     const e = eqAt(g, x), dec = e.dec * D;
@@ -2874,6 +3132,7 @@ function describe(o) {
   if (o.t === "b") return describeBody(o);
   if (o.t === "n") return describeMoon(o);
   if (o.t === "l") return describeLuna(o);
+  if (o.t === "o") return describeLand(o);
   if (o.t === "k") return describeMinor(o);
   if (o.t === "d") return describeDSO(o);
   if (o.t === "f") return describeField(o);
@@ -2909,8 +3168,9 @@ function updateCard(force) {
   // throttled; cardDirty stays set until the card really matches the view, so the last frame of a drag is never lost
   const now = performance.now(); if (!force && now - cardT < 180) return; cardT = now; cardDirty = false;
   const o = pinned || target, d = describe(o), guided = !!(o && goal && goal.t === o.t && goal.i === o.i), fav = isSaved(o), pass = d.pass != null ? d.pass : passTxt(o);
+  const up = !!o && (o.t === "b" || o.t === "o") && hostOf(o).i > 0, near = up && isNear(o), zoom = near || (up && (guided || byHand() || !!findCand(hostOf(o))));
   const altS = d.alt == null ? "—" : altTxt(d.alt), azS = d.az == null ? "—" : dirTxt(d.az);
-  const k = JSON.stringify([d.key, d.kind, d.name, d.alias, d.a, d.s1l, d.s1, altS, azS, pass, d.fact, d.meta, guided, fav, !o]);
+  const k = JSON.stringify([d.key, d.kind, d.name, d.alias, d.a, d.s1l, d.s1, altS, azS, pass, d.fact, d.meta, guided, fav, !o, near, zoom]);
   if (k === lastKey) return; lastKey = k;
   $("kind").textContent = d.kind; $("name").textContent = d.name;
   $("alias").textContent = d.alias; $("alias").hidden = !d.alias;
@@ -2922,8 +3182,9 @@ function updateCard(force) {
   $("pass").textContent = pass; $("pass").hidden = !pass;
   $("fact").textContent = d.fact; $("fact").hidden = !d.fact;
   $("meta").textContent = d.meta; $("meta").hidden = !d.meta;
-  $("goBtn").hidden = !o || guided;
-  $("favBtn").hidden = !o || o.t === "l"; $("favBtn").setAttribute("aria-pressed", fav);
+  $("goBtn").hidden = !o || guided || zoom;
+  $("nearBtn").hidden = !zoom; $("nearBtn").classList.toggle("in", near); $("nearBtn").title = near ? "Back to the sky" : "Close-up"; $("nearBtn").setAttribute("aria-label", $("nearBtn").title);
+  $("favBtn").hidden = !o || o.t === "l" || o.t === "o"; $("favBtn").setAttribute("aria-pressed", fav);
   $("photoBtn").hidden = !photoTitles(o);
   if (d.key !== lastObj) { lastObj = d.key; $("cardText").scrollTop = 0; }
 }
@@ -2991,12 +3252,26 @@ const up = (e) => {
 };
 cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
 cv.addEventListener("wheel", (e) => { e.preventDefault(); setFov(V.fov * Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+// how far in it goes: until a planet in view is a little larger than the screen
+const closest = () => cands.reduce((f, c) => (c.t === "b" && c.i > 1 && WIKI[bod[c.i].n] ? Math.min(f, WIKI[bod[c.i].n].r / (bod[c.i].dist * AU_KM) / D / 1.2) : f), 0.04);
 function setFov(f) {
-  V.fov = Math.max(0.04, Math.min(camOn ? 100 : 120, f)); fly = zoomed = null; keepLock(); dirty = true;
+  const was = V.fov, o = pinned || target, c = o && o.t !== "c" && byHand() && !lock && findCand(o); V.fov = Math.max(closest(), Math.min(camOn ? 100 : 120, f)); fly = zoomed = null; keepLock(); dirty = true;
+  if (c && c.x > 0 && c.x < W && c.y > 0 && c.y < H && V.fov < was) { // the chosen object, or the one in the crosshair, stays where it is on the screen
+    const a = altaz(goalH(o)), k = 1 - V.fov / was; V.az = (V.az + wrap180(a.az - V.az) * k + 360) % 360; V.alt = Math.max(-89, Math.min(89, V.alt + (a.alt - V.alt) * k));
+  }
   if (camOn) { S.camFov = V.fov; save(); }
 }
-$("zin").onclick = () => setFov(V.fov / 1.35);
-$("zout").onclick = () => setFov(V.fov * 1.35);
+// a tap is one step; held down, it goes on and gets faster
+let held = null;
+for (const [id, way] of [["zin", -1], ["zout", 1]]) {
+  const b = $(id), stop = () => { if (held && held.way === way) held = held.on ? { way: 0 } : null; };
+  b.onpointerdown = () => (held = { way, at: performance.now() }); b.onpointerup = b.onpointercancel = b.onpointerleave = stop; b.oncontextmenu = (e) => e.preventDefault();
+  b.onclick = () => { const done = held && !held.way; held = null; if (!done) setFov(V.fov * Math.pow(1.35, way)); };
+}
+function stepZoom(now) {
+  if (!held || !held.way || now - held.at < 350) return; const dt = held.on ? Math.min(60, now - held.on) : 16; held.on = now;
+  setFov(V.fov * Math.exp(held.way * dt / 1000 * Math.min(4, 1.2 + (now - held.at) / 700)));
+}
 
 function tap(x, y) {
   let best = null, bd = 30;
@@ -3161,7 +3436,7 @@ function failPoint(msg) {
   setMode("drag"); toast(msg);
 }
 function setMode(m) {
-  V.mode = m; lock = null; if (zoomed) { V.fov = zoomed; zoomed = null; }
+  V.mode = m; lock = null; fromPoint = false; if (zoomed) { V.fov = zoomed; zoomed = null; }
   $("modeDrag").setAttribute("aria-pressed", m === "drag"); $("modePoint").setAttribute("aria-pressed", m === "point");
   $("alignBtn").hidden = m !== "point";
   if (m === "drag") clearTimeout(oriTimer);
@@ -3325,6 +3600,7 @@ function goalH(g) {
     case "b": return bod[g.i].h;
     case "n": return MOONS[g.i].h;
     case "l": return lunaH(g.i);
+    case "o": return landH(g.i);
     case "k": return minors[g.i].h;
     case "z": { const p = goalPass(); return p && !passOn(p) ? dirOf(p.start.alt, p.start.az) : station.h; }
   }
@@ -3340,6 +3616,7 @@ function goalName(g) {
     case "b": return bod[g.i].n;
     case "n": return MOONS[g.i].n;
     case "l": return LUNA[g.i][0];
+    case "o": return lands[g.i].name;
     case "k": return minors[g.i].el[0];
     case "z": return "Space Station";
   }
@@ -3352,7 +3629,7 @@ function drawGuide() {
   if (!h) { $("guideTxt").textContent = goalName(goal) + " isn't shown right now"; gl.hidden = false; return; }
   const aa = altaz(h), name = goalName(goal);
   const sep = Math.acos(Math.max(-1, Math.min(1, dot(norm(h), F)))) / D;
-  const zp = goalPass(), wait = zp && !passOn(zp) ? hm(zp.start.t) : "";
+  const zp = goalPass(), wait = zp && !passOn(zp) ? hm(zp.start.t) : landAway(goal) && comesRound(lands[goal.i]) ? facesTxt(facing(goal.i), goal.i) : "";
   proj(h[0], h[1], h[2]); const far = V.mode === "point" && gotOri || !(onScreen(0) && P.c > 0);
   const txt = [name, wait, far && `${sep < 1 ? sep.toFixed(1) : Math.round(sep)}°`, aa.alt < 0 && "below horizon"].filter(Boolean).join(" · ");
   if ($("guideTxt").textContent !== txt) $("guideTxt").textContent = txt;
@@ -3406,21 +3683,26 @@ function moonRoom() {
   const box = (id) => { const e = $(id); return e.hidden ? null : e.getBoundingClientRect(); }, a = barEnd + 56, c = Math.min(...["card", "timeBar"].map((id) => (box(id) || { top: H - 20 }).top));
   lift = cy - (a + c) / 2 + 3; return Math.max(60, Math.min((c - a) / 2 - 11, W / 2 - 68));
 }
+// the zoom at which the Moon or a planet, with its rings, fills that room
+const nearFov = (i) => { const n = bod[i].n; return Math.min(W, H) * WIKI[n].r * (n === "Saturn" ? RING_OUT : 1) / (bod[i].dist * AU_KM) / D / moonRoom(); };
+const isNear = (o) => !!o && (o.t === "b" || o.t === "o") && hostOf(o).i > 0 && bod[hostOf(o).i].disc > DISC && !!findCand(hostOf(o));
 function aim(o, fov) { const a = altaz(goalH(o)); return { az: a.az, alt: Math.max(-89, Math.min(89, a.alt - lift * fov / Math.min(W, H))) }; }
 function turnTo(g, near) {
   const h = goalH(g); if (!h || !byHand()) return;
+  if (g.t === "o") { // a place on a planet: the whole planet, or closer in when it is small
+    const f = lands[g.i], i = f.k, small = !landAway(g) && !f.ring && !f.belt && f.wide && f.wide / WIKI[f.p].r < 0.1; near = nearFov(i); if (small) near /= 3; else g = landHost(g.i); if (small) lift = 0;
+  } else { lift = 0; if (g.t === "b" && g.i && !near) near = nearFov(g.i); }
   const was = Math.max(g.t === "c" ? 55 : 30, Math.min(75, zoomed || V.fov)), mag = g.t === "m" ? MES[g.i][3] : g.t === "d" && DS[g.i][2] !== "BH" ? dMag(DS[g.i]) : 0;
-  const shows = g.t === "n" ? 0.5 : g.t === "l" ? (LUNA[g.i][5] > 250 ? 0.6 : 0.3) : g.t === "k" && !cometShown(minors[g.i]) ? 25 : mag ? 66 / Math.pow(2, (mag - 3 - skyHere().star) / 1.4) : 90; // see dsoLimit
-  lift = 0; if (g.t === "b" && g.i === 1 && !near) near = Math.min(W, H) * WIKI.Moon.r / (bod[1].dist * AU_KM) / D / moonRoom();
-  const fov = Math.max(0.3, Math.min(near || was, shows)), to = aim(g, fov);
+  const shows = g.t === "n" ? 0.5 : g.t === "l" ? (LUNA[g.i][5] > 250 ? 0.6 : 0.3) : g.t === "o" ? near : g.t === "k" && !cometShown(minors[g.i]) ? 25 : mag ? 66 / Math.pow(2, (mag - 3 - skyHere().star) / 1.4) : 90; // see dsoLimit
+  const fov = Math.max(near ? 0 : 0.3, Math.min(near || was, shows)), to = aim(g, fov);
   zoomed = fov < was ? was : null; lock = { t: g.t, i: g.i };
-  fly = { t0: 0, az: V.az, alt: V.alt, fov: V.fov, dAz: wrap180(to.az - V.az), dAlt: to.alt - V.alt, z: Math.log(fov / V.fov) };
+  fly = { t0: 0, az: V.az, alt: V.alt, fov: V.fov, dAz: wrap180(to.az - V.az), dAlt: to.alt - V.alt, z: Math.log(fov / V.fov) }; fly.deep = Math.abs(fly.z) > 5;
   if (still.matches) stepFly(Infinity);
 }
 function stepFly(now) { // once a frame. The map arrives before the zoom does, so the object doesn't slip out of view
   if (!fly) return; if (!byHand()) { fly = null; return; }
-  if (!fly.t0) fly.t0 = now; const x = still.matches ? 1 : Math.min(1, (now - fly.t0) / 700), ease = (p) => 1 - Math.pow(1 - Math.min(1, p), 3);
-  V.az = (fly.az + fly.dAz * ease(x * 1.4) + 720) % 360; V.alt = fly.alt + fly.dAlt * ease(x * 1.4); V.fov = fly.fov * Math.exp(fly.z * x * x * (3 - 2 * x));
+  if (!fly.t0) fly.t0 = now; const x = still.matches ? 1 : Math.min(1, (now - fly.t0) / (fly.deep ? 1600 : 700)), ease = (p) => 1 - Math.pow(1 - Math.min(1, p), 3), turn = ease(x * (fly.deep ? 2 : 1.4)), y = fly.deep && fly.z < 0 ? Math.max(0, (x - 0.2) / 0.8) : x;
+  V.az = (fly.az + fly.dAz * turn + 720) % 360; V.alt = fly.alt + fly.dAlt * turn; V.fov = fly.fov * Math.exp(fly.z * y * y * (3 - 2 * y));
   dirty = true; if (x === 1) { fly = null; keepLock(); } // the sky may have moved on the way
 }
 function keepLock() { // after the sky has moved
@@ -3428,6 +3710,14 @@ function keepLock() { // after the sky has moved
   const to = aim(lock, V.fov); V.az = to.az; V.alt = to.alt;
 }
 $("guideStop").onclick = () => { goal = walk = null; dirty = true; updateCard(true); };
+// the button on the card: up close, and back to the sky. From Point mode it goes to Drag mode for the close-up and back again
+let fromPoint = false;
+$("nearBtn").onclick = () => {
+  const o = pinned || target; if (!o) return; const b = hostOf(o);
+  if (isNear(o)) { if (fromPoint) { const cam = fromPoint === "cam"; return enterPoint().then(() => { if (cam && V.mode === "point") startCam(); }); } pinned = b; turnTo(b, 60); }
+  else { const p = !byHand() && (camOn ? "cam" : true); if (p) setMode("drag"); fromPoint = p; setGoal({ t: o.t, i: o.i }); }
+  dirty = true; updateCard(true);
+};
 $("goBtn").onclick = () => { const o = pinned || target; if (o) setGoal({ t: o.t, i: o.i }); };
 
 /* ---------- photo: fetched from Wikipedia when the photo button is tapped ---------- */
@@ -3439,6 +3729,7 @@ function photoTitles(o) {
   switch (o.t) {
     case "b": { const n = bod[o.i].n; return [n === "Mercury" ? "Mercury (planet)" : n]; }
     case "n": { const n = MOONS[o.i].n; return [n + " (moon)", n]; }
+    case "o": return [lands[o.i].page];
     case "l": { const f = LUNA[o.i]; return f[2] === "Crater" ? [f[0] + " (lunar crater)", f[0] + " (crater)"] : [f[1] || f[0]]; }
     case "k": { const n = minors[o.i].el[0]; return minors[o.i].el.comet ? uniq([n.replace(/-/g, "–"), n, /^\d+P\//.test(n) ? "Comet " + n.replace(/^\d+P\//, "").replace(/-/g, "–") : n.replace(/ \(.*/, "")]) : [MINOR_WIKI[n] || n]; }
     case "m": { const m = MES[o.i]; return uniq(["Messier " + m[0].slice(1), m[1]]); }
@@ -3515,6 +3806,7 @@ function buildFind() {
   MOONS.forEach((m, i) => add(m.n, "Moon of " + m.p, "n", i));
   const moonside = (known) => LUNA.forEach((f, i) => { if (!f[7] === !known) add(f[0], f[2] + " on the Moon", "l", i, [f[1]], known ? 0 : 12); });
   moonside(true);
+  lands.forEach((f, i) => add(f.name, f.ring ? f.kind + (f.kind === "Ring" ? " of " : " in the rings of ") + f.p : f.kind + " on " + f.p, "o", i, [f.other, f.p === "Mars" && f.name === "Solis Lacus" && "Eye of Mars"], f.known ? 0 : 12));
   for (let i = 0; i < NS; i++) { const n = NAMES[i]; if (n && (n[0] || n[1])) add(n[0] || n[1], "Star" + (n[0] && n[1] ? " · " + n[1] : ""), "s", i, [n[1], spellGreek(n[1])]); if (n && n[0]) everyday(n[0], "s", i, n[0]); }
   MES.forEach((m, i) => { const mi = MINFO[m[0]] || []; everyday(m[0], "m", i, mesName(m)); add(mesName(m), "Messier " + m[0], "m", i, [m[0], m[6], mi[0], ...(mi[6] || [])]); });
   DS.forEach((o, i) => everyday(o[2] === "BH" ? "SgrA" : o[0], "d", i, o[1] || o[0]));
@@ -4583,6 +4875,7 @@ function saveCalendar(list) {
 S.noticed = Array.isArray(S.noticed) ? S.noticed.filter((k) => typeof k === "string" && Date.parse(k.slice(0, 10)) > Date.now() - 10 * 864e5) : [];
 let noticeKey = "";
 function showNotice() {
+  if (goal) return; // its place is taken
   const now = Date.now(), box = $("notice"), key = [Math.floor(now / 36e5), S.lat, S.lon, S.sky].join(); if (key === noticeKey) return; noticeKey = key; box.hidden = true;
   const night = noonBefore(now), days = (e) => Math.round((noonBefore(e.at) - night) / 864e5), day = (e) => Math.round((utcToWall(e.at) - utcToWall(now)) / 864e5 + (utcToWall(now) % 864e5 - utcToWall(e.at) % 864e5) / 864e5);
   const id = (e) => new Date(utcToWall(e.at)).toISOString().slice(0, 10) + (days(e) < 1 || day(e) < 1 ? " today " : " ") + e.title, hour = (ms) => new Date(utcToWall(ms)).getUTCHours();
@@ -4701,7 +4994,7 @@ setInterval(() => {
 }, 5000);
 function loop(t) {
   requestAnimationFrame(loop); // first, so an error in one frame can't freeze the map
-  t = t || performance.now(); stepOri(t); stepStation(t); stepTime(t); stepFly(t);
+  t = t || performance.now(); stepOri(t); stepStation(t); stepTime(t); stepFly(t); stepZoom(t);
   if (dirty) { dirty = false; draw(); cardDirty = true; }
   if (cardDirty) updateCard();
 }

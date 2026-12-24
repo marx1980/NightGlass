@@ -8,6 +8,8 @@ Tap Tonight for the Moon, planets, clusters, nebulae and galaxies worth looking 
 
 Choose the Moon, or zoom in on it, and it shows its real surface, turned and lit as it is at that moment from your place, with the shadows in the craters. The seas, craters and mountains are named; those that stand out just then are in amber and on the Moon's card. They stand out where the Sun is low and shadows are long, and around full Moon it is the craters with bright rays. Tap a name for its size, its depth and when it stands out most, or look it up in Find, also by its Latin name.
 
+Choose a planet and it fills the screen, turned, tilted and lit as it is at that moment: the phases of Mercury and Venus, the dark plains and polar caps of Mars, the clouds of Jupiter with its moons and their shadows passing over them, and Saturn's rings at their present tilt. Venus, Uranus and Neptune show no features, as in a telescope. 48 places are named, such as the Great Red Spot, Olympus Mons and the gaps in Saturn's rings, with the time when they next face us. The magnifier on the card goes from the sky to the close-up and back.
+
 Comets are on the map with their tail pointing away from the Sun, as in the sky. The app knows the orbits of those that get bright enough for a small telescope within about a year. They are in Find, and under Tonight when they are up and bright enough for your sky. How bright a comet gets is always an estimate.
 
 The bar at the top of Tonight shows the cloud cover hour by hour, with the clear hours of the night in words, the temperature and the wind. The longer a grey bar, the more of the sky is covered; fog counts as full cover. The forecast reaches a week ahead: change the date and Tonight shows that night.
@@ -38,6 +40,7 @@ Once opened, it also works without a connection; only the photos need one, the c
 - `lib/`: astronomy-engine 2.1.19 (MIT) and satellite.js 6.0.2 (MIT), bundled into the page
 - `figures/`: drawings of the constellations by Johan Meuris for Stellarium (Free Art License, see `figures/README.md`); loaded when figures are shown
 - `moon/`: brightness and slopes of the Moon's near side; loaded the first time the Moon is seen close up
+- `planets/`: maps of Mercury, Mars, Jupiter, Saturn and Pluto; loaded the first time one is seen close up
 - `fonts/`: Barlow Semi Condensed and Instrument Serif (SIL Open Font License)
 - `sw.js`: keeps a copy of the page on the phone for offline use
 - `tools/build.sh`: rebuilds `index.html` and `dist/page.html`
@@ -48,6 +51,7 @@ Once opened, it also works without a connection; only the photos need one, the c
 - `tools/mkmilky.py`: rebuilds `data/milky.js` (the glow of the Milky Way) from d3-celestial's `mw.json`
 - `tools/mkfigures.py`: copies the drawings to `figures/` and writes `data/figures.json`, which pins each of them to three stars
 - `tools/mkmoon.py`: rebuilds `moon/` and `data/moon.json` (names on the Moon) from NASA's and USGS's maps
+- `tools/mkplanets.py`: rebuilds `planets/` from USGS's and NASA's maps
 - `tools/mkwmm.mjs`: packs the World Magnetic Model into `data/wmm.json`
 - `UPDATING.md`: the Wikipedia refresh procedure (yearly full refresh, quarterly moon counts)
 
@@ -74,5 +78,7 @@ Once opened, it also works without a connection; only the photos need one, the c
 - Weather: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), free for non-commercial use only: with ads or paid features the app would need their paid plan. The app asks it for your place rounded to 0.1° (about 10 km) when you open Tonight, at most once an hour
 - Comets: orbits and brightness from the [COBS Comet Observation Database](https://cobs.si/) (CC BY-NC-SA 4.0, non-commercial), twice a day; `comets.json` is a selection from it. The formula for the brightness is made less steep closer to the Sun than the comet is now
 - The Moon's surface: brightness from the Clementine UVVIS mosaic, heights from the laser altimeter LOLA on Lunar Reconnaissance Orbiter (NASA, processed by USGS), names from the IAU's Gazetteer of Planetary Nomenclature (USGS); all public domain. Crater depths are measured in the height map, from the rim to the floor. The Moon's turning comes from astronomy-engine and agrees with NASA's DE421 orientation data within 0.2 arcseconds as seen from Earth
+- The planets' surfaces: Mercury from MESSENGER, Mars from the Viking orbiters and Pluto from New Horizons (NASA, mosaics by USGS), Jupiter from Cassini (NASA/JPL/Space Science Institute, PIA07782), all public domain; Saturn by [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0, scaled down). Places on Mars, Mercury and Pluto: Gazetteer of Planetary Nomenclature (USGS, public domain)
+- How the planets are turned: astronomy-engine, which agrees with Meeus's formulas to within 0.4° for Mars, Jupiter and Saturn. Jupiter's clouds turn with the Great Red Spot, whose longitude and drift are from [Sky & Telescope](https://skyandtelescope.org/observing/interactive-sky-watching-tools/transit-times-of-jupiters-great-red-spot/); the times when it faces us can be a quarter of an hour off, more as the value gets older (see `UPDATING.md`)
 - True north: World Magnetic Model 2025 by NOAA and the British Geological Survey (public domain), valid to the end of 2029
 - Cities and time zones: city-timezones
