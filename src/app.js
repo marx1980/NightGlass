@@ -1898,33 +1898,67 @@ const GREEK = { α: "alpha", β: "beta", γ: "gamma", δ: "delta", ε: "epsilon"
 const spellGreek = (d) => { const m = /^([α-ω])\d* (.+)$/.exec(d || ""); return m && GREEK[m[1]] ? GREEK[m[1]] + " " + m[2] : ""; }; // "α1 Centauri" -> "alpha Centauri"
 // "Messier 31", "M 31", "NGC7000" and "C 14" the way the catalogues write them
 const catQuery = (q) => q.replace(/^(?:messier|m)\s*(\d+)$/, "m$1").replace(/^(ngc|ic)\s*(\d+)/, "$1 $2").replace(/^(?:caldwell|c)\s*(\d+)$/, "caldwell $1");
+// everyday names, by what they lead to: a constellation, a star, a planet or a catalogue number; the best known first
+const EVERYDAY = {
+  UMa: ["Big Dipper", "Plough", "Plow", "Big Bear"], UMi: ["Little Dipper"], Cyg: ["Northern Cross"], Sgr: ["Teapot"], Peg: ["Great Square of Pegasus", "Square of Pegasus"], Leo: ["Sickle"], Her: ["Keystone"],
+  Psc: ["Circlet"], Aqr: ["Water Jar"], Boo: ["Kite"], Sco: ["Scorpio", "Fish Hook"], Ori: ["Saucepan"], Del: ["Job's Coffin"], Cas: ["W of Cassiopeia"],
+  Alnilam: ["Orion's Belt", "Belt of Orion", "Three Kings", "Three Sisters"], Polaris: ["North Star", "Pole Star", "Polar Star", "Northern Star"], Sirius: ["Dog Star", "Brightest Star"], Vega: ["Summer Triangle"],
+  Betelgeuse: ["Winter Triangle", "Winter Hexagon", "Beetlejuice"], Arcturus: ["Spring Triangle"], Aldebaran: ["Eye of the Bull"], Antares: ["Heart of the Scorpion"], Algol: ["Demon Star"], Mizar: ["Horse and Rider"], Dubhe: ["Pointers"], Aspidiske: ["False Cross"],
+  Venus: ["Evening Star", "Morning Star"], Mars: ["Red Planet"], Saturn: ["Ringed Planet"], Sun: ["Sol"], Moon: ["Luna"],
+  M42: ["Orion's Sword", "Sword of Orion", "Great Orion Nebula"], M45: ["Seven Sisters"], M31: ["Great Andromeda Nebula"], M16: ["Pillars of Creation"], "ESO056-115": ["LMC", "Magellanic Clouds"], "NGC 292": ["SMC"], Cl399: ["Coathanger"], SgrA: ["Milky Way", "Centre of the Milky Way", "Center of the Milky Way"],
+};
 function buildFind() {
   // ids: other names that count as an exact match ("M1", "NGC 1952", "Alpha Centauri")
-  const out = [], add = (name, sub, t, i, ids = []) => {
+  const out = [], add = (name, sub, t, i, ids = [], after = 0) => {
     if (!name) return;
-    const f = ids.filter(Boolean).map(fold); out.push({ name, sub, t, i, n: fold(name), ids: f, k: [fold(name), ...f].join(" ") });
-  };
-  CONS.forEach((c, i) => add(c[1], "Constellation", "c", i, [c[0], SKY.full[c[0]]]));
+    const f = ids.filter(Boolean).map(fold); out.push({ name, sub, t, i, n: fold(name), ids: f, k: [fold(name), ...f].join(" "), w: fold(sub), len: name.length + after });
+  }, everyday = (key, t, i, name) => (EVERYDAY[key] || []).forEach((x, nth) => add(x, name, t, i, [], nth * 20));
+  CONS.forEach((c, i) => { add(c[1], "Constellation · " + MEANING[c[0]], "c", i, [c[0], SKY.full[c[0]], MEANING[c[0]].replace(/^The /, "")]); everyday(c[0], "c", i, c[1]); });
+  bod.forEach((b, i) => everyday(b.n, "b", i, b.n));
   bod.forEach((b, i) => add(b.n, b.n === "Sun" || b.n === "Moon" ? "Sky" : b.n === "Pluto" ? "Dwarf planet" : "Planet", "b", i));
   minors.forEach((m, i) => (m.el.comet ? add(m.el[0], "Comet", "k", i, [m.el[0].replace(/^[^/]*\/|.*\(|\)$/g, ""), "Comet " + m.el[0].replace(/^[^/]*\/|.*\(|\)$/g, "")]) : add(m.el[0], "Dwarf planet or asteroid", "k", i)));
   add("Space Station", "Satellite", "z", 0, ["ISS", "International Space Station"]);
   MOONS.forEach((m, i) => add(m.n, "Moon of " + m.p, "n", i));
-  for (let i = 0; i < NS; i++) { const n = NAMES[i]; if (n && (n[0] || n[1])) add(n[0] || n[1], "Star" + (n[0] && n[1] ? " · " + n[1] : ""), "s", i, [n[1], spellGreek(n[1])]); }
-  MES.forEach((m, i) => { const mi = MINFO[m[0]] || []; add(mesName(m), "Messier " + m[0], "m", i, [m[0], m[6], mi[0], ...(mi[6] || [])]); });
+  for (let i = 0; i < NS; i++) { const n = NAMES[i]; if (n && (n[0] || n[1])) add(n[0] || n[1], "Star" + (n[0] && n[1] ? " · " + n[1] : ""), "s", i, [n[1], spellGreek(n[1])]); if (n && n[0]) everyday(n[0], "s", i, n[0]); }
+  MES.forEach((m, i) => { const mi = MINFO[m[0]] || []; everyday(m[0], "m", i, mesName(m)); add(mesName(m), "Messier " + m[0], "m", i, [m[0], m[6], mi[0], ...(mi[6] || [])]); });
+  DS.forEach((o, i) => everyday(o[2] === "BH" ? "SgrA" : o[0], "d", i, o[1] || o[0]));
   DS.forEach((o, i) => add(o[1] || o[0], "Deep-sky · " + (DTYPE[o[2]] || o[2]), "d", i, [o[0], o[14] && "Caldwell " + o[14], o[2] === "BH" && "black hole galactic centre center milky way supermassive"]));
   DF.forEach((o, i) => add(o.name, "Deep field", "f", i));
   return out;
 }
+// typing mistakes between q and the beginning of s: letters missing, added, wrong or swapped. Returns [mistakes, letters of s left over]
+function typos(q, s) {
+  let a = [], b = Array.from({ length: s.length + 1 }, (_, j) => j), c;
+  for (let i = 1; i <= q.length; i++) {
+    c = [i];
+    for (let j = 1; j <= s.length; j++) {
+      c[j] = Math.min(b[j] + 1, c[j - 1] + 1, b[j - 1] + (q[i - 1] === s[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && q[i - 1] === s[j - 2] && q[i - 2] === s[j - 1]) c[j] = Math.min(c[j], a[j - 2] + 1);
+    }
+    a = b; b = c;
+  }
+  let at = s.length; for (let j = s.length; j >= 0; j--) if (b[j] < b[at]) at = j;
+  return [b[at], s.length - at];
+}
 function findMatches(q) {
   if (!FIND) FIND = buildFind();
-  const qn = catQuery(fold(q).trim().replace(/\s+/g, " ")); if (qn.length < 1) return [];
-  const sc2 = [];
+  const qn = catQuery(fold(q).trim().replace(/\s+/g, " ").replace(/^the (?=.)/, "")); if (qn.length < 1) return [];
+  const words = qn.split(" "), hits = [];
+  // rank: 0 the name, 1 its beginning, 1.5 a word in it, 2 the beginning of one, 3 all the words in any order, 4 letters within a word. Names with typing mistakes come between
   for (const e of FIND) {
-    const s = e.n === qn || e.ids.includes(qn) ? 0 : e.n.startsWith(qn) ? 1 : (" " + e.k).includes(" " + qn) ? 2 : e.k.includes(qn) ? 3 : -1;
-    if (s >= 0) sc2.push([s, e]);
+    const s = e.n === qn || e.ids.includes(qn) ? 0 : e.n.startsWith(qn) ? 1 : (" " + e.k + " ").includes(" " + qn + " ") ? 1.5 : (" " + e.k).includes(" " + qn) ? 2 : words.every((w) => (" " + e.k + " " + e.w).includes(" " + w)) ? 3 : e.k.includes(qn) ? 4 : -1;
+    if (s >= 0) hits.push([s, s && s !== 3 ? e.len : 0, e]);
   }
-  sc2.sort((a, b) => a[0] - b[0] || (a[0] ? a[1].name.length - b[1].name.length : 0)); // exact matches stay in list order, stars brightest first
-  return sc2.slice(0, 10).map((x) => x[1]);
+  if (qn.length > 2 && !/\d/.test(qn) && !hits.some((h) => h[0] < 3)) {
+    let most = qn.length < 6 ? 1 : qn.length < 10 ? 2 : 3; const near = [];
+    for (const e of FIND) for (const id of [e.n, ...e.ids]) for (let k = 0; k >= 0; k = id.indexOf(" ", k) + 1 || -1) {
+      const s = id.slice(k, k + qn.length + most); if (/\d/.test(s) || s.length < qn.length - most) continue;
+      const [d, rest] = typos(qn, s); if (d <= most) { most = d; near.push([d, rest + id.length - k - s.length, e]); }
+    }
+    for (const [d, rest, e] of near) if (d === most) hits.push([d === 1 && !rest ? 2.5 : 3.5, rest, e]);
+  }
+  hits.sort((a, b) => a[0] - b[0] || a[1] - b[1]); // otherwise in list order, stars brightest first
+  const seen = new Set(); return hits.filter(([, , e]) => !seen.has(e.t + e.i) && seen.add(e.t + e.i)).slice(0, 10).map((h) => h[2]);
 }
 function renderFind() {
   const q = $("findInput").value, ul = $("findResults"), r = findMatches(q);
