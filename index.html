@@ -144,6 +144,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
 }
 .sheet h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 28px; }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+div.f { display: grid; gap: 6px; }
 label.f { display: grid; gap: 5px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
 label.f input[type=text], label.f input[type=number], label.f input[type=date], label.f input[type=time] {
   font: inherit; font-size: 16px; letter-spacing: 0; text-transform: none; color: var(--ink);
@@ -162,6 +163,9 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .sheet { touch-action: pan-y; overscroll-behavior: contain; }
 .cur { margin: -6px 0 0; color: var(--dim); font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.placerow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.placerow b { font-size: 17px; font-weight: 600; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }
+.placerow .btn { flex: none; }
 .sub { margin: 4px 0 0; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
 .results { list-style: none; margin: -8px 0 0; padding: 0; display: grid; gap: 2px; }
 .results:empty { display: none; }
@@ -413,6 +417,28 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
   </form>
 </div>
 
+<!-- first visit -->
+<div class="scrim" id="firstScrim" hidden>
+  <form class="sheet" id="firstForm" autocomplete="off">
+    <h2>NightGlass</h2>
+    <div class="f">Your place
+      <div class="placerow"><b id="firstPlace"></b><button type="button" class="btn" id="firstGeo">Use my location</button></div>
+    </div>
+    <label class="f"><input type="text" id="firstSearch" aria-label="Search cities" placeholder="Search cities" enterkeyhint="search"></label>
+    <ul class="results" id="firstResults"></ul>
+    <p class="note" id="firstNone" hidden>No city by that name.</p>
+    <div class="f">Your sky
+      <div class="seg seg-wide four">
+        <button type="button" data-sky="city">City</button>
+        <button type="button" data-sky="suburb">Suburb</button>
+        <button type="button" data-sky="country">Country</button>
+        <button type="button" data-sky="dark">Dark</button>
+      </div>
+    </div>
+    <button type="button" class="btn primary" id="firstGo">Start</button>
+  </form>
+</div>
+
 <!-- location -->
 <div class="scrim" id="locScrim" hidden>
   <form class="sheet" id="locForm" autocomplete="off">
@@ -472,7 +498,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
       <label><input type="checkbox" id="fMilky"> Milky Way</label>
     </div>
     <div class="f">Your sky
-      <div class="seg seg-wide four" id="skySeg">
+      <div class="seg seg-wide four">
         <button type="button" data-sky="city">City</button>
         <button type="button" data-sky="suburb">Suburb</button>
         <button type="button" data-sky="country">Country</button>
@@ -1488,13 +1514,14 @@ function tzFor(lat, lon) {
 /* ---------- settings ---------- */
 const S = Object.assign({ lines: true, labels: true, milky: true, figures: true, red: false, camFov: null, sky: "dark" }, load());
 function load() { try { return JSON.parse(localStorage.getItem("nightglass") || "{}"); } catch (e) { return {}; } }
-function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved, noticed: S.noticed, plans: S.plans, gear: S.gear, planFrom: S.planFrom, planTo: S.planTo })); } catch (e) {} }
+function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved, noticed: S.noticed, ask: S.ask, plans: S.plans, gear: S.gear, planFrom: S.planFrom, planTo: S.planTo })); } catch (e) {} }
 function setCity(c) { S.lat = c[3]; S.lon = c[4]; S.place = c[0]; S.country = c[1]; S.tz = usableTz(TZS[c[5]]) || tzFor(c[3], c[4]); }
 if (!(typeof S.lat === "number" && isFinite(S.lat) && typeof S.lon === "number" && isFinite(S.lon))) {
   // first visit: start in the biggest city of the browser's own time zone
   let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
   let c = CROWS.find((r) => TZS[r[5]] === tz);
   if (!c && tz) { const z = canonTz(tz), same = TZS.map((t) => canonTz(t) === z); c = CROWS.find((r) => same[r[5]]); }
+  S.ask = true; // until the place and the sky are chosen
   if (c) setCity(c); else Object.assign(S, { lat: 51.478, lon: 0, place: "Greenwich", country: "United Kingdom", tz: "Europe/London" });
 }
 if (!S.tz || !validTz(S.tz)) S.tz = tzFor(S.lat, S.lon);
@@ -3056,14 +3083,14 @@ $("redBtn").onclick = () => { S.red = !S.red; applyRed(); save(); };
 
 /* ---------- sheets ---------- */
 const openS = (id) => { document.querySelectorAll(".scrim").forEach((s) => (s.hidden = s.id !== id)); };
-const closeS = (id) => { $(id).hidden = true; };
+const closeS = (id) => { $(id).hidden = true; if (id === "firstScrim") { S.ask = false; save(); } };
 document.querySelectorAll(".scrim").forEach((s) => {
   // close on click, not on pointerdown: otherwise the same tap also presses the button behind the sheet
   let down = null; s.addEventListener("pointerdown", (e) => (down = e.target));
   s.addEventListener("click", (e) => { if (e.target === s && down === s) closeS(s.id); });
 });
 document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => closeS(b.closest(".scrim").id)));
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll(".scrim").forEach((s) => (s.hidden = true)); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll(".scrim:not([hidden])").forEach((s) => closeS(s.id)); });
 document.querySelectorAll(".sheet").forEach((f) => f.addEventListener("submit", (e) => e.preventDefault()));
 const fine = window.matchMedia && matchMedia("(pointer: fine)").matches;
 
@@ -3316,10 +3343,10 @@ function search(q) {
   out.sort((a, b) => a[0] - b[0] || a[1] - b[1]); // rows are already in population order
   return out.slice(0, 8).map((x) => x[1]);
 }
-function renderResults() {
-  const q = $("fSearch").value, ul = $("results"), r = search(q);
+function cityList(q, ul, none, pick) {
+  const r = search(q);
   ul.textContent = "";
-  $("noRes").hidden = !(q.trim().length >= 2 && !r.length);
+  none.hidden = !(q.trim().length >= 2 && !r.length);
   for (const i of r) {
     const c = CROWS[i], li = document.createElement("li"), b = document.createElement("button");
     const nb = document.createElement("b"), sp = document.createElement("span");
@@ -3327,12 +3354,13 @@ function renderResults() {
     nb.textContent = c[0];
     const region = c[2] && !CN[i][2].includes(CN[i][0]) ? c[2] : "";
     sp.textContent = [region, c[1]].filter(Boolean).join(", ");
-    b.append(nb, sp); b.onclick = () => { setCity(c); applyPlace(); };
+    b.append(nb, sp); b.onclick = () => { setCity(c); pick(); };
     li.append(b); ul.append(li);
   }
 }
+const renderResults = () => cityList($("fSearch").value, $("results"), $("noRes"), applyPlace);
 $("fSearch").oninput = renderResults;
-$("fSearch").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const b = $("results").querySelector("button"); if (b) b.click(); } });
+for (const [box, list] of [["fSearch", "results"], ["firstSearch", "firstResults"]]) $(box).addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const b = $(list).querySelector("button"); if (b) b.click(); } });
 ["fLat", "fLon"].forEach((id) => $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("coordBtn").click(); } }));
 $("coordBtn").onclick = () => {
   const la = parseFloat($("fLat").value), lo = parseFloat($("fLon").value);
@@ -3341,21 +3369,43 @@ $("coordBtn").onclick = () => {
   S.lat = la; S.lon = lo; S.place = ""; S.country = ""; S.tz = tzFor(la, lo);
   applyPlace();
 };
-$("geoBtn").onclick = () => {
-  const fail = () => { $("geoBtn").textContent = "Use my location"; toast("Your browser didn't share a location here. Search for a city or enter coordinates instead."); };
+function locate(btn, done) {
+  const fail = () => { btn.textContent = "Use my location"; toast("Your browser didn't share a location. Search for a city instead."); };
   if (!navigator.geolocation) return fail();
-  $("geoBtn").textContent = "Finding you…";
+  btn.textContent = "Finding you…";
   try {
     navigator.geolocation.getCurrentPosition((p) => {
-      $("geoBtn").textContent = "Use my location";
+      btn.textContent = "Use my location";
       let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
       S.lat = +p.coords.latitude.toFixed(4); S.lon = +p.coords.longitude.toFixed(4);
       S.place = MY_PLACE; S.country = ""; S.tz = tz && validTz(tz) ? tz : tzFor(S.lat, S.lon);
-      applyPlace();
+      done();
     }, fail, { timeout: 8000, maximumAge: 600000 });
   } catch (e) { fail(); }
-};
+}
+$("geoBtn").onclick = () => locate($("geoBtn"), applyPlace);
 $("placeBtn").onclick = openLoc;
+
+/* first visit: place and sky, each with a guess to start from */
+// how much the lights of the towns around brighten the natural sky overhead, as a multiple of it (Walker's law)
+function guessSky(lat, lon) {
+  let glow = 0;
+  for (const c of CROWS) {
+    const y = (c[3] - lat) * 111.2, x = (((c[4] - lon + 540) % 360) - 180) * 111.2 * Math.cos(lat * D), d = Math.hypot(x, y);
+    if (d < 250) glow += 0.01 * c[6] * Math.pow(Math.max(d, 5, 0.08 * Math.pow(c[6], 0.35)), -2.5); // inside a town: as at its edge
+  }
+  return glow > 10 ? "city" : glow > 1.5 ? "suburb" : glow > 0.25 ? "country" : "dark";
+}
+let skyChosen = false;
+function firstPlace() {
+  applyPlace(); if (!skyChosen) setSky(guessSky(S.lat, S.lon));
+  $("firstPlace").textContent = [S.place, S.country].filter(Boolean).join(", "); $("firstSearch").value = ""; firstResults();
+}
+const firstResults = () => cityList($("firstSearch").value, $("firstResults"), $("firstNone"), firstPlace);
+$("firstSearch").oninput = firstResults;
+$("firstGeo").onclick = () => locate($("firstGeo"), firstPlace);
+$("firstForm").addEventListener("click", (e) => { if (e.target.dataset.sky) skyChosen = true; });
+$("firstGo").onclick = () => closeS("firstScrim");
 
 /* time */
 const timeBar = { open: false, id: null, x: 0, v: 0, to: null, last: 0 }; // v: speed in pixels a millisecond; to: the moment to show next
@@ -4306,8 +4356,8 @@ $("setBtn").onclick = () => { $("fLines").checked = S.lines; $("fLabels").checke
 $("fFigures").onchange = () => { S.figures = $("fFigures").checked; save(); dirty = true; };
 $("fMilky").onchange = () => { S.milky = $("fMilky").checked; save(); dirty = true; };
 $("fLines").onchange = () => { S.lines = $("fLines").checked; save(); dirty = true; };
-function setSky(k) { S.sky = k; save(); dirty = true; document.querySelectorAll("#skySeg button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.sky === k)); }
-document.querySelectorAll("#skySeg button").forEach((x) => (x.onclick = () => setSky(x.dataset.sky)));
+function setSky(k) { S.sky = k; save(); dirty = true; document.querySelectorAll("[data-sky]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.sky === k)); }
+document.querySelectorAll("[data-sky]").forEach((x) => (x.onclick = () => setSky(x.dataset.sky)));
 setSky(S.sky);
 $("fLabels").onchange = () => { S.labels = $("fLabels").checked; save(); dirty = true; };
 
@@ -4332,12 +4382,14 @@ function stepStation(now) {
 }
 window.addEventListener("resize", resize);
 resize(); applyRed(); updateSky(); fmtClock(); setCardMode(S.cardMode); cardT = -1e9; // the first card came before the first drawing
+if (S.ask) { firstPlace(); openS("firstScrim"); }
 if (window.DeviceOrientationEvent && window.matchMedia && matchMedia("(pointer: coarse)").matches) {
   if (MOTION_NEEDS_TAP) {
     // iOS: show Point as chosen, and ask for motion access on the first tap anywhere
     setMode("point");
     const stopAsking = () => { document.removeEventListener("click", first, true); document.removeEventListener("touchend", first, true); };
     const first = (e) => {
+      if (S.ask && e.target.id !== "firstGo" && e.target.id !== "firstScrim") return; // first the place and the sky
       stopAsking();
       if (e.target.closest && e.target.closest("#modeDrag")) return;
       if (V.mode === "point" && motionOK === null) enterPoint(true);
@@ -4347,7 +4399,7 @@ if (window.DeviceOrientationEvent && window.matchMedia && matchMedia("(pointer: 
     DeviceOrientationEvent.requestPermission().then((r) => r === "granted", () => false).then((ok) => {
       if (motionOK !== null || motionAsk) return;
       if (ok) { stopAsking(); motionOK = true; if (V.mode === "point") enterPoint(false); }
-      else if (V.mode === "point") toast("Tap anywhere to let the map follow your phone.");
+      else if (V.mode === "point" && !S.ask) toast("Tap anywhere to let the map follow your phone.");
     });
   } else enterPoint(false);
 }

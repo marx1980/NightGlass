@@ -117,6 +117,28 @@
   </form>
 </div>
 
+<!-- first visit -->
+<div class="scrim" id="firstScrim" hidden>
+  <form class="sheet" id="firstForm" autocomplete="off">
+    <h2>NightGlass</h2>
+    <div class="f">Your place
+      <div class="placerow"><b id="firstPlace"></b><button type="button" class="btn" id="firstGeo">Use my location</button></div>
+    </div>
+    <label class="f"><input type="text" id="firstSearch" aria-label="Search cities" placeholder="Search cities" enterkeyhint="search"></label>
+    <ul class="results" id="firstResults"></ul>
+    <p class="note" id="firstNone" hidden>No city by that name.</p>
+    <div class="f">Your sky
+      <div class="seg seg-wide four">
+        <button type="button" data-sky="city">City</button>
+        <button type="button" data-sky="suburb">Suburb</button>
+        <button type="button" data-sky="country">Country</button>
+        <button type="button" data-sky="dark">Dark</button>
+      </div>
+    </div>
+    <button type="button" class="btn primary" id="firstGo">Start</button>
+  </form>
+</div>
+
 <!-- location -->
 <div class="scrim" id="locScrim" hidden>
   <form class="sheet" id="locForm" autocomplete="off">
@@ -176,7 +198,7 @@
       <label><input type="checkbox" id="fMilky"> Milky Way</label>
     </div>
     <div class="f">Your sky
-      <div class="seg seg-wide four" id="skySeg">
+      <div class="seg seg-wide four">
         <button type="button" data-sky="city">City</button>
         <button type="button" data-sky="suburb">Suburb</button>
         <button type="button" data-sky="country">Country</button>
