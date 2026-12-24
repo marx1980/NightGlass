@@ -16,7 +16,9 @@ Comets are on the map with their tail pointing away from the Sun, as in the sky.
 
 The bar at the top of Tonight shows the cloud cover hour by hour, with the clear hours of the night in words, the temperature and the wind. The longer a grey bar, the more of the sky is covered; fog counts as full cover. The forecast reaches a week ahead: change the date and Tonight shows that night.
 
-The Events tab covers the coming year as seen from your place: Moon phases, eclipses, meteor showers with the rate to expect, planets at their best, and the Moon and planets close together. Tap one to see the sky at that moment, with eclipses and close pairs seen close up; pull the time bar to watch an eclipse go by. Now goes back to the live time.
+The Events tab covers the coming year as seen from your place: Moon phases, eclipses, meteor showers with the rate to expect, solstices and equinoxes with the length of the day, planets at their best, and the Moon and planets close together. It also has the evenings when the Moon stands beside Aldebaran, Pollux, Regulus, Spica, Antares or the Pleiades, and those when it hides a star or a planet, with the times it goes and comes back. Tap one to see the sky at that moment, with eclipses and close pairs seen close up; pull the time bar to watch them go by. Now goes back to the live time.
+
+A meteor shower opens at the point that its meteors come from. A few streaks show how they fly away from it, and the card has the peak, the best hour, the moonlight and the rate to expect. Around the peak the point is on the map by itself, as a small star of rays, and you can look up any shower by name in Find.
 
 The star next to the name on the object card keeps an object as a favourite. The Favourites tab lists them with their best moment tonight, in that order, and says why the others can't be seen. They are stored on the phone. Safari on iPhones deletes them after seven days of use without a visit, except for an app on the Home Screen, so there the tab suggests adding it; favourites and plans come along through a cookie (from iOS 17.2), which holds no place. Save to file and Restore keep a copy or move them to another phone.
 
@@ -79,7 +81,7 @@ Once opened, it also works without a connection; only the photos need one, the c
 - Galaxy icons: shape by Hubble type (OpenNGC; Messier types from Wikipedia), turned to the real position angle and squashed by the real axis ratio
 - Sagittarius A* (the Milky Way's central black hole): J2000 position and Wikipedia facts
 - Object photos: fetched from Wikipedia when you tap the photo button on the card (needs a connection; author and licence are on the linked article)
-- Events: computed with astronomy-engine; meteor showers from the International Meteor Organization's 2027 calendar
+- Events: computed with astronomy-engine; the times when the Moon hides a star are within 12 seconds of the British Astronomical Association's for Regulus on 29 March 2026; meteor showers from the International Meteor Organization's 2027 calendar
 - Space Station orbit: CelesTrak, twice a day; positions computed with satellite.js (SGP4), brightness estimated from distance and lighting
 - Weather: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), free for non-commercial use only: with ads or paid features the app would need their paid plan. The app asks it for your place rounded to 0.1° (about 10 km) when you open Tonight, at most once an hour
 - Comets: orbits and brightness from the [COBS Comet Observation Database](https://cobs.si/) (CC BY-NC-SA 4.0, non-commercial), twice a day; `comets.json` is a selection from it. The formula for the brightness is made less steep closer to the Sun than the comet is now
