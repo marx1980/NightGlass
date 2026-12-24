@@ -219,7 +219,7 @@ function updateSky() {
       b.alt = h.altitude; b.az = h.azimuth;
       const ca = Math.cos(b.alt * D);
       b.h = [ca * Math.sin(b.az * D), ca * Math.cos(b.az * D), Math.sin(b.alt * D)];
-      b.mag = A.Illumination(b.n, t).mag; b.dist = e.dist;
+      const l = A.Illumination(b.n, t); b.mag = l.mag; b.lit = l.phase_fraction; b.dist = e.dist;
     } catch (err) { b.h = [0, 0, -1]; }
   }
   moonPhase = A.MoonPhase(t); updateUmbra(t); updateLuna(t);
@@ -405,8 +405,9 @@ function drawFigures() {
 const LUNA_EDGE = 2 * Math.sin(101 / 2 * D), LUNA_PX = 14; // how far from its middle the pictures reach, and the size of the Moon (radius on the screen) from which they are used
 const luna = { cv: null, gl: null, ready: false, axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], sun: [1, 0, 0] };
 // the directions out of its middle (0° north, 0° east), its east and its north, in J2000 coordinates
-function lunaAxes(t) {
-  const q = A.RotationAxis("Moon", t), n = [q.north.x, q.north.y, q.north.z], a = (q.ra * 15 + 90) * D, w = q.spin * D, u = [Math.cos(a), Math.sin(a), 0], v = cross(n, u);
+const lunaAxes = (t) => { const q = A.RotationAxis("Moon", t); return axesOf(q, q.spin); };
+function axesOf(q, spin) {
+  const n = [q.north.x, q.north.y, q.north.z], a = (q.ra * 15 + 90) * D, w = spin * D, u = [Math.cos(a), Math.sin(a), 0], v = cross(n, u);
   const x = u.map((k, i) => k * Math.cos(w) + v[i] * Math.sin(w)); return [x, cross(n, x), n];
 }
 // where the Sun stands, as seen from the middle of the Moon, along those three directions
@@ -414,18 +415,45 @@ function lunaSun(t, axes = lunaAxes(t)) {
   const s = A.GeoVector("Sun", t, true), m = A.GeoVector("Moon", t, true), d = norm([s.x - m.x, s.y - m.y, s.z - m.z]); return axes.map((a) => dot(a, d));
 }
 function updateLuna(t) { const e = lunaAxes(t); luna.sun = lunaSun(t, e); luna.axes = e.map((a) => horOf(a[0], a[1], a[2])); }
-function startLuna() {
-  const c = luna.cv = document.createElement("canvas"), gl = luna.gl = c.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
+// a canvas o.cv for a ball: v goes from −1 to 1 across it. o.gl is null without WebGL. at: the names of the shader's settings, maps: those of its pictures
+function startBall(o, shader, at, maps, again) {
+  const c = o.cv = document.createElement("canvas"), gl = o.gl = c.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
   if (!gl) return;
-  const pr = gl.createProgram(), sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); gl.attachShader(pr, o); };
+  const pr = gl.createProgram(), sh = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); gl.attachShader(pr, x); }; gl.getExtension("OES_standard_derivatives");
   sh(gl.VERTEX_SHADER, "attribute vec2 p; uniform vec4 q; varying vec2 v; void main() { v = q.xy + p * q.zw; gl_Position = vec4(p, 0.0, 1.0); }");
   sh(gl.FRAGMENT_SHADER, `
+#ifdef GL_OES_standard_derivatives
+#extension GL_OES_standard_derivatives : enable
+#endif
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
 precision mediump float;
 #endif
-varying vec2 v; uniform mat3 b; uniform vec3 s; uniform vec4 e; uniform float w; uniform sampler2D light, east, north;
+varying vec2 v;` + shader);
+  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { o.gl = null; return; }
+  gl.useProgram(pr); o.at = {}; for (const k of ["q", ...at]) o.at[k] = gl.getUniformLocation(pr, k);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const l = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+  maps.forEach((n, i) => gl.uniform1i(gl.getUniformLocation(pr, n), i)); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  c.addEventListener("webglcontextlost", (e) => { e.preventDefault(); o.gl = null; o.ready = false; });
+  c.addEventListener("webglcontextrestored", again);
+}
+// the part of the screen that a ball at (x, y) covers, reaching r pixels out: made ready for drawing, or null when it is empty. unit: the radius for which v is 1
+function ballBox(o, x, y, r, unit) {
+  const gl = o.gl, c = o.cv, cw = Math.round(W * DPR), ch = Math.round(H * DPR), x0 = Math.max(0, Math.floor(x - r - 2)), y0 = Math.max(0, Math.floor(y - r - 2)), w = Math.min(W, Math.ceil(x + r + 2)) - x0, h = Math.min(H, Math.ceil(y + r + 2)) - y0;
+  if (w <= 0 || h <= 0) return null; if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
+  const pw = Math.round(w * DPR), ph = Math.round(h * DPR); gl.viewport(0, 0, pw, ph); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform4f(o.at.q, (x0 + w / 2 - x) / unit, (y - y0 - h / 2) / unit, w / 2 / unit, h / 2 / unit); return [c, 0, ch - ph, pw, ph, x0, y0, w, h];
+}
+// right and up on the screen and towards us, as directions in the sky at m
+function screenAxes(m) {
+  const k = dot(R, m), a = norm(R.map((v, i) => v - k * m[i])), b = cross(a, m);
+  proj(m[0], m[1], m[2]); const px = P.x, py = P.y; proj(m[0] + a[0] * 1e-3, m[1] + a[1] * 1e-3, m[2] + a[2] * 1e-3); const g = Math.atan2(py - P.y, P.x - px), cos = Math.cos(g), sin = Math.sin(g);
+  return [a.map((v, i) => v * cos - b[i] * sin), a.map((v, i) => v * sin + b[i] * cos), m.map((v) => -v)];
+}
+const startLuna = () => startBall(luna, `
+uniform mat3 b; uniform vec3 s; uniform vec4 e; uniform float w; uniform sampler2D light, east, north;
 float slope(float k) { k = k * 2.0 - 1.0; return sign(k) * pow(abs(k), 1.0 / 0.6) * 0.6; }
 void main() {
   float r = dot(v, v), up = sqrt(max(0.0, 1.0 - r)); if (r > 1.1) discard;
@@ -440,15 +468,7 @@ void main() {
     col = mix(vec3(0.80, 0.30, 0.15) * (0.12 + pow(l, 0.8)), col, smoothstep(e.z - 0.05, e.z + 0.05, d));
   }
   gl_FragColor = vec4(min(col, 1.0), 1.0) * (1.0 - smoothstep(1.0 - w, 1.0 + w, sqrt(r)));
-}`);
-  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { luna.gl = null; return; }
-  gl.useProgram(pr); luna.at = {}; for (const k of ["q", "b", "s", "e", "w"]) luna.at[k] = gl.getUniformLocation(pr, k);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  const l = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
-  LUNA_FILES.forEach((n, i) => gl.uniform1i(gl.getUniformLocation(pr, n), i)); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-  c.addEventListener("webglcontextlost", (e) => { e.preventDefault(); luna.gl = null; luna.ready = false; });
-  c.addEventListener("webglcontextrestored", () => { startLuna(); loadLuna(); });
-}
+}`, ["b", "s", "e", "w"], LUNA_FILES, () => { startLuna(); loadLuna(); });
 const LUNA_FILES = ["light", "east", "north"], lunaUrl = (n) => "moon/" + n + ".webp";
 async function loadLuna() {
   if (luna.asked || luna.ready) return; luna.asked = true; const gl = luna.gl;
@@ -465,22 +485,16 @@ async function loadLuna() {
   } catch (e) { setTimeout(() => { luna.asked = false; dirty = true; }, 3e4); } // no connection: ask again later
 }
 // like the figures, they are fetched in the background for use without a connection
-setTimeout(async () => { if (navigator.serviceWorker && navigator.serviceWorker.controller) try { for (const n of LUNA_FILES) await (await fetch(lunaUrl(n))).blob(); } catch (e) { /* the next visit */ } }, 15000);
+setTimeout(async () => { if (navigator.serviceWorker && navigator.serviceWorker.controller) try { for (const n of [...LUNA_FILES.map(lunaUrl), ...ORB_FILES]) await (await fetch(n)).blob(); } catch (e) { /* the next visit */ } }, 15000);
 // the Moon at (x, y) with radius r, both in pixels. False as long as there are no pictures
 function drawLuna(x, y, r, shadow) {
   if (r < LUNA_PX) return false; if (!luna.cv) startLuna(); if (!luna.gl) return false; if (!luna.ready) { loadLuna(); return false; }
-  const gl = luna.gl, c = luna.cv, cw = Math.round(W * DPR), ch = Math.round(H * DPR), x0 = Math.max(0, Math.floor(x - r - 2)), y0 = Math.max(0, Math.floor(y - r - 2)), w = Math.min(W, Math.ceil(x + r + 2)) - x0, h = Math.min(H, Math.ceil(y + r + 2)) - y0;
-  if (w <= 0 || h <= 0) return true; if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
-  // right and up on the screen, as directions in the sky at the Moon
-  const m = bod[1].h, k = dot(R, m), a = norm(R.map((v, i) => v - k * m[i])), b = cross(a, m);
-  proj(m[0], m[1], m[2]); const px = P.x, py = P.y; proj(m[0] + a[0] * 1e-3, m[1] + a[1] * 1e-3, m[2] + a[2] * 1e-3); const g = Math.atan2(py - P.y, P.x - px), cos = Math.cos(g), sin = Math.sin(g);
-  const right = a.map((v, i) => v * cos - b[i] * sin), top = a.map((v, i) => v * sin + b[i] * cos), us = m.map((v) => -v), pw = Math.round(w * DPR), ph = Math.round(h * DPR);
-  gl.viewport(0, 0, pw, ph); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-  gl.uniform4f(luna.at.q, (x0 + w / 2 - x) / r, (y - y0 - h / 2) / r, w / 2 / r, h / 2 / r); gl.uniform3fv(luna.at.s, luna.sun); gl.uniform1f(luna.at.w, 0.7 / (r * DPR));
-  gl.uniformMatrix3fv(luna.at.b, false, [right, top, us].flatMap((v) => luna.axes.map((e) => dot(e, v)))); gl.uniform4fv(luna.at.e, shadow || [0, 0, 0, 0]);
+  const gl = luna.gl, box = ballBox(luna, x, y, r, r); if (!box) return true;
+  gl.uniform3fv(luna.at.s, luna.sun); gl.uniform1f(luna.at.w, 0.7 / (r * DPR)); gl.uniform4fv(luna.at.e, shadow || [0, 0, 0, 0]);
+  gl.uniformMatrix3fv(luna.at.b, false, screenAxes(bod[1].h).flatMap((v) => luna.axes.map((e) => dot(e, v))));
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); ctx.save();
   if (!camOn) { ctx.fillStyle = `rgb(${skyColor()})`; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.globalCompositeOperation = "lighter"; } // the air in front of it is as bright as beside it: by day its dark side is blue
-  if (S.red) ctx.globalAlpha = 0.6; ctx.drawImage(c, 0, ch - ph, pw, ph, x0, y0, w, h); ctx.restore(); return true;
+  if (S.red) ctx.globalAlpha = 0.6; ctx.drawImage(...box); ctx.restore(); return true;
 }
 // LUNA: seas, craters and mountains as [name, Latin name, kind, longitude, latitude, width in km, depth in km, 1 for the best known, how bright its rays are]
 const lunaAt = LUNA.map((f) => { const l = f[3] * D, b = f[4] * D; return [Math.cos(b) * Math.cos(l), Math.cos(b) * Math.sin(l), Math.sin(b)]; }), FLAT = ["Sea", "Lake", "Marsh", "Bright patch"];
@@ -505,10 +519,9 @@ function standTxt(sun, n = 3) {
   return fullLit(sun) ? `The rays of ${listing(l)} stand out` : listing(l) + (l.length > 1 || /s$/.test(LUNA[standouts(sun)[0]][2]) ? " stand out" : " stands out");
 }
 // names on the Moon, once it is large: first what someone looks for, then what stands out, then the largest
-function labelLuna(place, boxes) {
+function labelLuna(place) {
   const size = bod[1].px; if (size < 75) return; const m = bod[1].h, own = [goal, pinned].filter((o) => o && o.t === "l").map((o) => o.i), hot = umbra ? [] : standouts(luna.sun);
   proj(m[0], m[1], m[2]); if (P.c < 0) return;
-  document.querySelectorAll(".zoom button, .guide, .card").forEach((e) => { const q = e.getBoundingClientRect(); if (q.width) boxes.push([q.x, q.y, q.width, q.height]); }); // no names behind the buttons
   for (const i of new Set([...own, ...hot, ...LUNA.keys()])) {
     const f = LUNA[i], crater = f[2] === "Crater", r = lunaR(i), mine = own.includes(i), lit = hot.includes(i); if (!mine && !lit && 2 * r < (crater ? (f[7] ? 12 : 24) : f[7] ? 34 : 70)) continue;
     if (-dot(lunaOut(i), m) < (mine ? 0.02 : 0.2) || (!mine && sunOver(i) < -1)) continue; // on the far side, right at the edge, or in the dark
@@ -516,6 +529,138 @@ function labelLuna(place, boxes) {
     const x = P.x, y = P.y, ly = crater ? y + Math.max(5, r) + 14 : y + 4; if (ly < barEnd + 8 && !mine) continue;
     const w = place(f[0], x, ly, (FLAT.includes(f[2]) || f[2] === "Bay" ? "italic 400 15px " + dispFont : (lit || mine ? "600" : "500") + " 12.5px " + uiFont), lit ? "#ffc873" : "#f4f6fb", true, true);
     if (w) cands.push({ t: "l", i, x, y, w: 42, r: crater ? r : 0, ly: ly - 4, lw: w / 2 });
+  }
+}
+/* ---------- the planets up close ---------- */
+// Each is a ball in the colours of its map (tools/mkplanets.py makes the maps), turned and lit as it is at that moment. flat: how far the poles are pressed in,
+// limb: how fast it darkens towards the edge, tone: its colours from north to south, used where there is no map (clouds without marks) or until it is loaded
+const ORBS = {
+  Mercury: { flat: 0, limb: 0.6, map: 1, tone: ["#8d877e"] },
+  Venus: { flat: 0, limb: 0.8, tone: ["#ddd0b0", "#f1e7cb", "#f8f0d9", "#f3e9ce", "#f8f0d9", "#f1e7cb", "#ddd0b0"] },
+  Mars: { flat: 0.0059, limb: 0.65, map: 1, tone: ["#eee6dc", "#a9764f", "#c98f60", "#b77f55", "#8a5d41", "#b0794f", "#e4d3c2"] },
+  Jupiter: { flat: 0.0649, limb: 0.8, map: 1, tone: ["#9c9b90", "#a7937c", "#b7a48c", "#d5d1c8", "#bd8a5c", "#e0dcd0", "#dcd8ce", "#bb8c62", "#d2cfc6", "#b9ab98", "#a69785", "#9fa096"] },
+  Saturn: { flat: 0.098, limb: 0.8, map: 1, tone: ["#8f9a90", "#b3a780", "#cfb88b", "#dcc193", "#f4dcb8", "#fbe6c9", "#e3cd95", "#e6d5a6", "#cdbfae", "#b9b3ad"] },
+  Uranus: { flat: 0.0229, limb: 0.75, tone: ["#d2f0ee", "#cdeeed", "#b9e4e7", "#a9dade", "#a5d5dc", "#a3d2da", "#a0ced8"] },
+  Neptune: { flat: 0.0171, limb: 0.75, tone: ["#7fa6dc", "#7397d6", "#86aee4", "#82aae2", "#789fdb", "#86aee4", "#6f93d2"] },
+  Pluto: { flat: 0, limb: 0.6, map: 1, tone: ["#cdb59a", "#c7ad90", "#9f7f63", "#6d503d", "#b79a7e", "#c0a283"] },
+};
+// Saturn's rings from the inside out: thousands of km from its middle, how bright, how much they cover. The edges and gaps are the measured ones
+const RINGS = [[74.5, 0, 0], [74.66, 84, 0.13], [76.2, 86, 0.12], [76.3, 112, 0.3], [76.5, 112, 0.3], [76.6, 88, 0.13], [77.1, 90, 0.13], [77.2, 118, 0.32], [77.3, 90, 0.13], [77.8, 90, 0.13], [77.85, 0, 0], [78, 92, 0.14],
+  [79.2, 94, 0.14], [79.25, 120, 0.35], [79.45, 120, 0.35], [79.5, 96, 0.15], [81.9, 98, 0.15], [82, 122, 0.33], [82.1, 98, 0.15], [84.7, 100, 0.16], [84.75, 130, 0.4], [84.95, 130, 0.4], [85, 102, 0.16], [85.65, 102, 0.17], [85.7, 132, 0.4],
+  [85.9, 132, 0.4], [85.95, 104, 0.17], [87.45, 106, 0.18], [87.5, 0, 0], [87.75, 0, 0], [87.8, 108, 0.2], [88.3, 108, 0.2], [88.35, 136, 0.45], [88.6, 136, 0.45], [88.65, 112, 0.22], [89.1, 112, 0.22], [89.2, 138, 0.48], [89.3, 114, 0.24],
+  [89.75, 114, 0.25], [89.8, 140, 0.5], [89.95, 116, 0.26], [90.4, 118, 0.27], [90.45, 142, 0.5], [90.6, 120, 0.28], [91.9, 126, 0.32], [92, 178, 0.75], [93.5, 186, 0.82], [94.4, 176, 0.78], [95.3, 190, 0.85], [96.3, 180, 0.8], [97.5, 192, 0.88],
+  [98.9, 184, 0.83], [99.2, 204, 0.95], [100.6, 210, 0.97], [101.6, 198, 0.92], [102.5, 212, 0.97], [103.6, 202, 0.94], [104.5, 222, 1], [107, 228, 1], [109.8, 232, 1], [110.2, 222, 0.98], [112, 230, 1], [113.4, 220, 0.97], [115, 228, 1],
+  [117.5, 226, 1], [117.58, 30, 0], [117.9, 30, 0.02], [118, 104, 0.14], [118.9, 108, 0.14], [118.93, 40, 0.02], [119, 108, 0.15], [120, 116, 0.2], [120.3, 110, 0.15], [121.2, 124, 0.22], [122, 140, 0.3], [122.17, 198, 0.85], [123.5, 196, 0.8],
+  [125.5, 190, 0.7], [128, 184, 0.62], [131, 182, 0.6], [133.3, 184, 0.62], [133.42, 0, 0], [133.74, 0, 0], [133.8, 186, 0.66], [136.4, 184, 0.64], [136.49, 0, 0], [136.52, 0, 0], [136.55, 182, 0.62], [136.78, 176, 0.55], [136.85, 0, 0]];
+const RING_IN = 1.2, RING_OUT = 2.3, orbs = { cv: null, gl: null, maps: {} }, orbUrl = (n) => "planets/" + n.toLowerCase() + ".webp", ORB_FILES = Object.keys(ORBS).filter((n) => ORBS[n].map).map(orbUrl);
+// The Great Red Spot drifts along Jupiter: its longitude in System II (degrees west) on 1 June 2026 and its drift in a day, from Sky & Telescope
+const spotLon = (t) => 91 + 1.75 / 30.44 * (t.tt - 9647.5);
+// A planet at a moment: the directions out of its 0° north 0° east, its east and its north (J2000), and along those three where the Sun is and where we are.
+// We see it as it was when its light left. Jupiter's 0° is where the Great Red Spot is: its clouds turn with the spot, not with the planet's magnetic field
+function orbAt(n, t) {
+  const g = A.GeoVector(n, t, true), u = t.AddDays(-Math.hypot(g.x, g.y, g.z) / 173.1446), q = A.RotationAxis(n, u), h = A.HelioVector(n, u), axes = axesOf(q, n === "Jupiter" ? 43.3 + 870.27 * u.tt - spotLon(u) : q.spin);
+  const from = (v) => { const d = norm([-v.x, -v.y, -v.z]); return axes.map((a) => dot(a, d)); }; return { axes, sun: from(h), us: from(g) };
+}
+const orbKept = {};
+function orbNow(n) { // now, with the directions in the local sky as well
+  const k = skyDate.getTime() + "," + S.lat + "," + S.lon, o = orbKept[n]; if (o && o.k === k) return o;
+  const e = orbAt(n, A.MakeTime(skyDate)); return (orbKept[n] = Object.assign(e, { k, sky: e.axes.map((a) => horOf(a[0], a[1], a[2])) }));
+}
+function startOrbs() {
+  orbs.maps = {}; startBall(orbs, `
+uniform mat3 b; uniform vec3 s, sky; uniform float w, flat_, limb, ringed, soft; uniform vec4 moons[4]; uniform sampler2D map, rings;
+vec4 ringAt(float r) { return texture2D(rings, vec2((r - ${RING_IN.toFixed(2)}) / ${(RING_OUT - RING_IN).toFixed(2)}, 0.5)) * step(${RING_IN.toFixed(2)}, r) * step(r, ${RING_OUT.toFixed(2)}); }
+void main() {
+  // everything in radii of the planet, along its own axes; q stretches it into a round ball
+  vec3 us = b[2], o = b * vec3(v, 0.0), q = vec3(1.0, 1.0, 1.0 / (1.0 - flat_)), oq = o * q, uq = us * q;
+  float a = dot(uq, uq), c = dot(oq, uq), r = dot(oq, oq) - c * c / a, k = (sqrt(max(0.0, 1.0 - r) * a) - c) / a;
+  vec3 p = o + k * us, n = normalize(p * q * q);
+  float light = min(1.15, pow(max(dot(n, s), 0.0), limb) * pow(max(dot(n, us), 0.06), limb - 1.0));
+  for (int i = 0; i < 4; i++) { // the shadows of the moons
+    vec3 m = moons[i].xyz - p; float far = dot(m, s); if (moons[i].w > 0.0 && far > 0.0) light *= 0.04 + 0.96 * smoothstep(moons[i].w - soft, moons[i].w + soft, length(m - far * s));
+  }
+  if (ringed > 0.0 && p.z * s.z < 0.0) light *= 1.0 - 0.8 * ringAt(length((p - p.z / s.z * s).xy)).a; // and of the rings
+  float l0 = fract(atan(p.y, p.x) / 6.2831853 + 0.5), l1 = fract(l0 + 0.5) - 0.5;
+#ifdef GL_OES_standard_derivatives
+  if (fwidth(l1) < fwidth(l0)) l0 = l1; // no seam where the map begins again
+#endif
+  vec3 col = texture2D(map, vec2(l0, acos(clamp(p.z / length(p), -1.0, 1.0)) / 3.14159265)).rgb;
+  float disc = 1.0 - smoothstep(1.0 - w, 1.0 + w, sqrt(max(r, 0.0)));
+  vec4 sum = vec4(1.0 - (1.0 - min(col * (pow(light, 0.65) + 0.015), 1.0)) * (1.0 - sky), 1.0) * disc;
+  if (ringed > 0.0 && abs(us.z) > 0.0005) {
+    float kr = -o.z / us.z; vec3 g = o + kr * us, gq = g * q, sq = s * q; vec4 t = ringAt(length(g.xy)); float back = -dot(gq, sq) / dot(sq, sq);
+    float lit = s.z * us.z > 0.0 ? 1.0 : 0.75 * (1.0 - t.a); if (back > 0.0) lit *= 0.03 + 0.97 * smoothstep(0.985, 1.005, length(gq + back * sq)); // its night side, and the shadow of the planet
+    vec4 ring = vec4(1.0 - (1.0 - t.rgb * lit) * (1.0 - sky), 1.0) * t.a; sum = kr > k || r > 1.0 ? ring + sum * (1.0 - ring.a) : sum + ring * (1.0 - sum.a);
+  }
+  gl_FragColor = sum;
+}`, ["b", "s", "sky", "w", "flat_", "limb", "ringed", "soft", "moons"], ["map", "rings"], () => { startOrbs(); dirty = true; });
+  const gl = orbs.gl; if (!gl) return;
+  const px = new Uint8Array(4096); for (let i = 0, j = 0; i < 1024; i++) {
+    const r = (RING_IN + (i + 0.5) / 1024 * (RING_OUT - RING_IN)) * WIKI.Saturn.r / 1000; while (j < RINGS.length - 2 && RINGS[j + 1][0] < r) j++;
+    const [a, b] = [RINGS[j], RINGS[j + 1]], f = Math.max(0, Math.min(1, (r - a[0]) / (b[0] - a[0]))), v = a[1] + (b[1] - a[1]) * f, warm = Math.min(1, v / 230); px.set([v, v * (1 - 0.07 * warm), v * (1 - 0.2 * warm), 255 * (r < 74.5 || r > 136.85 ? 0 : a[2] + (b[2] - a[2]) * f)], i * 4);
+  }
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); orbs.rings = orbTex(px, 1024, 1);
+}
+function orbTex(px, w, h) { // from a picture, or from numbers
+  const gl = orbs.gl, t = gl.createTexture(), T2 = gl.TEXTURE_2D; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(T2, t);
+  if (w) gl.texImage2D(T2, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, px); else gl.texImage2D(T2, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, px); gl.generateMipmap(T2);
+  gl.texParameteri(T2, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(T2, gl.TEXTURE_WRAP_S, w > 1 ? gl.CLAMP_TO_EDGE : gl.REPEAT); gl.texParameteri(T2, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t;
+}
+// the colours of a planet: its tones at once, its map as soon as it is there. The two last used stay in memory
+function orbMap(n) {
+  const o = ORBS[n], gl = orbs.gl, m = orbs.maps[n] || (orbs.maps[n] = {}); m.used = performance.now();
+  if (!m.tex) {
+    const px = new Uint8Array(64 * 4), c = o.tone.map((x) => [1, 3, 5].map((k) => parseInt(x.slice(k, k + 2), 16)));
+    for (let i = 0; i < 64; i++) { const f = i / 63 * (c.length - 1), j = Math.min(Math.floor(f), c.length - 2), a = c[Math.max(0, j)], b = c[Math.max(0, j) + 1] || a; px.set([0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * (f - j)).concat(255), i * 4); }
+    m.tex = orbTex(px, 1, 64);
+  }
+  if (o.map && !m.asked && !m.full) { m.asked = true; loadOrb(n, m, gl); }
+  return m.tex;
+}
+async function loadOrb(n, m, gl) {
+  try {
+    let im = new Image(); im.src = orbUrl(n); await im.decode(); if (gl !== orbs.gl || orbs.maps[n] !== m) return;
+    const most = gl.getParameter(gl.MAX_TEXTURE_SIZE); if (im.width > most) { const c = document.createElement("canvas"); c.width = most; c.height = most / 2; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); im = c; }
+    gl.deleteTexture(m.tex); m.tex = orbTex(im); m.full = true; dirty = true;
+    const old = Object.keys(orbs.maps).filter((k) => orbs.maps[k].full).sort((a, b) => orbs.maps[b].used - orbs.maps[a].used).slice(2); for (const k of old) { gl.deleteTexture(orbs.maps[k].tex); delete orbs.maps[k]; }
+  } catch (e) { setTimeout(() => { m.asked = false; dirty = true; }, 3e4); } // no connection: ask again later
+}
+// planet k with its middle at (x, y) and radius r in pixels. False without WebGL
+function drawOrb(k, x, y, r) {
+  const b = bod[k], o = ORBS[b.n]; if (!o) return false; if (!orbs.cv) startOrbs(); const gl = orbs.gl; if (!gl) return false;
+  const ringed = b.n === "Saturn", e = orbNow(b.n), tex = orbMap(b.n), box = ballBox(orbs, x, y, ringed ? r * RING_OUT : r, r); if (!box) return true;
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, orbs.rings);
+  gl.uniformMatrix3fv(orbs.at.b, false, screenAxes(b.h).flatMap((v) => e.sky.map((a) => dot(a, v)))); gl.uniform3fv(orbs.at.s, e.sun); gl.uniform3fv(orbs.at.sky, camOn ? [0, 0, 0] : skyColor().map((c) => c / 255));
+  gl.uniform1f(orbs.at.w, 0.7 / (r * DPR)); gl.uniform1f(orbs.at.flat_, o.flat); gl.uniform1f(orbs.at.limb, o.limb); gl.uniform1f(orbs.at.ringed, ringed ? 1 : 0);
+  const u = AU_KM / WIKI[b.n].r, own = MOONS.filter((m) => m.p === b.n && m.v && dot(m.v, e.toSun || (e.toSun = [0, 1, 2].map((i) => e.sun[0] * e.axes[0][i] + e.sun[1] * e.axes[1][i] + e.sun[2] * e.axes[2][i]))) > 0).sort((a, c) => c.r - a.r).slice(0, 4);
+  gl.uniform1f(orbs.at.soft, own.length ? own[0].a / WIKI[b.n].r * WIKI.Sun.r / (WIKI[b.n].au || 7.8e8) : 0.01); gl.uniform4fv(orbs.at.moons, [0, 1, 2, 3].flatMap((i) => (own[i] ? [...e.axes.map((a) => dot(a, own[i].v) * u), own[i].r / WIKI[b.n].r] : [0, 0, 0, 0])));
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); ctx.save(); if (S.red) ctx.globalAlpha = 0.8; ctx.drawImage(...box); ctx.restore(); return true;
+}
+// Names on the planets: [planet, name, other name, kind, degrees east, degrees north, width in km, 1 for the best known, what it is, Wikipedia page].
+// The rings have their inner and outer edge in km instead of a place; the belts of Jupiter go all the way round and have no degrees east
+const lands = LANDS.map(([p, name, other, kind, lon, lat, wide, known, fact, page]) => ({ k: BODIES.findIndex((b) => b.n === p), p, name, other: other || "", kind, lon, lat, wide, known, fact: fact || "", page: page || name, ring: p === "Saturn", belt: lon === null }));
+const landHost = (i) => ({ t: "b", i: lands[i].k }), landSpot = (f) => !f.ring && !f.belt && /Crater|Volcano|Storm|Basin|cap/.test(f.kind);
+// where it is on its planet, in radii along the planet's axes, and how squarely it faces us there (1: right in the middle, below 0: on the far side)
+function landAt(i, e = orbNow(lands[i].p)) {
+  const f = lands[i], q = ORBS[f.p].flat;
+  if (f.ring) { const s = norm([e.us[1], -e.us[0], 0]), r = (f.lon + f.lat) / 2 / WIKI.Saturn.r * (/^[AC]/.test(f.name) ? -1 : 1); return { at: s.map((x) => x * r), face: 1 }; }
+  const b = f.lat * D, l = f.belt ? Math.atan2(e.us[1], e.us[0]) + Math.sign(f.lat) * 0.6 : f.lon * D, up = [Math.cos(b) * Math.cos(l), Math.cos(b) * Math.sin(l), Math.sin(b)], r = (1 - q) / Math.sqrt((1 - q) ** 2 * (1 - up[2] ** 2) + up[2] ** 2);
+  return { at: up.map((x) => x * r), face: dot(up, e.us), sun: dot(up, e.sun) };
+}
+function landH(i) { const f = lands[i], e = orbNow(f.p), b = bod[f.k], k = WIKI[f.p].r / (b.dist * AU_KM), a = landAt(i, e).at; return norm(b.h.map((v, j) => v + k * (a[0] * e.sky[0][j] + a[1] * e.sky[1][j] + a[2] * e.sky[2][j]))); }
+const landR = (i) => lands[i].wide / 2 / WIKI[lands[i].p].r * bod[lands[i].k].disc; // half its width on the screen
+const landAway = (o) => !!o && o.t === "o" && landAt(o.i).face < 0.05;
+function labelLands(place) {
+  const own = [goal, pinned].filter((o) => o && o.t === "o").map((o) => o.i);
+  for (const i of new Set([...own, ...lands.keys()])) {
+    const f = lands[i], b = bod[f.k], mine = own.includes(i), on = b.disc >= 45 && findCand({ t: "b", i: f.k }); if (!on) continue;
+    const r = landR(i), size = f.ring ? (f.lat - f.lon) / WIKI.Saturn.r * b.disc : f.belt ? b.disc / 9 : 2 * r, w = landAt(i); if (!mine && size < (f.ring ? 9 : f.belt ? 10 : f.known ? 7 : 24)) continue;
+    if (!f.ring && (w.face < (mine ? 0.05 : 0.25) || (!mine && w.sun < 0.03))) continue; // on the far side, at the edge, or in the dark
+    const h = landH(i); proj(h[0], h[1], h[2]); if (!onScreen(0)) continue; const x = P.x, y = P.y, spot = landSpot(f), ly = spot ? y + Math.max(5, r * (f.kind === "Storm" ? 0.6 : 1)) + 14 : y + 4; if (ly < barEnd + 8 && !mine) continue;
+    const font = /plain|zone|belt/i.test(f.kind) ? "italic 400 15px " + dispFont : (mine ? "600" : "500") + " 12.5px " + uiFont; ctx.font = font;
+    const free = Math.sqrt(Math.max(0, b.disc ** 2 - (ly - 4 - on.y) ** 2)) - ctx.measureText(f.name).width / 2 - 4, off = f.ring || free < 0 ? 0 : Math.max(-free, Math.min(free, x - on.x)) - (x - on.x), lx = x + Math.max(-40, Math.min(40, off)); if (free < 0 && !f.ring && !mine) continue; // keep the name on the planet
+    const t = place(f.name, lx, ly, font, "#f4f6fb", true, true);
+    if (t) cands.push({ t: "o", i, x, y, lx, w: 42, r: spot ? r : 0, ly: ly - 4, lw: t / 2 });
   }
 }
 const figOf = (con) => ({ Pup: "Car", Vel: "Car", Ser: "Oph" })[con] || con;
@@ -599,12 +744,13 @@ function draw() {
   for (const k of BACK_TO_FRONT) {
     const b = bod[k];
     const w = WIKI[b.n], rTrue = w && b.dist ? (w.r / (b.dist * AU_KM)) * sc : 0;
+    const r0 = b.r * Math.min(2.2, zf * (b.n === "Sun" || b.n === "Moon" ? 70 / V.fov : 1)), r = Math.max(r0, rTrue), big = rTrue > r0;
+    b.px = b.n === "Moon" ? Math.max(7, r) : b.n === "Saturn" && big ? r * 2.3 : r; b.disc = b.n === "Moon" ? b.px : r; b.big = big;
     proj(b.h[0], b.h[1], b.h[2]); if (!onScreen(Math.max(30, rTrue * 2.4))) continue; // the middle of a disc can be off the screen
     const x = P.x, y = P.y;
-    const r0 = b.r * Math.min(2.2, zf * (b.n === "Sun" || b.n === "Moon" ? 70 / V.fov : 1)), r = Math.max(r0, rTrue), big = rTrue > r0;
-    b.px = b.n === "Moon" ? Math.max(7, r) : b.n === "Saturn" && big ? r * 2.3 : r;
+    if (b.n === "Saturn" || b.n === "Jupiter") drawMoons(b.n, true);
     if (b.n === "Moon") drawMoon(x, y, b.px);
-    else {
+    else if (!big || !drawOrb(k, x, y, r)) {
       if (b.n === "Saturn" && big) drawRings(b, false);
       if (!big) {
         const g = ctx.createRadialGradient(x, y, 0, x, y, r * 3.2);
@@ -617,17 +763,10 @@ function draw() {
         else { ctx.strokeStyle = b.c; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x, y, r * 2.1, r * 0.7, -0.35, 0, Math.PI * 2); ctx.stroke(); }
       }
     }
-    if (b.px > DISC) cands = cands.filter((c) => Math.hypot(c.x - x, c.y - y) > b.px); // what it hides
+    if (b.disc > DISC) cands = cands.filter((c) => Math.hypot(c.x - x, c.y - y) > b.disc); // what it hides
     cands.push({ t: "b", i: k, x, y, w: 40 });
   }
-  // moons of Jupiter and Saturn, once zoomed in far enough to tell them apart
-  if (V.fov < 8) for (let i = 0; i < MOONS.length; i++) {
-    const m = MOONS[i]; if (!m.h || (m.mag > 12 && V.fov > 2)) continue;
-    proj(m.h[0], m.h[1], m.h[2]); if (!onScreen(10)) continue;
-    const rr = Math.max(1.8, (m.r / (m.dist * AU_KM)) * sc);
-    ctx.fillStyle = "#ece6d6"; ctx.beginPath(); ctx.arc(P.x, P.y, rr, 0, Math.PI * 2); ctx.fill();
-    cands.push({ t: "n", i, x: P.x, y: P.y, w: 22 - m.mag });
-  }
+  drawMoons("Jupiter"); drawMoons("Saturn");
   // dwarf planets and large asteroids
   ctx.strokeStyle = "rgba(196,178,240,0.9)"; ctx.lineWidth = 1.2;
   for (let i = 0; i < minors.length; i++) {
@@ -641,7 +780,7 @@ function draw() {
 
   drawStation();
 
-  const lit = findCand({ t: "b", i: 1 }); document.body.classList.toggle("moonlit", !!lit && bod[1].px > DISC && lit.y - bod[1].px < barEnd); // a darker top bar, so that it can be read on the Moon
+  document.body.classList.toggle("moonlit", cands.some((c) => c.t === "b" && c.i && bod[c.i].disc > DISC && c.y - bod[c.i].disc < barEnd)); // a darker top bar, so that it can be read on the Moon or a planet
   // labels
   const boxes = [];
   let hidden = []; // discs that cover what is behind them
@@ -657,19 +796,21 @@ function draw() {
   const beside = (t, i, d) => (goal && goal.t === t && goal.i === i ? Math.max(d, ringR(goal, 22) + 6) : d); // clear of the rings around the object you are guided to
   if (camOn) { ctx.shadowColor = "rgba(0,0,0,0.95)"; ctx.shadowBlur = 4; }
   if (S.labels) {
-    ctx.textBaseline = "alphabetic"; labelLuna(place, boxes);
-    hidden = cands.filter((c) => c.t === "b" && bod[c.i].px > DISC).map((c) => [c.x, c.y, bod[c.i].px]);
+    ctx.textBaseline = "alphabetic"; if (bod.some((b, k) => k && b.disc >= 45)) document.querySelectorAll(".zoom button, .guide, .card").forEach((e) => { const q = e.getBoundingClientRect(); if (q.width) boxes.push([q.x, q.y, q.width, q.height]); }); // no names behind the buttons
+    labelLuna(place); labelLands(place);
+    hidden = cands.filter((c) => c.t === "b" && bod[c.i].disc > DISC).map((c) => [c.x, c.y, bod[c.i].disc, c.i]);
     for (const h of hours) place(h.txt, h.x + 7, h.y - 6, "500 12px " + uiFont, "rgba(233,237,246,0.85)");
     const iss = cands.find((c) => c.t === "z"); if (iss) place("Space Station", iss.x + beside("z", iss.i, 20), iss.y + 5, "600 13px " + uiFont, "#ffffff");
     for (let k = 0; k < bod.length; k++) {
-      const b = bod[k]; proj(b.h[0], b.h[1], b.h[2]); if (!onScreen(0) || (k === 1 && b.px >= 75)) continue; // the Moon carries the names of its seas then
+      const b = bod[k]; proj(b.h[0], b.h[1], b.h[2]); if (!onScreen(0) || (k && b.px >= 75)) continue; // it carries the names of its seas and craters then
       place(b.n, P.x + beside("b", k, Math.max(10, b.px + 5)), P.y + 4, "600 13px " + uiFont, b.n === "Pluto" ? "rgba(214,195,174,0.9)" : "#f3c98a");
     }
-    if (V.fov < 4) for (const m of MOONS) {
-      if (!m.h || (m.mag > 12 && V.fov > 2)) continue;
+    const discs = hidden; if (V.fov < 4) for (const m of MOONS) {
+      if (!m.h || (m.mag > 12 && V.fov > 2)) continue; hidden = m.far ? discs : discs.filter((d) => bod[d[3]].n !== m.p);
       proj(m.h[0], m.h[1], m.h[2]); if (!onScreen(0)) continue;
-      place(m.n, P.x + beside("n", MOONS.indexOf(m), 6), P.y - 5, "500 11.5px " + uiFont, "rgba(236,230,214,0.88)");
+      place(m.n, P.x + beside("n", MOONS.indexOf(m), 6), P.y - 5, "500 11.5px " + uiFont, "rgba(236,230,214,0.88)", false, bod[bodyI(m.p)].disc > DISC);
     }
+    hidden = discs;
     for (const m of minors) {
       const c = !!m.el.comet; if (!m.h || !(m.mag < (c ? 11 : 9) || V.fov < 30) || (c && !cometShown(m))) continue;
       proj(m.h[0], m.h[1], m.h[2]); if (!onScreen(0)) continue;
@@ -701,6 +842,20 @@ function draw() {
   if (timeBar.open) drawTape();
 }
 
+// the moons of a planet, once zoomed in far enough to tell them apart: those behind it before it, the others after it
+const MOON_COLORS = { Io: "#eadb92", Europa: "#e9e0cf", Ganymede: "#bdb1a0", Callisto: "#94897c", Titan: "#e0b060" };
+function drawMoons(p, behind) {
+  if (V.fov >= 8) return; const b = bod[bodyI(p)];
+  for (let i = 0; i < MOONS.length; i++) {
+    const m = MOONS[i]; if (m.p !== p || !m.h || (m.mag > 12 && V.fov > 2) || (b.big && !!m.far) !== !!behind) continue;
+    proj(m.h[0], m.h[1], m.h[2]); if (!onScreen(10)) continue;
+    const rr = Math.max(1.8, (m.r / (m.dist * AU_KM)) * sc);
+    if (m.dark && b.big) ctx.globalAlpha = 0.18; // in the planet's shadow
+    ctx.fillStyle = MOON_COLORS[m.n] || "#ece6d6"; ctx.beginPath(); ctx.arc(P.x, P.y, rr, 0, Math.PI * 2); ctx.fill();
+    if (b.big && b.disc > DISC) { ctx.strokeStyle = "rgba(20,16,10,0.45)"; ctx.lineWidth = 0.8; ctx.stroke(); } ctx.globalAlpha = 1;
+    cands.push({ t: "n", i, x: P.x, y: P.y, w: 22 - m.mag });
+  }
+}
 // a comet: its glow, and the tail that always points away from the Sun
 const cometShown = (m) => m.mag < 13 || V.fov < 30;
 function drawComet(m) {
@@ -762,7 +917,7 @@ function drawGround(sky) {
       ctx.moveTo(p[0][0], p[0][1]); ctx.lineTo(p[1][0], p[1][1]); ctx.lineTo(p[2][0], p[2][1]); ctx.lineTo(p[3][0], p[3][1]); ctx.closePath();
     }
   }
-  ctx.fillStyle = "rgba(12,17,14,0.80)";
+  ctx.fillStyle = `rgba(12,17,14,${0.8 * Math.max(0, Math.min(1, (V.fov - 1) / 3))})`; // clear in a close-up, so that what is below the horizon can be seen too
   if (!camOn) ctx.fill("nonzero"); // in camera view the real ground is visible
   // horizon line
   ctx.beginPath(); let pen = false;
@@ -800,16 +955,17 @@ function drawGround(sky) {
 
 let target = null, pinned = null;
 const DISC = 30; // a disc of more than this many pixels is no longer a point
-const ringR = (o, r) => (o.t === "b" ? Math.max(r, bod[o.i].px + 6) : o.t === "l" ? Math.max(5, lunaR(o.i)) + 3 : r);
+const ringR = (o, r) => (o.t === "b" ? Math.max(r, bod[o.i].px + 6) : o.t === "l" ? Math.max(5, lunaR(o.i)) + 3 : o.t === "o" ? Math.max(5, landR(o.i)) + 3 : r);
 function ring(o, x, y, r) { // around the object, or around the name of a sea
-  const c = o.t === "l" && LUNA[o.i][2] !== "Crater" && findCand(o); ctx.beginPath();
-  if (c) { ctx.arc(c.x - c.lw, c.ly - 1, 12, Math.PI / 2, Math.PI * 1.5); ctx.arc(c.x + c.lw, c.ly - 1, 12, -Math.PI / 2, Math.PI / 2); ctx.closePath(); } else ctx.arc(x, y, ringR(o, r), 0, Math.PI * 2);
+  if (landAway(o)) return; const c = (o.t === "l" ? LUNA[o.i][2] !== "Crater" : o.t === "o" && !landSpot(lands[o.i])) && findCand(o); ctx.beginPath();
+  if (o.t === "o" && !c) { const b = bod[lands[o.i].k]; proj(b.h[0], b.h[1], b.h[2]); const q = ringR(o, r); ctx.ellipse(x, y, Math.max(8, q * Math.min(1, landAt(o.i).face * 1.15)), q, Math.atan2(y - P.y, x - P.x), 0, Math.PI * 2); } // it looks narrow near the edge
+  else if (c) { const mid = c.lx || c.x; ctx.arc(mid - c.lw, c.ly - 1, 12, Math.PI / 2, Math.PI * 1.5); ctx.arc(mid + c.lw, c.ly - 1, 12, -Math.PI / 2, Math.PI / 2); ctx.closePath(); } else ctx.arc(x, y, ringR(o, r), 0, Math.PI * 2);
   ctx.stroke();
 }
 // how far a point on the screen is from an object: a large disc counts everywhere, but what is on it comes first; on the Moon a name counts like what it names
 function awayFrom(c, x, y) {
   const d = Math.hypot(c.x - x, c.y - y), r = c.t === "b" ? bod[c.i].px : 0; if (r > DISC) return 18 + Math.max(0, d - r);
-  return c.t === "l" ? Math.min(Math.max(0, d - c.r * 0.7) + c.r * 0.02, 0.5 + Math.hypot(Math.max(0, Math.abs(c.x - x) - c.lw), Math.max(0, Math.abs(c.ly - y) - 7))) : d;
+  return c.t === "l" || c.t === "o" ? Math.min(Math.max(0, d - c.r * 0.7) + c.r * 0.02, 0.5 + Math.hypot(Math.max(0, Math.abs((c.lx || c.x) - x) - c.lw), Math.max(0, Math.abs(c.ly - y) - 7))) : d;
 }
 const bodyAt = (b, r) => { proj(b.h[0], b.h[1], b.h[2]); return P.c > 0 && Math.hypot(P.x - cx, P.y - cy) < r; };
 function drawReticle() {
@@ -1041,6 +1197,11 @@ function offsetDir(parent, g0, g) {
   const v = [parent.h[0] + b[0] / lb - a[0] / la, parent.h[1] + b[1] / lb - a[1] / la, parent.h[2] + b[2] / lb - a[2] / la], l = Math.hypot(v[0], v[1], v[2]);
   return [v[0] / l, v[1] / l, v[2] / l];
 }
+// a moon's place in space, from the middle of its planet (J2000, AU). far: on the far side of the planet, dark: in its shadow
+function moonIn(m, v, away, t) {
+  const s = A.HelioVector(m.p, t), d = norm([s.x, s.y, s.z]), k = dot(v, d); m.v = v; m.far = dot(v, away) > 0;
+  m.dark = k > 0 && Math.hypot(v[0] - k * d[0], v[1] - k * d[1], v[2] - k * d[2]) < WIKI[m.p].r * (1 - ORBS[m.p].flat / 2) / AU_KM;
+}
 function updateMoonsMinor(t) {
   const jup = bod.find((b) => b.n === "Jupiter"), sat = bod.find((b) => b.n === "Saturn");
   try {
@@ -1048,7 +1209,7 @@ function updateMoonsMinor(t) {
     const mo = A.JupiterMoons(t.AddDays(-jd / 173.1446));
     ["io", "europa", "ganymede", "callisto"].forEach((k, i) => {
       const v = mo[k], g = [jv.x + v.x, jv.y + v.y, jv.z + v.z];
-      MOONS[i].h = offsetDir(jup, jv, g); MOONS[i].dist = Math.hypot(g[0], g[1], g[2]);
+      MOONS[i].h = offsetDir(jup, jv, g); MOONS[i].dist = Math.hypot(g[0], g[1], g[2]); moonIn(MOONS[i], [v.x, v.y, v.z], [jv.x / jd, jv.y / jd, jv.z / jd], t);
     });
   } catch (e) { for (let i = 0; i < 4; i++) MOONS[i].h = null; }
   try {
@@ -1058,11 +1219,12 @@ function updateMoonsMinor(t) {
     const a0 = (40.589 - 0.036 * T) * D, d0 = (83.537 - 0.004 * T) * D;
     const P = Math.atan2(Math.cos(d0) * Math.sin(a0 - ra), Math.sin(d0) * Math.cos(dec) - Math.cos(d0) * Math.sin(dec) * Math.cos(a0 - ra));
     const ev = [-Math.sin(ra), Math.cos(ra), 0], nv = [-Math.sin(dec) * Math.cos(ra), -Math.sin(dec) * Math.sin(ra), Math.cos(dec)];
-    const RS = WIKI.Saturn.r / AU_KM, pos = SatMoons.saturnMoons(t.tt + 2451545.0, helioEcl2000);
-    pos.forEach((p, i) => {
+    const RS = WIKI.Saturn.r / AU_KM, pos = SatMoons.saturnMoons(t.tt + 2451545.0, helioEcl2000), next = SatMoons.saturnMoons(t.tt + 2451545.02, helioEcl2000);
+    pos.forEach((p, i) => { // a moon that is moving west is on our side of Saturn
       const E = (-p.x * Math.cos(P) + p.y * Math.sin(P)) * RS, N = (p.x * Math.sin(P) + p.y * Math.cos(P)) * RS;
       const g = [sv.x + E * ev[0] + N * nv[0], sv.y + E * ev[1] + N * nv[1], sv.z + E * ev[2] + N * nv[2]];
       MOONS[4 + i].h = offsetDir(sat, sv, g); MOONS[4 + i].dist = sd;
+      const z = Math.sqrt(Math.max(0, (MOONS[4 + i].a / WIKI.Saturn.r) ** 2 - p.x ** 2 - p.y ** 2)) * RS * (next[i].x > p.x ? -1 : 1), away = [sv.x / sd, sv.y / sd, sv.z / sd]; moonIn(MOONS[4 + i], [0, 1, 2].map((k) => E * ev[k] + N * nv[k] + z * away[k]), away, t);
     });
     ringGeo = { sv, sd, pole: [Math.cos(d0) * Math.cos(a0), Math.cos(d0) * Math.sin(a0), Math.sin(d0)] };
   } catch (e) { for (let i = 4; i < 12; i++) MOONS[i].h = null; ringGeo = null; }
@@ -1142,7 +1304,13 @@ function describeBody(o) {
   }
   if (!sun) parts.push(`Gravity ${w.gas ? "at the cloud tops " : "at the surface "}is ${nf(sig(w.g / 9.80665, 2), 2)} times Earth's`);
   parts.push(`Now ${fmtKm(b.dist)} away; its light takes ${lightPhrase(b.dist)} to reach you`);
-  if (b.n === "Jupiter" || b.n === "Saturn") parts.push("Zoom in close to see its moons");
+  if (!sun && o.i > 1) {
+    const wide = 2 * Math.asin(w.r / (b.dist * AU_KM)) / D * 3600; parts.push(`It looks ${nf(wide, wide < 10 ? 1 : 0)}″ across`);
+    if (/Mercury|Venus|Mars/.test(b.n)) fact = `${Math.round(b.lit * 100)}% lit. ` + fact;
+    if (b.n === "Jupiter") fact = `The Great Red Spot ${spotTxt()}. ` + fact;
+    if (b.n === "Saturn") { const tilt = Math.abs(Math.asin(orbNow("Saturn").us[2]) / D); fact = `The rings are tilted ${nf(tilt, tilt < 10 ? 1 : 0)}° towards us. ` + fact; }
+    if (b.n === "Jupiter" || b.n === "Saturn") parts.push("Zoom out a little to see its moons");
+  }
   return { key: "b" + o.i, kind, name: b.n, alias: sun ? "Our own star" : "",
     a: [["Distance", fmtLight(b.dist)], ["Size", sun ? "1 Sun" : sizeE(w.r)], ["Mass", sun ? "1 Sun" : massE(w.m)]],
     s1l, s1, alt: b.alt, az: b.az, fact, meta: sentence(parts) };
@@ -1162,6 +1330,39 @@ function describeLuna(o) {
     s1l: "Phase", s1: phaseName(moonPhase), alt: aa.alt, az: aa.az,
     fact: gone ? "Turned away from us now." : a <= 0.5 && flat ? low.length ? `In the dark until ${low[0]}.` : "" : now ? (f[2] === "Mountains" ? "They stand out now, because their shadows are long." : "It stands out now, because its shadows are long.") : rays ? "Its bright rays stand out now." : flat || !low.length ? "" : `${f[2] === "Mountains" ? "They stand" : "Stands"} out most on ${listing(low)}.`,
     meta: sentence([f[2] === "Sea" && f[5] > 300 && edge > 0.3 ? "Visible to the naked eye" : f[5] >= 45 && !/^(Valley|Cliff|Rille)$/.test(f[2]) ? "Visible in binoculars" : "Needs a small telescope", edge < 0.16 ? "It lies at the edge, so it isn't always in view" : f[6] && `It lies at ${at} on the Moon`]) };
+}
+// how fast the side of a planet that we see changes, in degrees east a day
+const turns = {}, facedLon = (n, ms) => { const u = orbAt(n, A.MakeTime(new Date(ms))).us; return Math.atan2(u[1], u[0]) / D; };
+const turnOf = (n) => turns[n] || (turns[n] = wrap180(facedLon(n, Date.UTC(2027, 0, 1) + 864e3) - facedLon(n, Date.UTC(2027, 0, 1))) / 0.01);
+// when a place on a planet next comes past the middle of that side (ms), from a moment on
+function facingAt(i, ms) {
+  const f = lands[i], v = turnOf(f.p); let x = ms;
+  for (let k = 0; k < 4; k++) { const d = wrap180(f.lon - facedLon(f.p, x)); x += (k ? d / v : (d * Math.sign(v) + 360) % 360 / Math.abs(v)) * 864e5; }
+  return x;
+}
+const SPOT = LANDS.findIndex((f) => f[1] === "Great Red Spot"), spotAt = (x, i) => (i === SPOT ? "about " + hm(Math.round(x / 3e5) * 3e5) : hm(x)); // the spot drifts, so its time can be a quarter of an hour off
+const comesRound = (f) => !f.ring && !f.belt && Math.abs(f.lat) < 75 && f.p !== "Mercury"; // Mercury takes months
+let faceKey = "", faceVal = 0;
+function facing(i) { // the next time, or the last one while it is still less than 25° past the middle
+  const f = lands[i], ms = skyDate.getTime(), v = turnOf(f.p), key = i + ":" + Math.floor(ms / 6e4); if (key !== faceKey) { faceKey = key; faceVal = facingAt(i, ms - 25 / Math.abs(v) * 864e5); } return faceVal;
+}
+const facesTxt = (x, i) => { const d = x - skyDate.getTime(); return Math.abs(d) < 3e5 ? "now" : d < 20 * 36e5 ? spotAt(x, i) : fmtTime(x, d < 6 * 864e5 ? { weekday: "short", hour: HOUR, minute: "2-digit" } : { day: "numeric", month: "short", ...(d > 300 * 864e5 ? { year: "numeric" } : {}) }); };
+// the next time that it faces us while its planet is up in a dark sky here
+let seenKey = "", seenVal = null;
+function bestSeen(i) {
+  const ms = skyDate.getTime(), key = [i, Math.floor(ms / 6e5), S.lat, S.lon].join(); if (key === seenKey && (seenVal === null || seenVal >= ms)) return seenVal; seenKey = key; seenVal = null;
+  const g = landHost(i), v = Math.abs(turnOf(lands[i].p));
+  if (v > 100) for (let x = facingAt(i, ms), n = 0; n < 90 && x < ms + 45 * 864e5; x = facingAt(i, x + 180 / v * 864e5), n++) if (altAzAt(SUN, x).alt < -6 && altAzAt(g, x).alt > 10) { seenVal = x; break; }
+  return seenVal;
+}
+function spotTxt() { const x = facing(SPOT), t = facesTxt(x, SPOT); return t === "now" ? "faces us now" : (x < skyDate.getTime() ? "faced us at " : "faces us at ") + t; }
+function describeLand(o) {
+  const f = lands[o.i], aa = altaz(landH(o.i)), b = bod[f.k], km = (x) => nf(x, 0) + " km", at = f.ring || f.belt ? "" : `${Math.abs(Math.round(f.lat))}°${f.lat < 0 ? "S" : "N"} ${Math.abs(Math.round(f.lon))}°${f.lon < 0 ? "W" : "E"}`;
+  const spot = f.kind === "Storm", round = comesRound(f), best = round ? bestSeen(o.i) : null, gone = landAway(o), sun = landAt(o.i).sun;
+  const a = f.ring ? [["Width", km(f.lat - f.lon)], ["From", km(f.lon)], ["To", km(f.lat)]] : f.belt ? [] : [[f.kind === "Canyon" ? "Length" : "Width", f.wide ? km(f.wide) : "—"], ["Position", spot ? "20°S" : at],
+    round ? [facing(o.i) < skyDate.getTime() - 3e5 ? "Faced us" : "Faces us", cap(facesTxt(facing(o.i), o.i))] : ["Sun there", sun > 0 ? Math.round(Math.asin(sun) / D) + "° up" : "Not up"]];
+  return { key: "o" + o.i, kind: f.kind + " · " + f.p, name: f.name, alias: f.other, a, s1l: "Brightness", s1: magTxt(b.mag), alt: aa.alt, az: aa.az, fact: (gone ? "Turned away from us now. " : "") + f.fact,
+    meta: sentence([best && `It next faces us in a dark sky here on ${fmtTime(best, { weekday: "long", day: "numeric", month: "long" })} at ${spotAt(best, o.i)}`, f.p === "Jupiter" && !spot && !/small telescope/.test(f.fact) ? "Needs a small telescope" : f.p === "Pluto" || f.p === "Mercury" ? "Only seen by spacecraft" : ""]) };
 }
 function describeMoon(o) {
   const m = MOONS[o.i], aa = m.h ? altaz(m.h) : { alt: null, az: null };
@@ -1387,11 +1588,12 @@ const SIDEREAL = 1.00273790935; // turns of the sky per day
 const wrapH = (h) => ((h % 24) + 36) % 24 - 12; // hours, −12 to 12
 const observer = () => new A.Observer(S.lat, S.lon, 0);
 const FIXED = { s: sEq, m: mEq, d: dEq, f: fEq, c: cEq };
+const hostOf = (g) => (g.t === "l" ? MOON : g.t === "o" ? landHost(g.i) : g); // a crater rises with its Moon or planet
 // where an object is at a moment, seen from here: right ascension (hours) and declination (degrees) of that date
 function eqAt(g, ms) {
   const t = A.MakeTime(new Date(ms));
   if (g.t === "n") g = { t: "b", i: bod.findIndex((b) => b.n === MOONS[g.i].p) }; // a moon rises with its planet
-  if (g.t === "l") g = MOON;
+  g = hostOf(g);
   if (g.t === "b") { const e = A.Equator(bod[g.i].n, t, observer(), true, true); return { t, ra: e.ra, dec: e.dec, dist: e.dist }; }
   const a = FIXED[g.t], v = g.t === "k" ? minorGeo(minors[g.i].el, t)[1] : [a[g.i * 3], a[g.i * 3 + 1], a[g.i * 3 + 2]];
   const e = A.EquatorFromVector(A.RotateVector(A.Rotation_EQJ_EQD(t), new A.Vector(v[0], v[1], v[2], t)));
@@ -1401,7 +1603,7 @@ function altAzAt(g, ms) { const e = eqAt(g, ms), h = A.Horizon(e.t, observer(), 
 // the pass over the horizon that is under way at a moment, or the next one: { up, rise, top, topAlt, set } in ms.
 // rise and set are null for an object that stays up (always) or down (never)
 function passOf(g, ms) {
-  if (g.t === "l") g = MOON;
+  g = hostOf(g);
   const lat = S.lat * D, name = g.t === "b" ? bod[g.i].n : "";
   const at = (x) => {
     const e = eqAt(g, x), dec = e.dec * D;
@@ -1465,6 +1667,7 @@ function describe(o) {
   if (o.t === "b") return describeBody(o);
   if (o.t === "n") return describeMoon(o);
   if (o.t === "l") return describeLuna(o);
+  if (o.t === "o") return describeLand(o);
   if (o.t === "k") return describeMinor(o);
   if (o.t === "d") return describeDSO(o);
   if (o.t === "f") return describeField(o);
@@ -1500,8 +1703,9 @@ function updateCard(force) {
   // throttled; cardDirty stays set until the card really matches the view, so the last frame of a drag is never lost
   const now = performance.now(); if (!force && now - cardT < 180) return; cardT = now; cardDirty = false;
   const o = pinned || target, d = describe(o), guided = !!(o && goal && goal.t === o.t && goal.i === o.i), fav = isSaved(o), pass = d.pass != null ? d.pass : passTxt(o);
+  const up = !!o && (o.t === "b" || o.t === "o") && hostOf(o).i > 0, near = up && isNear(o), zoom = near || (up && (guided || byHand() || !!findCand(hostOf(o))));
   const altS = d.alt == null ? "—" : altTxt(d.alt), azS = d.az == null ? "—" : dirTxt(d.az);
-  const k = JSON.stringify([d.key, d.kind, d.name, d.alias, d.a, d.s1l, d.s1, altS, azS, pass, d.fact, d.meta, guided, fav, !o]);
+  const k = JSON.stringify([d.key, d.kind, d.name, d.alias, d.a, d.s1l, d.s1, altS, azS, pass, d.fact, d.meta, guided, fav, !o, near, zoom]);
   if (k === lastKey) return; lastKey = k;
   $("kind").textContent = d.kind; $("name").textContent = d.name;
   $("alias").textContent = d.alias; $("alias").hidden = !d.alias;
@@ -1513,8 +1717,9 @@ function updateCard(force) {
   $("pass").textContent = pass; $("pass").hidden = !pass;
   $("fact").textContent = d.fact; $("fact").hidden = !d.fact;
   $("meta").textContent = d.meta; $("meta").hidden = !d.meta;
-  $("goBtn").hidden = !o || guided;
-  $("favBtn").hidden = !o || o.t === "l"; $("favBtn").setAttribute("aria-pressed", fav);
+  $("goBtn").hidden = !o || guided || zoom;
+  $("nearBtn").hidden = !zoom; $("nearBtn").classList.toggle("in", near); $("nearBtn").title = near ? "Back to the sky" : "Close-up"; $("nearBtn").setAttribute("aria-label", $("nearBtn").title);
+  $("favBtn").hidden = !o || o.t === "l" || o.t === "o"; $("favBtn").setAttribute("aria-pressed", fav);
   $("photoBtn").hidden = !photoTitles(o);
   if (d.key !== lastObj) { lastObj = d.key; $("cardText").scrollTop = 0; }
 }
@@ -1582,12 +1787,26 @@ const up = (e) => {
 };
 cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
 cv.addEventListener("wheel", (e) => { e.preventDefault(); setFov(V.fov * Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+// how far in it goes: until a planet in view is a little larger than the screen
+const closest = () => cands.reduce((f, c) => (c.t === "b" && c.i > 1 && WIKI[bod[c.i].n] ? Math.min(f, WIKI[bod[c.i].n].r / (bod[c.i].dist * AU_KM) / D / 1.2) : f), 0.04);
 function setFov(f) {
-  V.fov = Math.max(0.04, Math.min(camOn ? 100 : 120, f)); fly = zoomed = null; keepLock(); dirty = true;
+  const was = V.fov, o = pinned || target, c = o && o.t !== "c" && byHand() && !lock && findCand(o); V.fov = Math.max(closest(), Math.min(camOn ? 100 : 120, f)); fly = zoomed = null; keepLock(); dirty = true;
+  if (c && c.x > 0 && c.x < W && c.y > 0 && c.y < H && V.fov < was) { // the chosen object, or the one in the crosshair, stays where it is on the screen
+    const a = altaz(goalH(o)), k = 1 - V.fov / was; V.az = (V.az + wrap180(a.az - V.az) * k + 360) % 360; V.alt = Math.max(-89, Math.min(89, V.alt + (a.alt - V.alt) * k));
+  }
   if (camOn) { S.camFov = V.fov; save(); }
 }
-$("zin").onclick = () => setFov(V.fov / 1.35);
-$("zout").onclick = () => setFov(V.fov * 1.35);
+// a tap is one step; held down, it goes on and gets faster
+let held = null;
+for (const [id, way] of [["zin", -1], ["zout", 1]]) {
+  const b = $(id), stop = () => { if (held && held.way === way) held = held.on ? { way: 0 } : null; };
+  b.onpointerdown = () => (held = { way, at: performance.now() }); b.onpointerup = b.onpointercancel = b.onpointerleave = stop; b.oncontextmenu = (e) => e.preventDefault();
+  b.onclick = () => { const done = held && !held.way; held = null; if (!done) setFov(V.fov * Math.pow(1.35, way)); };
+}
+function stepZoom(now) {
+  if (!held || !held.way || now - held.at < 350) return; const dt = held.on ? Math.min(60, now - held.on) : 16; held.on = now;
+  setFov(V.fov * Math.exp(held.way * dt / 1000 * Math.min(4, 1.2 + (now - held.at) / 700)));
+}
 
 function tap(x, y) {
   let best = null, bd = 30;
@@ -1752,7 +1971,7 @@ function failPoint(msg) {
   setMode("drag"); toast(msg);
 }
 function setMode(m) {
-  V.mode = m; lock = null; if (zoomed) { V.fov = zoomed; zoomed = null; }
+  V.mode = m; lock = null; fromPoint = false; if (zoomed) { V.fov = zoomed; zoomed = null; }
   $("modeDrag").setAttribute("aria-pressed", m === "drag"); $("modePoint").setAttribute("aria-pressed", m === "point");
   $("alignBtn").hidden = m !== "point";
   if (m === "drag") clearTimeout(oriTimer);
@@ -1916,6 +2135,7 @@ function goalH(g) {
     case "b": return bod[g.i].h;
     case "n": return MOONS[g.i].h;
     case "l": return lunaH(g.i);
+    case "o": return landH(g.i);
     case "k": return minors[g.i].h;
     case "z": { const p = goalPass(); return p && !passOn(p) ? dirOf(p.start.alt, p.start.az) : station.h; }
   }
@@ -1931,6 +2151,7 @@ function goalName(g) {
     case "b": return bod[g.i].n;
     case "n": return MOONS[g.i].n;
     case "l": return LUNA[g.i][0];
+    case "o": return lands[g.i].name;
     case "k": return minors[g.i].el[0];
     case "z": return "Space Station";
   }
@@ -1943,7 +2164,7 @@ function drawGuide() {
   if (!h) { $("guideTxt").textContent = goalName(goal) + " isn't shown right now"; gl.hidden = false; return; }
   const aa = altaz(h), name = goalName(goal);
   const sep = Math.acos(Math.max(-1, Math.min(1, dot(norm(h), F)))) / D;
-  const zp = goalPass(), wait = zp && !passOn(zp) ? hm(zp.start.t) : "";
+  const zp = goalPass(), wait = zp && !passOn(zp) ? hm(zp.start.t) : landAway(goal) && comesRound(lands[goal.i]) ? facesTxt(facing(goal.i), goal.i) : "";
   proj(h[0], h[1], h[2]); const far = V.mode === "point" && gotOri || !(onScreen(0) && P.c > 0);
   const txt = [name, wait, far && `${sep < 1 ? sep.toFixed(1) : Math.round(sep)}°`, aa.alt < 0 && "below horizon"].filter(Boolean).join(" · ");
   if ($("guideTxt").textContent !== txt) $("guideTxt").textContent = txt;
@@ -1997,21 +2218,26 @@ function moonRoom() {
   const box = (id) => { const e = $(id); return e.hidden ? null : e.getBoundingClientRect(); }, a = barEnd + 56, c = Math.min(...["card", "timeBar"].map((id) => (box(id) || { top: H - 20 }).top));
   lift = cy - (a + c) / 2 + 3; return Math.max(60, Math.min((c - a) / 2 - 11, W / 2 - 68));
 }
+// the zoom at which the Moon or a planet, with its rings, fills that room
+const nearFov = (i) => { const n = bod[i].n; return Math.min(W, H) * WIKI[n].r * (n === "Saturn" ? RING_OUT : 1) / (bod[i].dist * AU_KM) / D / moonRoom(); };
+const isNear = (o) => !!o && (o.t === "b" || o.t === "o") && hostOf(o).i > 0 && bod[hostOf(o).i].disc > DISC && !!findCand(hostOf(o));
 function aim(o, fov) { const a = altaz(goalH(o)); return { az: a.az, alt: Math.max(-89, Math.min(89, a.alt - lift * fov / Math.min(W, H))) }; }
 function turnTo(g, near) {
   const h = goalH(g); if (!h || !byHand()) return;
+  if (g.t === "o") { // a place on a planet: the whole planet, or closer in when it is small
+    const f = lands[g.i], i = f.k, small = !landAway(g) && !f.ring && !f.belt && f.wide && f.wide / WIKI[f.p].r < 0.1; near = nearFov(i); if (small) near /= 3; else g = landHost(g.i); if (small) lift = 0;
+  } else { lift = 0; if (g.t === "b" && g.i && !near) near = nearFov(g.i); }
   const was = Math.max(g.t === "c" ? 55 : 30, Math.min(75, zoomed || V.fov)), mag = g.t === "m" ? MES[g.i][3] : g.t === "d" && DS[g.i][2] !== "BH" ? dMag(DS[g.i]) : 0;
-  const shows = g.t === "n" ? 0.5 : g.t === "l" ? (LUNA[g.i][5] > 250 ? 0.6 : 0.3) : g.t === "k" && !cometShown(minors[g.i]) ? 25 : mag ? 66 / Math.pow(2, (mag - 3 - skyHere().star) / 1.4) : 90; // see dsoLimit
-  lift = 0; if (g.t === "b" && g.i === 1 && !near) near = Math.min(W, H) * WIKI.Moon.r / (bod[1].dist * AU_KM) / D / moonRoom();
-  const fov = Math.max(0.3, Math.min(near || was, shows)), to = aim(g, fov);
+  const shows = g.t === "n" ? 0.5 : g.t === "l" ? (LUNA[g.i][5] > 250 ? 0.6 : 0.3) : g.t === "o" ? near : g.t === "k" && !cometShown(minors[g.i]) ? 25 : mag ? 66 / Math.pow(2, (mag - 3 - skyHere().star) / 1.4) : 90; // see dsoLimit
+  const fov = Math.max(near ? 0 : 0.3, Math.min(near || was, shows)), to = aim(g, fov);
   zoomed = fov < was ? was : null; lock = { t: g.t, i: g.i };
-  fly = { t0: 0, az: V.az, alt: V.alt, fov: V.fov, dAz: wrap180(to.az - V.az), dAlt: to.alt - V.alt, z: Math.log(fov / V.fov) };
+  fly = { t0: 0, az: V.az, alt: V.alt, fov: V.fov, dAz: wrap180(to.az - V.az), dAlt: to.alt - V.alt, z: Math.log(fov / V.fov) }; fly.deep = Math.abs(fly.z) > 5;
   if (still.matches) stepFly(Infinity);
 }
 function stepFly(now) { // once a frame. The map arrives before the zoom does, so the object doesn't slip out of view
   if (!fly) return; if (!byHand()) { fly = null; return; }
-  if (!fly.t0) fly.t0 = now; const x = still.matches ? 1 : Math.min(1, (now - fly.t0) / 700), ease = (p) => 1 - Math.pow(1 - Math.min(1, p), 3);
-  V.az = (fly.az + fly.dAz * ease(x * 1.4) + 720) % 360; V.alt = fly.alt + fly.dAlt * ease(x * 1.4); V.fov = fly.fov * Math.exp(fly.z * x * x * (3 - 2 * x));
+  if (!fly.t0) fly.t0 = now; const x = still.matches ? 1 : Math.min(1, (now - fly.t0) / (fly.deep ? 1600 : 700)), ease = (p) => 1 - Math.pow(1 - Math.min(1, p), 3), turn = ease(x * (fly.deep ? 2 : 1.4)), y = fly.deep && fly.z < 0 ? Math.max(0, (x - 0.2) / 0.8) : x;
+  V.az = (fly.az + fly.dAz * turn + 720) % 360; V.alt = fly.alt + fly.dAlt * turn; V.fov = fly.fov * Math.exp(fly.z * y * y * (3 - 2 * y));
   dirty = true; if (x === 1) { fly = null; keepLock(); } // the sky may have moved on the way
 }
 function keepLock() { // after the sky has moved
@@ -2019,6 +2245,14 @@ function keepLock() { // after the sky has moved
   const to = aim(lock, V.fov); V.az = to.az; V.alt = to.alt;
 }
 $("guideStop").onclick = () => { goal = walk = null; dirty = true; updateCard(true); };
+// the button on the card: up close, and back to the sky. From Point mode it goes to Drag mode for the close-up and back again
+let fromPoint = false;
+$("nearBtn").onclick = () => {
+  const o = pinned || target; if (!o) return; const b = hostOf(o);
+  if (isNear(o)) { if (fromPoint) { const cam = fromPoint === "cam"; return enterPoint().then(() => { if (cam && V.mode === "point") startCam(); }); } pinned = b; turnTo(b, 60); }
+  else { const p = !byHand() && (camOn ? "cam" : true); if (p) setMode("drag"); fromPoint = p; setGoal({ t: o.t, i: o.i }); }
+  dirty = true; updateCard(true);
+};
 $("goBtn").onclick = () => { const o = pinned || target; if (o) setGoal({ t: o.t, i: o.i }); };
 
 /* ---------- photo: fetched from Wikipedia when the photo button is tapped ---------- */
@@ -2030,6 +2264,7 @@ function photoTitles(o) {
   switch (o.t) {
     case "b": { const n = bod[o.i].n; return [n === "Mercury" ? "Mercury (planet)" : n]; }
     case "n": { const n = MOONS[o.i].n; return [n + " (moon)", n]; }
+    case "o": return [lands[o.i].page];
     case "l": { const f = LUNA[o.i]; return f[2] === "Crater" ? [f[0] + " (lunar crater)", f[0] + " (crater)"] : [f[1] || f[0]]; }
     case "k": { const n = minors[o.i].el[0]; return minors[o.i].el.comet ? uniq([n.replace(/-/g, "–"), n, /^\d+P\//.test(n) ? "Comet " + n.replace(/^\d+P\//, "").replace(/-/g, "–") : n.replace(/ \(.*/, "")]) : [MINOR_WIKI[n] || n]; }
     case "m": { const m = MES[o.i]; return uniq(["Messier " + m[0].slice(1), m[1]]); }
@@ -2106,6 +2341,7 @@ function buildFind() {
   MOONS.forEach((m, i) => add(m.n, "Moon of " + m.p, "n", i));
   const moonside = (known) => LUNA.forEach((f, i) => { if (!f[7] === !known) add(f[0], f[2] + " on the Moon", "l", i, [f[1]], known ? 0 : 12); });
   moonside(true);
+  lands.forEach((f, i) => add(f.name, f.ring ? f.kind + (f.kind === "Ring" ? " of " : " in the rings of ") + f.p : f.kind + " on " + f.p, "o", i, [f.other, f.p === "Mars" && f.name === "Solis Lacus" && "Eye of Mars"], f.known ? 0 : 12));
   for (let i = 0; i < NS; i++) { const n = NAMES[i]; if (n && (n[0] || n[1])) add(n[0] || n[1], "Star" + (n[0] && n[1] ? " · " + n[1] : ""), "s", i, [n[1], spellGreek(n[1])]); if (n && n[0]) everyday(n[0], "s", i, n[0]); }
   MES.forEach((m, i) => { const mi = MINFO[m[0]] || []; everyday(m[0], "m", i, mesName(m)); add(mesName(m), "Messier " + m[0], "m", i, [m[0], m[6], mi[0], ...(mi[6] || [])]); });
   DS.forEach((o, i) => everyday(o[2] === "BH" ? "SgrA" : o[0], "d", i, o[1] || o[0]));
@@ -3229,6 +3465,7 @@ function saveCalendar(list) {
 S.noticed = Array.isArray(S.noticed) ? S.noticed.filter((k) => typeof k === "string" && Date.parse(k.slice(0, 10)) > Date.now() - 10 * 864e5) : [];
 let noticeKey = "";
 function showNotice() {
+  if (goal) return; // its place is taken
   const now = Date.now(), box = $("notice"), key = [Math.floor(now / 36e5), S.lat, S.lon, S.sky].join(); if (key === noticeKey) return; noticeKey = key; box.hidden = true;
   const night = noonBefore(now), days = (e) => Math.round((noonBefore(e.at) - night) / 864e5), day = (e) => Math.round((utcToWall(e.at) - utcToWall(now)) / 864e5 + (utcToWall(now) % 864e5 - utcToWall(e.at) % 864e5) / 864e5);
   const id = (e) => new Date(utcToWall(e.at)).toISOString().slice(0, 10) + (days(e) < 1 || day(e) < 1 ? " today " : " ") + e.title, hour = (ms) => new Date(utcToWall(ms)).getUTCHours();
@@ -3347,7 +3584,7 @@ setInterval(() => {
 }, 5000);
 function loop(t) {
   requestAnimationFrame(loop); // first, so an error in one frame can't freeze the map
-  t = t || performance.now(); stepOri(t); stepStation(t); stepTime(t); stepFly(t);
+  t = t || performance.now(); stepOri(t); stepStation(t); stepTime(t); stepFly(t); stepZoom(t);
   if (dirty) { dirty = false; draw(); cardDirty = true; }
   if (cardDirty) updateCard();
 }
