@@ -2,7 +2,7 @@
 
 A sky map that runs in your phone's browser. Point the phone at the sky, or turn on the camera view, and it names the star, planet, moon, constellation or deep-sky object in the crosshair. Works for any place on Earth and any date from the year 1000 to 2999.
 
-Tap the magnifier to search for any object by name (or tap an object and press the arrow button on its card). A green arrow then points the way as you move the phone. Stars, planets, and deep-sky objects get a light green ring once they're in view, and constellations get bold green lines. In red-light mode the guide turns bright red.
+Tap the magnifier to search for any object by name (or tap an object and press the arrow button on its card). In Drag mode the map turns to it; in Point mode a green arrow points the way as you move the phone. Stars, planets, and deep-sky objects get a light green ring once they're in view, and constellations get bold green lines. In red-light mode the guide turns bright red.
 
 Tap Tonight for the Moon, planets, clusters, nebulae and galaxies worth looking at from your place, grouped by what you need to see them, with the best moment for each. Bright moonlight and twilight are taken into account. Tap one to be guided to it. The object card shows when anything rises, stands highest and sets.
 
@@ -10,7 +10,7 @@ Comets are on the map with their tail pointing away from the Sun, as in the sky.
 
 The bar at the top of Tonight shows the cloud cover hour by hour, with the clear hours of the night in words, the temperature and the wind. The longer a grey bar, the more of the sky is covered; fog counts as full cover. The forecast reaches a week ahead: change the date and Tonight shows that night.
 
-The Events tab covers the coming year as seen from your place: Moon phases, eclipses, meteor showers with the rate to expect, planets at their best, and the Moon and planets close together. Tap one to see the sky at that moment; Now goes back to the live time.
+The Events tab covers the coming year as seen from your place: Moon phases, eclipses, meteor showers with the rate to expect, planets at their best, and the Moon and planets close together. Tap one to see the sky at that moment, with eclipses and close pairs seen close up; pull the time bar to watch an eclipse go by. Now goes back to the live time.
 
 The star next to the name on the object card keeps an object as a favourite. The Favourites tab lists them with their best moment tonight, in that order, and says why the others can't be seen. They are stored on the phone.
 
