@@ -45,6 +45,10 @@ for (const f of LUNA) ok(f[0] && f[2] && Math.abs(f[3]) < 101 && Math.abs(f[4]) 
 for (const [n, lon, lat] of [['Copernicus', -20.1, 9.6], ['Tycho', -11.2, -43.3], ['Plato', -9.4, 51.6], ['Sea of Crises', 59.1, 17]]) ok(LUNA.some((f) => f[0] === n && Math.hypot(f[3] - lon, f[4] - lat) < 1), `moon.json: ${n} is missing or in the wrong place`);
 for (const f of ['light', 'east', 'north']) ok(fs.existsSync(`moon/${f}.webp`) && fs.statSync(`moon/${f}.webp`).size < 1e6, `moon/${f}.webp is missing or too large`);
 // places on the planets: [planet, name, other name, kind, degrees east, latitude, width km, best known, fact, Wikipedia page]; the rings of Saturn have their inner and outer edge in km, the belts of Jupiter no degrees east
+const CL = JSON.parse(fs.readFileSync('data/clusters.json', 'utf8')), known = new Set([...SKY.messier.map((m) => m[0]), ...D.dso.map((o) => o[0])]);
+ok(Object.keys(CL).length >= 100, 'clusters.json: clusters are missing');
+for (const [id, [main, all, haze, txt]] of Object.entries(CL)) ok(known.has(id) && main > 0 && main < 300 && all > 0 && all < 500 && haze >= 0 && haze < 12 && txt.length % 6 === 0 && /^[\w-]*$/.test(txt), `clusters.json: ${id} is out of range`);
+for (const id of ['M44', 'M45', 'M7', 'NGC 869']) ok(CL[id] && CL[id][3].length > 180, `clusters.json: ${id} has too few stars`);
 const LANDS = JSON.parse(fs.readFileSync('data/planets.json', 'utf8'));
 ok(LANDS.length >= 40 && new Set(LANDS.map((f) => f[1])).size === LANDS.length, 'planets.json: names are missing or listed twice');
 for (const f of LANDS) ok(S.bodies[f[0]] && f[1] && f[3] && (f[0] === 'Saturn' ? f[4] > 6e4 && f[5] > f[4] && f[5] < 1.5e5 : (f[4] === null || Math.abs(f[4]) <= 180) && Math.abs(f[5]) <= 90 && f[6] >= 0 && f[6] < 1e5), `planets.json: ${f[1]} is out of range`);

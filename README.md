@@ -10,6 +10,8 @@ Choose the Moon, or zoom in on it, and it shows its real surface, turned and lit
 
 Choose a planet and it fills the screen, turned, tilted and lit as it is at that moment: the phases of Mercury and Venus, the dark plains and polar caps of Mars, the clouds of Jupiter with its moons and their shadows passing over them, and Saturn's rings at their present tilt. Venus, Uranus and Neptune show no features, as in a telescope. 48 places are named, such as the Great Red Spot, Olympus Mons and the gaps in Saturn's rings, with the time when they next face us. The magnifier on the card goes from the sky to the close-up and back.
 
+Choose a star cluster, or zoom in on it, and it shows its stars as binoculars or a small telescope would: about 5,400 stars in 115 clusters, such as the Pleiades, the Beehive and the Double Cluster, placed, sized and coloured as they are. The deeper you zoom and the darker your sky, the fainter the stars that appear. Light too faint to split into stars is a soft glow, as are the balls of globular clusters.
+
 Comets are on the map with their tail pointing away from the Sun, as in the sky. The app knows the orbits of those that get bright enough for a small telescope within about a year. They are in Find, and under Tonight when they are up and bright enough for your sky. How bright a comet gets is always an estimate.
 
 The bar at the top of Tonight shows the cloud cover hour by hour, with the clear hours of the night in words, the temperature and the wind. The longer a grey bar, the more of the sky is covered; fog counts as full cover. The forecast reaches a week ahead: change the date and Tonight shows that night.
@@ -48,6 +50,7 @@ Once opened, it also works without a connection; only the photos need one, the c
 - `tools/build.sh`: rebuilds `index.html` and `dist/page.html`
 - `tools/check.mjs`: sanity checks after a data change
 - `tools/mkdso.py`: rebuilds the deep-sky list from OpenNGC plus the Wikipedia tables
+- `tools/mkclusters.py`: rebuilds `data/clusters.json` (the stars inside clusters) from AT-HYG
 - `tools/mkmgal.py`: rebuilds `data/mgal.json` (Messier galaxy shapes for the map icons) from OpenNGC
 - `tools/station.mjs` and `tools/comets.mjs`: fetch the Space Station's orbit and those of bright comets. `.github/workflows/station.yml` runs them twice a day and stores the results in `station.json` and `comets.json` on the `station-data` branch, where the app reads them. GitHub can switch off the schedule of a repository that has been quiet for 60 days; it is switched on again on the Actions page
 - `tools/mkmilky.py`: rebuilds `data/milky.js` (the glow of the Milky Way) from d3-celestial's `mw.json`
@@ -63,6 +66,7 @@ Once opened, it also works without a connection; only the photos need one, the c
 - Milky Way: outlines in five brightness steps from d3-celestial (BSD licence, text in `data/milky.js`), after Jose R. Vieira's Milky Way Outline Catalogs, smoothed into a glow
 - Constellation figures: Johan Meuris for Stellarium's Western sky culture (Free Art License 1.3)
 - Star distances, spectral types and luminosities: HYG Database v4.1 (CC BY-SA 4.0), built on Hipparcos parallaxes
+- Stars inside clusters: AT-HYG v3.2 (CC BY-SA 4.0), built on Tycho-2 and Gaia. A star is taken as a member if it moves with the cluster and is as far away; stars down to about magnitude 9 that only stand in front are shown too
 - Star sizes and masses: estimated from luminosity and temperature, typically within about 30% for nearby stars and rougher for distant supergiants
 - Messier objects: messier-api (MIT), based on SEDS values
 - About 3,000 NGC and IC objects: OpenNGC (CC BY-SA 4.0). Distances come from Wikipedia's Caldwell catalogue and globular cluster list where available, otherwise from redshift (Hubble's law, H₀ = 70 km/s/Mpc) for galaxies

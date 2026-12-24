@@ -279,6 +279,9 @@ if (!Object.hasOwn(SKIES, S.sky)) S.sky = "dark";
 const skyHere = () => SKIES[S.sky];
 // faintest star and deep-sky object on the map; zooming in goes deeper, as binoculars would
 const starLimit = () => Math.min(camOn ? 4.6 : 6.1, skyHere().star + Math.log2(70 / V.fov) * 0.7);
+// the faintest star shown inside a cluster, which goes deeper still, and how large a star is at least once zoomed in that far
+const deepLimit = () => (camOn ? 0 : Math.min(12.5, skyHere().star + Math.log2(70 / V.fov) * 1.35));
+const starSize = (mag, deep) => (V.fov < 14 && mag < deep ? 0.68 + 0.32 * Math.pow(deep - mag, 0.9) : 0);
 const dsoLimit = () => Math.min(14, 3 + skyHere().star + Math.log2(70 / V.fov) * 1.4);
 
 /* ---------- drawing ---------- */
@@ -673,7 +676,7 @@ function draw() {
   if (camOn) { ctx.clearRect(0, 0, W, H); ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.fillRect(0, 0, W, H); }
   else { ctx.fillStyle = `rgb(${sky})`; ctx.fillRect(0, 0, W, H); }
   const zf = Math.min(1.9, Math.max(1, Math.pow(70 / V.fov, 0.35)));
-  const limMag = starLimit(), dsoLim = dsoLimit();
+  const limMag = starLimit(), dsoLim = dsoLimit(), deep = deepLimit();
 
   drawMilky();
   drawFigures();
@@ -698,10 +701,12 @@ function draw() {
 
   const hours = timeBar.open && pinned ? drawPath(pinned) : [];
 
+  drawClusters(deep);
+
   // deep-sky objects
   ctx.lineWidth = 1;
   for (let i = 0; i < MES.length; i++) {
-    const m = MES[i]; if (m[3] > dsoLim) continue;
+    const m = MES[i], q = SWARMS.get("m" + i); if (m[3] > dsoLim || (q && q.px)) continue;
     proj(mH[i * 3], mH[i * 3 + 1], mH[i * 3 + 2]); if (!onScreen(20)) continue;
     const x = P.x, y = P.y;
     if (m[2] === "s" || m[2] === "e" || m[2] === "i") {
@@ -724,9 +729,9 @@ function draw() {
     const mag = st[i * 4 + 2], j = i * 3;
     proj(sH[j], sH[j + 1], sH[j + 2]);
     if (!onScreen(6)) return;
-    const r = Math.max(0.7, 0.74 * Math.pow(Math.max(0.2, 5.8 - mag), 0.92)) * zf;
+    const r = Math.max(starSize(mag, deep), Math.max(0.7, 0.74 * Math.pow(Math.max(0.2, 5.8 - mag), 0.92)) * zf);
     const col = sCol[i];
-    const al = mag > 4.5 ? 0.55 + Math.max(0, limMag - mag) * 0.25 : 1;
+    const al = mag > 4.5 && V.fov > 5 ? 0.55 + Math.max(0, limMag - mag) * 0.25 : 1;
     if (mag < 1.6) {
       const g = ctx.createRadialGradient(P.x, P.y, 0, P.x, P.y, r * 4);
       g.addColorStop(0, `rgba(${col},0.45)`); g.addColorStop(1, `rgba(${col},0)`);
@@ -824,11 +829,11 @@ function draw() {
       place(n[0], P.x + beside("s", i, 7), P.y - 5, "500 12.5px " + uiFont, "rgba(225,232,245,0.82)");
     }
     for (let i = 0; i < MES.length; i++) {
-      const m = MES[i]; if (m[3] > dsoLim || (m[3] > 6.5 && V.fov > 40)) continue;
+      const m = MES[i]; if (SWARMS.has("m" + i) && SWARMS.get("m" + i).px) continue; if (m[3] > dsoLim || (m[3] > 6.5 && V.fov > 40)) continue;
       proj(mH[i * 3], mH[i * 3 + 1], mH[i * 3 + 2]); if (!onScreen(0)) continue;
       place(m[1] || m[0], P.x + beside("m", i, 8), P.y + 12, "italic 400 14px " + dispFont, "rgba(175,195,235,0.8)");
     }
-    labelDSO(place, beside);
+    labelDSO(place, beside); labelClusters(place);
     if (S.lines) for (let i = 0; i < CONS.length; i++) {
       proj(cH[i * 3], cH[i * 3 + 1], cH[i * 3 + 2]); if (!onScreen(0) || P.c < 0.2) continue;
       place(CONS[i][1].toUpperCase(), P.x, P.y, "500 11px " + uiFont, "rgba(150,172,222,0.62)", true);
@@ -955,16 +960,17 @@ function drawGround(sky) {
 
 let target = null, pinned = null;
 const DISC = 30; // a disc of more than this many pixels is no longer a point
-const ringR = (o, r) => (o.t === "b" ? Math.max(r, bod[o.i].px + 6) : o.t === "l" ? Math.max(5, lunaR(o.i)) + 3 : o.t === "o" ? Math.max(5, landR(o.i)) + 3 : r);
-function ring(o, x, y, r) { // around the object, or around the name of a sea
-  if (landAway(o)) return; const c = (o.t === "l" ? LUNA[o.i][2] !== "Crater" : o.t === "o" && !landSpot(lands[o.i])) && findCand(o); ctx.beginPath();
+const swarm = (o) => (o && SWARMS.has(o.t + o.i) ? SWARMS.get(o.t + o.i) : null), swarmPx = (o) => { const q = swarm(o); return q ? q.px : 0; };
+const ringR = (o, r) => (o.t === "b" ? Math.max(r, bod[o.i].px + 6) : o.t === "l" ? Math.max(5, lunaR(o.i)) + 3 : o.t === "o" ? Math.max(5, landR(o.i)) + 3 : Math.max(r, swarmPx(o) ? swarmPx(o) + 5 : 0));
+function ring(o, x, y, r) { // around the object, or around the name of a sea; not over the stars of a cluster
+  if (landAway(o) || swarmPx(o) > 45 || (swarmPx(o) && isNear(o))) return; const c = (o.t === "l" ? LUNA[o.i][2] !== "Crater" : o.t === "o" && !landSpot(lands[o.i])) && findCand(o); ctx.beginPath();
   if (o.t === "o" && !c) { const b = bod[lands[o.i].k]; proj(b.h[0], b.h[1], b.h[2]); const q = ringR(o, r); ctx.ellipse(x, y, Math.max(8, q * Math.min(1, landAt(o.i).face * 1.15)), q, Math.atan2(y - P.y, x - P.x), 0, Math.PI * 2); } // it looks narrow near the edge
   else if (c) { const mid = c.lx || c.x; ctx.arc(mid - c.lw, c.ly - 1, 12, Math.PI / 2, Math.PI * 1.5); ctx.arc(mid + c.lw, c.ly - 1, 12, -Math.PI / 2, Math.PI / 2); ctx.closePath(); } else ctx.arc(x, y, ringR(o, r), 0, Math.PI * 2);
   ctx.stroke();
 }
 // how far a point on the screen is from an object: a large disc counts everywhere, but what is on it comes first; on the Moon a name counts like what it names
 function awayFrom(c, x, y) {
-  const d = Math.hypot(c.x - x, c.y - y), r = c.t === "b" ? bod[c.i].px : 0; if (r > DISC) return 18 + Math.max(0, d - r);
+  const d = Math.hypot(c.x - x, c.y - y), r = c.t === "b" ? bod[c.i].px : c.t === "m" || c.t === "d" ? Math.min(swarmPx(c), Math.min(W, H) * 0.5) : 0; if (r > DISC) return 18 + Math.max(0, d - r);
   return c.t === "l" || c.t === "o" ? Math.min(Math.max(0, d - c.r * 0.7) + c.r * 0.02, 0.5 + Math.hypot(Math.max(0, Math.abs((c.lx || c.x) - x) - c.lw), Math.max(0, Math.abs(c.ly - y) - 7))) : d;
 }
 const bodyAt = (b, r) => { proj(b.h[0], b.h[1], b.h[2]); return P.c > 0 && Math.hypot(P.x - cx, P.y - cy) < r; };
@@ -981,7 +987,8 @@ function drawReticle() {
   ctx.strokeStyle = target && !pinned ? "rgba(241,180,92,0.95)" : "rgba(233,237,246,0.55)";
   ctx.lineWidth = 1.4;
   const g = 22;
-  if (!bod.some((b) => b.px > g && bodyAt(b, b.px))) { // not across the face of a planet or the Moon
+  const near = swarm(pinned || goal);
+  if (!bod.some((b) => b.px > g && bodyAt(b, b.px)) && !(near && near.px && isNear(near) && !camOn)) { // not across the face of a planet or the Moon, or a cluster
     for (let q = 0; q < 4; q++) {
       const a = q * Math.PI / 2 + Math.PI / 4;
       ctx.beginPath(); ctx.arc(cx, cy, g, a - 0.45, a + 0.45); ctx.stroke();
@@ -1508,11 +1515,62 @@ function drawBH(x, y, R) {
   ctx.fillStyle = "#02030a"; ctx.beginPath(); ctx.arc(x, y, R * 0.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.restore();
 }
+/* ---------- clusters up close: their stars, and a glow for all that are too faint ---------- */
+// CLUSTERS (data/clusters.json) holds the stars, six characters each: how far east and north of the middle, magnitude and colour. The balls of
+// globular clusters are only a glow. main: the radius of the main part in arcminutes, haze: the magnitude of the glow, px: the radius on the
+// screen, 0 while it is too small there to be more than a sign
+const SWARMS = new Map();
+{
+  const put = (t, i, id, type, ra, dec, size, mag) => {
+    const c = CLUSTERS[id], ball = type === "gc" || type === "GCl"; if (!c && !(ball && size > 1)) return;
+    const r = ra * D, d = dec * D, q = { t, i, id, ball, hollow: ["sfr", "HII"].includes(type), main: ball ? size / 2 : c[0], haze: ball ? mag : c[2], px: 0, stars: null };
+    q.at = [Math.cos(d) * Math.cos(r), Math.cos(d) * Math.sin(r), Math.sin(d)]; q.east = [-Math.sin(r), Math.cos(r), 0]; q.north = [-Math.sin(d) * Math.cos(r), -Math.sin(d) * Math.sin(r), Math.cos(d)];
+    SWARMS.set(t + i, q);
+  };
+  MES.forEach((m, i) => put("m", i, m[0], m[2], m[4], m[5], parseFloat((MINFO[m[0]] || [])[7]), m[3])); DS.forEach((o, i) => put("d", i, o[0], o[2], o[3], o[4], o[5], o[8]));
+}
+function swarmStars(q) { // [x, y, z, magnitude, colour], unpacked the first time it is seen
+  const c = CLUSTERS[q.id]; if (q.stars || !c) return q.stars || (q.stars = []);
+  const n = (k) => { const x = c[3].charCodeAt(k); return x === 45 ? 62 : x === 95 ? 63 : x < 58 ? x + 4 : x < 91 ? x - 65 : x - 71; }, R = c[1] / 60 * D; q.stars = [];
+  for (let k = 0; k < c[3].length; k += 6) {
+    const a = ((n(k) * 64 + n(k + 1)) / 2047.5 - 1) * R, b = ((n(k + 2) * 64 + n(k + 3)) / 2047.5 - 1) * R;
+    q.stars.push([...norm([0, 1, 2].map((j) => q.at[j] + q.east[j] * a + q.north[j] * b)), 2.5 + n(k + 4) * 0.16, bvColor(n(k + 5) * 0.04 - 0.4)]);
+  }
+  const mid = (j) => q.stars.map((s) => s[j]).sort((a, b) => a - b)[q.stars.length >> 1]; if (q.stars.length > 9) q.at = norm([mid(0), mid(1), mid(2)]); // the catalogue's middle can be a little off
+  return q.stars;
+}
+function drawClusters(deep) {
+  const [r, u, f] = [R, U, F].map(eqjOf), dim = 0.45 + 0.55 * (skyHere().star - 3.3) / 1.7; // the view in the coordinates of the catalogue
+  for (const q of SWARMS.values()) {
+    q.px = 0; const R1 = q.main / 60 * D * sc; if (R1 < 9 || camOn) continue;
+    if (dot(q.at, f) < 0.2) continue; const stars0 = swarmStars(q), c = dot(q.at, f), k = 2 / Math.max(1 + c, 1e-4), x = cx + dot(q.at, r) * k * sc, y = cy - dot(q.at, u) * k * sc, room = R1 * 2.5; if (x < -room || y < -room || x > W + room || y > H + room) continue;
+    const stars = stars0.length && stars0[0][3] < deep ? stars0 : [], come = Math.min(1, (R1 - 9) / 14); if (!stars.length && !q.ball) continue;
+    if (!q.hollow) { q.px = R1; q.x = x; q.y = y; cands.push({ t: q.t, i: q.i, x, y, w: 5 }); }
+    if (q.haze) { // its light per square arcminute says how much of a glow there is
+      const faint = q.haze + 2.5 * Math.log10(Math.PI * q.main * q.main), a = come * dim * (q.ball ? Math.max(0.35, Math.min(1, (16 - faint) / 4)) : Math.max(0, Math.min(0.3, (14.5 - faint) / 8)));
+      const g = ctx.createRadialGradient(x, y, 0, x, y, R1), glow = q.ball ? "255,240,216" : "206,216,240";
+      for (const [at, v] of q.ball ? [[0, 0.95], [0.05, 0.8], [0.12, 0.5], [0.25, 0.24], [0.45, 0.1], [0.7, 0.03], [1, 0]] : [[0, 1], [0.3, 0.72], [0.65, 0.25], [1, 0]]) g.addColorStop(at, `rgba(${glow},${(v * a).toFixed(3)})`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R1, 0, Math.PI * 2); ctx.fill();
+    }
+    for (const s of stars) {
+      if (s[3] > deep) break; const c1 = dot(s, f), k1 = 2 / (1 + c1) * sc, x1 = cx + dot(s, r) * k1, y1 = cy - dot(s, u) * k1; if (x1 < -4 || y1 < -4 || x1 > W + 4 || y1 > H + 4) continue;
+      const z = Math.max(0.7, starSize(s[3], deep)); ctx.fillStyle = `rgba(${s[4]},${Math.min(1, 0.45 + (deep - s[3]) * 0.28)})`;
+      if (z < 1.1) ctx.fillRect(x1 - z, y1 - z, z * 2, z * 2); else { ctx.beginPath(); ctx.arc(x1, y1, z, 0, Math.PI * 2); ctx.fill(); }
+    }
+  }
+}
+function labelClusters(place) { // the card has the name of the one chosen
+  const shown = goal || pinned;
+  for (const q of SWARMS.values()) {
+    if (!q.px || (shown && shown.t === q.t && shown.i === q.i)) continue; const m = q.t === "m" ? MES[q.i] : DS[q.i], low = q.y + q.px + 16;
+    place(m[1] || m[0], q.x, low > H - 40 || q.px > H / 3 ? q.y + 30 : low, "italic 400 14px " + dispFont, "rgba(175,195,235,0.85)", true);
+  }
+}
 function drawDSO() {
   const lim = dsoLimit(), pxArc = sc * D / 60;
   ctx.lineWidth = 1;
   for (let i = 0; i < NDS; i++) {
-    const o = DS[i], m = dMag(o), bh = o[2] === "BH"; if (m > lim && !bh) continue;
+    const o = DS[i], m = dMag(o), bh = o[2] === "BH", q = SWARMS.get("d" + i); if ((m > lim && !bh) || (q && q.px)) continue;
     proj(dH[i * 3], dH[i * 3 + 1], dH[i * 3 + 2]); if (!onScreen(30)) continue;
     const x = P.x, y = P.y, gal = o[2] !== "GCl" && o[2][0] === "G";
     const rMaj = o[5] * pxArc / 2, rMin = (o[6] || o[5]) * pxArc / 2;
@@ -1548,7 +1606,7 @@ function labelDSO(place, beside) {
   const lim = dsoLimit();
   for (let i = 0; i < NDS; i++) {
     const o = DS[i], m = dMag(o), bh = o[2] === "BH";
-    if (bh ? V.fov > 60 : (m > lim || !(o[1] ? m <= lim - 1.5 || V.fov < 15 : V.fov < 5))) continue;
+    if (SWARMS.has("d" + i) && SWARMS.get("d" + i).px) continue; if (bh ? V.fov > 60 : (m > lim || !(o[1] ? m <= lim - 1.5 || V.fov < 15 : V.fov < 5))) continue;
     proj(dH[i * 3], dH[i * 3 + 1], dH[i * 3 + 2]); if (!onScreen(0)) continue;
     place(o[1] || o[0], P.x + beside("d", i, 8), P.y + 12, "italic 400 13px " + dispFont, bh ? "rgba(255,196,130,0.95)" : "rgba(160,182,228,0.75)");
   }
@@ -1703,7 +1761,7 @@ function updateCard(force) {
   // throttled; cardDirty stays set until the card really matches the view, so the last frame of a drag is never lost
   const now = performance.now(); if (!force && now - cardT < 180) return; cardT = now; cardDirty = false;
   const o = pinned || target, d = describe(o), guided = !!(o && goal && goal.t === o.t && goal.i === o.i), fav = isSaved(o), pass = d.pass != null ? d.pass : passTxt(o);
-  const up = !!o && (o.t === "b" || o.t === "o") && hostOf(o).i > 0, near = up && isNear(o), zoom = near || (up && (guided || byHand() || !!findCand(hostOf(o))));
+  const up = !!o && (isSwarm(o) || ((o.t === "b" || o.t === "o") && hostOf(o).i > 0)), near = up && isNear(o), zoom = near || (up && (guided || byHand() || !!findCand(isSwarm(o) ? o : hostOf(o))));
   const altS = d.alt == null ? "—" : altTxt(d.alt), azS = d.az == null ? "—" : dirTxt(d.az);
   const k = JSON.stringify([d.key, d.kind, d.name, d.alias, d.a, d.s1l, d.s1, altS, azS, pass, d.fact, d.meta, guided, fav, !o, near, zoom]);
   if (k === lastKey) return; lastKey = k;
@@ -2220,13 +2278,16 @@ function moonRoom() {
 }
 // the zoom at which the Moon or a planet, with its rings, fills that room
 const nearFov = (i) => { const n = bod[i].n; return Math.min(W, H) * WIKI[n].r * (n === "Saturn" ? RING_OUT : 1) / (bod[i].dist * AU_KM) / D / moonRoom(); };
-const isNear = (o) => !!o && (o.t === "b" || o.t === "o") && hostOf(o).i > 0 && bod[hostOf(o).i].disc > DISC && !!findCand(hostOf(o));
+// a cluster: its main part fills the room, but not closer in than its stars bear
+const swarmFov = (q) => Math.min(20, Math.max(q.ball ? 0.45 : 0.6, Math.min(W, H) * (/^NGC 8[68][94]$/.test(q.id) ? 38 : q.main) / 60 / moonRoom())); // both halves of the Double Cluster
+const isSwarm = (o) => !!swarm(o) && !swarm(o).hollow;
+const isNear = (o) => !!o && isSwarm(o) ? V.fov < 2.2 * swarmFov(swarm(o)) && !!findCand(o) : !!o && (o.t === "b" || o.t === "o") && hostOf(o).i > 0 && bod[hostOf(o).i].disc > DISC && !!findCand(hostOf(o));
 function aim(o, fov) { const a = altaz(goalH(o)); return { az: a.az, alt: Math.max(-89, Math.min(89, a.alt - lift * fov / Math.min(W, H))) }; }
 function turnTo(g, near) {
   const h = goalH(g); if (!h || !byHand()) return;
   if (g.t === "o") { // a place on a planet: the whole planet, or closer in when it is small
     const f = lands[g.i], i = f.k, small = !landAway(g) && !f.ring && !f.belt && f.wide && f.wide / WIKI[f.p].r < 0.1; near = nearFov(i); if (small) near /= 3; else g = landHost(g.i); if (small) lift = 0;
-  } else { lift = 0; if (g.t === "b" && g.i && !near) near = nearFov(g.i); }
+  } else { lift = 0; if (!near) near = g.t === "b" && g.i ? nearFov(g.i) : isSwarm(g) ? swarmFov(swarm(g)) : 0; }
   const was = Math.max(g.t === "c" ? 55 : 30, Math.min(75, zoomed || V.fov)), mag = g.t === "m" ? MES[g.i][3] : g.t === "d" && DS[g.i][2] !== "BH" ? dMag(DS[g.i]) : 0;
   const shows = g.t === "n" ? 0.5 : g.t === "l" ? (LUNA[g.i][5] > 250 ? 0.6 : 0.3) : g.t === "o" ? near : g.t === "k" && !cometShown(minors[g.i]) ? 25 : mag ? 66 / Math.pow(2, (mag - 3 - skyHere().star) / 1.4) : 90; // see dsoLimit
   const fov = Math.max(near ? 0 : 0.3, Math.min(near || was, shows)), to = aim(g, fov);
@@ -2248,7 +2309,7 @@ $("guideStop").onclick = () => { goal = walk = null; dirty = true; updateCard(tr
 // the button on the card: up close, and back to the sky. From Point mode it goes to Drag mode for the close-up and back again
 let fromPoint = false;
 $("nearBtn").onclick = () => {
-  const o = pinned || target; if (!o) return; const b = hostOf(o);
+  const o = pinned || target; if (!o) return; const b = isSwarm(o) ? { t: o.t, i: o.i } : hostOf(o);
   if (isNear(o)) { if (fromPoint) { const cam = fromPoint === "cam"; return enterPoint().then(() => { if (cam && V.mode === "point") startCam(); }); } pinned = b; turnTo(b, 60); }
   else { const p = !byHand() && (camOn ? "cam" : true); if (p) setMode("drag"); fromPoint = p; setGoal({ t: o.t, i: o.i }); }
   dirty = true; updateCard(true);
