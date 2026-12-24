@@ -2978,7 +2978,7 @@ function symbol(o) {
   if (o.t === "b") {
     const b = bod[o.i];
     if (b.n === "Moon") {
-      const ph = A.MoonPhase(A.MakeTime(new Date(o.best || skyMs()))), k = Math.cos(ph * D), flip = (ph > 180) !== (S.lat < 0) ? -1 : 1;
+      const ph = A.MoonPhase(timeAt(o.best || skyMs())), k = Math.cos(ph * D), flip = (ph > 180) !== (S.lat < 0) ? -1 : 1;
       return svg(`<circle r="9" fill="#3c4048"/><path transform="scale(${flip} 1)" d="M0-9A9 9 0 0 1 0 9A${Math.abs(k) * 9} 9 0 0 ${k > 0 ? 0 : 1} 0-9" fill="#ece8dc"/>`);
     }
     return svg(`<circle r="${b.r * 1.35}" fill="${b.c}"/>` + (b.n === "Saturn" ? `<ellipse rx="10.5" ry="3.4" transform="rotate(-20)" stroke="${b.c}"/>` : ""));
@@ -3039,10 +3039,15 @@ async function loadWeather() {
   if (wxAsked === place) wxAsked = "";
   redrawSky();
 }
-// cloud cover of a night by the hour, fog counting as full cover: { from, to, dark: [start, end], hours: [{ t, cover, fog }], text }
-function skyOver(n) {
+// the whole hours around a night: [start, end]
+function hoursOf(n) {
   const h = 36e5, noon = wallToUtc(n.noon), off = tzOff(noon, S.tz), up = !n.set && !n.rise && n.noonAlt > 0;
-  const from = n.set ? Math.floor((n.set + off) / h) * h - off : noon + (up ? 6 : 0) * h, to = n.rise ? Math.ceil((n.rise + off) / h) * h - off : noon + (up ? 18 : 24) * h;
+  return [n.set ? Math.floor((n.set + off) / h) * h - off : noon + (up ? 6 : 0) * h, n.rise ? Math.ceil((n.rise + off) / h) * h - off : noon + (up ? 18 : 24) * h];
+}
+const hr = (ms) => (HOUR === "numeric" ? hm(ms).replace(":00", "") : hm(ms)); // a whole hour: 9 PM, 21:00
+// cloud cover of a night by the hour, fog counting as full cover: { from, to, dark: [start, end], hours: [{ t, cover, fog }], text }
+function skyOver(n, [from, to] = hoursOf(n)) {
+  const h = 36e5;
   const dark = n.dark ? [n.dark, n.dawn || to] : [n.set || from, n.rise || to], out = { from, to, dark, hours: [], text: "" };
   if (!wxGood(wx)) return out;
   for (let k = Math.max(0, Math.ceil((from - h / 2 - wx.t0) / h)); wx.t0 + k * h < to + h / 2 && k < wx.cloud.length; k++) {
@@ -3055,28 +3060,31 @@ function skyOver(n) {
   left.forEach((x, i) => { if (x.cover > 30) a = i + 1; else if (i + 1 - a > run[1] - run[0]) run = [a, i + 1]; });
   const first = run[0] === 0, last = run[1] === left.length;
   if (first && last) out.text = "Clear";
-  else if (run[1] - run[0] >= 3) out.text = first ? "Clear until " + hm(left[run[1] - 1].t) : last ? "Clear from " + hm(left[run[0]].t) : `Clear ${hm(left[run[0]].t)} to ${hm(left[run[1] - 1].t)}`;
+  else if (run[1] - run[0] >= 3) out.text = first ? "Clear until " + hr(left[run[1] - 1].t) : last ? "Clear from " + hr(left[run[0]].t) : `Clear ${hr(left[run[0]].t)} to ${hr(left[run[1] - 1].t)}`;
   else out.text = left.filter((x) => x.fog).length * 2 > left.length ? "Fog" : mean(left, (x) => x.cover) > 70 ? "Cloudy" : "Partly cloudy";
   return out;
 }
 const mean = (list, f) => { const v = list.map(f).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+const forecastable = (o) => o.to > Date.now() - 864e5 && o.from < Date.now() + 7 * 864e5;
+const credit = () => { const a = el("a", "", "Open-Meteo.com"); a.href = "https://open-meteo.com/"; a.target = "_blank"; a.rel = "noopener"; a.title = "Weather data by Open-Meteo.com"; return a; };
 function fillSky(box, n, plan) {
-  const o = skyOver(n), near = o.to > Date.now() - 864e5 && o.from < Date.now() + 7 * 864e5, top = el("div", "cols"), low = el("div", "cols"), left = o.hours.filter((x) => x.t > o.dark[0] - 18e5 && x.t < o.dark[1] + 18e5);
+  const o = skyOver(n), near = forecastable(o), top = el("div", "cols"), low = el("div", "cols"), left = o.hours.filter((x) => x.t > o.dark[0] - 18e5 && x.t < o.dark[1] + 18e5);
   const say = o.text || (!near || o.hours.length ? "" : wxState === "failed" ? "Clouds need a connection" : "");
   top.append(say ? el(o.text ? "b" : "span", "", say) : "", el("span", "", n.dark ? `Dark ${hm(n.dark)} to ${hm(n.dawn)}` : n.set || n.rise ? "Never fully dark" : n.noonAlt > 0 ? "Sun up all night" : "Sun down all day"));
   if (top.children.length < 2) top.prepend(el("b"));
   const temp = mean(left, (x) => wx.temp[x.k]), wind = mean(left, (x) => wx.wind[x.k]);
   low.append(el("span", "", [temp != null && `${String(Math.round(temp)).replace("-", "−")} °C`, wind != null && `Wind ${Math.round(wind)} km/h`].filter(Boolean).join(" · ")));
-  if (o.hours.length) { const a = el("a", "", "Open-Meteo.com"); a.href = "https://open-meteo.com/"; a.target = "_blank"; a.rel = "noopener"; a.title = "Weather data by Open-Meteo.com"; low.append(a); }
+  if (o.hours.length) low.append(credit());
   const cv = el("canvas"); box.replaceChildren(top, cv, ...(o.hours.length ? [low] : [])); drawSky(cv, o, plan);
 }
-// the colour of the sky through the night, with the clouds hanging down over it: the longer the bar, the more of the sky they cover
-function drawSky(cv, o, plan) {
-  const w = cv.clientWidth, h = cv.clientHeight, H = h - 16, c = cv.getContext("2d"), x = (t) => (t - o.from) / (o.to - o.from) * w; if (!w) return;
-  cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); c.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const sky = turning(o.from), sun = sky.track(SUN), g = c.createLinearGradient(0, 0, w, 0), n = 48;
-  for (let i = 0; i <= n; i++) { const k = (o.to - o.from) * i / n / STEP; g.addColorStop(i / n, `rgb(${skyColor(sky.alt(sun(k), k)).map((v) => Math.round(v * 1.35))})`); }
-  c.save(); c.beginPath(); if (c.roundRect) c.roundRect(0, 0, w, H, 8); else c.rect(0, 0, w, H); c.clip();
+function brush(cv) { const c = cv.getContext("2d"), w = cv.clientWidth, h = cv.clientHeight; cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); c.setTransform(DPR, 0, 0, DPR, 0, 0); return [c, w, h]; }
+// the colour of the sky through the night, lighter while the Moon is up, with the clouds hanging down over it: the longer the bar, the more of the sky
+// they cover. bare: without the hours below
+function drawSky(cv, o, plan, bare) {
+  const [c, w, h] = brush(cv), H = bare ? h : h - 16, x = (t) => (t - o.from) / (o.to - o.from) * w; if (!w) return;
+  const sky = turning(o.from), sun = sky.track(SUN), moon = sky.track(MOON, 3), lit = Math.pow(A.Illumination("Moon", timeAt((o.from + o.to) / 2)).phase_fraction, 1.5), g = c.createLinearGradient(0, 0, w, 0), n = 48;
+  for (let i = 0; i <= n; i++) { const k = (o.to - o.from) * i / n / STEP, m = lit * Math.max(0, Math.min(1, sky.alt(moon(k), k) / 20)); g.addColorStop(i / n, `rgb(${skyColor(sky.alt(sun(k), k)).map((v, j) => Math.round(v * 1.35 + m * [34, 40, 44][j]))})`); }
+  c.save(); c.beginPath(); if (c.roundRect) c.roundRect(0, 0, w, H, bare ? 5 : 8); else c.rect(0, 0, w, H); c.clip();
   c.fillStyle = g; c.fillRect(0, 0, w, H); c.fillStyle = "rgba(190,200,220,0.62)";
   for (const q of o.hours) { const a = Math.max(0, x(q.t - 18e5)), b = Math.min(w, x(q.t + 18e5)); if (b > a) c.fillRect(a + 0.5, 0, b - a - 1, H * q.cover / 100); }
   const now = skyMs(); if (now > o.from && now < o.to) { c.fillStyle = "#f1b45c"; c.fillRect(x(now) - 1, 0, 2, H); }
@@ -3084,14 +3092,17 @@ function drawSky(cv, o, plan) {
     c.fillStyle = "#f1b45c"; c.fillRect(x(plan.from), H - 2, x(plan.to) - x(plan.from), 2);
     c.fillStyle = "#fff"; for (const m of plan.marks) { c.beginPath(); c.arc(x(m), H - 9, 2.5, 0, Math.PI * 2); c.fill(); }
   }
-  c.restore();
+  c.restore(); if (bare) return;
+  drawHours(c, o, w, h - 2);
+  cv.setAttribute("role", "img"); cv.setAttribute("aria-label", o.hours.length ? "Cloud cover: " + o.hours.map((q) => `${hm(q.t)} ${q.fog ? "fog" : q.cover + "%"}`).join(", ") : "The night by the hour");
+}
+function drawHours(c, o, w, y) {
   c.font = "500 12px " + uiFont; c.fillStyle = "#8e98b0"; c.textBaseline = "alphabetic";
   const every = o.to - o.from > 15 * 36e5 || HOUR === "numeric" ? 3 : 2;
   for (let t = o.from; t <= o.to; t += 36e5) {
-    const hr = new Date(utcToWall(t)).getUTCHours(); if (hr % every) continue;
-    const s = hourTxt(hr), half = c.measureText(s).width / 2; c.fillText(s, Math.max(0, Math.min(w - 2 * half, x(t) - half)), h - 2);
+    const h = new Date(utcToWall(t)).getUTCHours(); if (h % every) continue;
+    const s = hourTxt(h), half = c.measureText(s).width / 2; c.fillText(s, Math.max(0, Math.min(w - 2 * half, (t - o.from) / (o.to - o.from) * w - half)), y);
   }
-  cv.setAttribute("role", "img"); cv.setAttribute("aria-label", o.hours.length ? "Cloud cover: " + o.hours.map((q) => `${hm(q.t)} ${q.fog ? "fog" : q.cover + "%"}`).join(", ") : "The night by the hour");
 }
 function redrawSky() { if ($("tonightScrim").hidden) return; if (!$("tonightPane").hidden) fillSky($("tonightSky"), night(true)); else if (!$("planPane").hidden) fillPlan(); }
 
@@ -3334,7 +3345,50 @@ function schedule(P, keys, about) {
   }
   return out.sort((a, b) => (a.best == null) - (b.best == null) || a.best - b.best);
 }
+// the week around the night shown: which of seven nights to go out
+let planWeek = false;
+// when the Moon is up between two moments: "until 01:55", "from 21:30", "all night" or "" for never
+function moonUp(a, b) {
+  const p = passOf(MOON, a), q = passOf(MOON, b), m = [passOf(MOON, (a + b) / 2), p, q].find((x) => x.rise > a && x.set != null && x.set < b);
+  if (p.up && q.up) return p.set != null && p.set < b ? "until " + hm(p.set) : "all night";
+  return p.up ? "until " + hm(p.set) : q.up ? "from " + hm(q.rise) : m ? `${hm(m.rise)} to ${hm(m.set)}` : "";
+}
+// how many hours of dark, clear sky without moonlight the hours to observe are worth, and how many they could be at best
+function worth(P, o) {
+  let got = 0, max = 0;
+  for (let k = P.from; k <= P.to && !P.none; k++) {
+    const s = P.sky.sun[k], dark = s < -18 ? 1 : s < -12 ? 0.6 : s < -6 ? 0.2 : 0, t = P.t0 + k * STEP, c = o.hours.find((x) => Math.abs(x.t - t) <= 18e5);
+    max += dark; got += dark * (c ? Math.max(0, Math.min(1, (75 - c.cover) / 55)) : 1) * (P.sky.moon[k] > 0 ? 1 - 0.6 * P.sky.lit : 1);
+  }
+  return [got * STEP / 36e5, max * STEP / 36e5];
+}
+function fillWeek() {
+  const base = night(true).noon, first = planDay - planDay % 7, nights = [0, 1, 2, 3, 4, 5, 6].map((i) => nightFrom(base + (first + i) * 864e5));
+  const span = nights.map((n) => hoursOf(n).map((t) => t - wallToUtc(n.noon))), from = Math.min(...span.map((x) => x[0])), to = Math.max(...span.map((x) => x[1])); // the same hours for all, so that they compare
+  const list = nights.map((n, i) => { const t = wallToUtc(n.noon), o = skyOver(n, [t + from, t + to]), P = planner(n), [got, max] = worth(P, o); return { n, i, o, P, got, max, moon: moonUp(...o.dark) }; });
+  // the best one; an earlier night wins a near tie, because its forecast is safer. Beyond the forecast it is about the Moon alone
+  const known = list.filter((x) => x.o.text), pool = known.length ? known : list, best = pool.reduce((a, b) => (b.got > a.got * 1.1 ? b : a)), worst = Math.min(...pool.map((x) => x.got)), mark = known.length ? best.got > best.max * 0.25 && "Best" : best.got > worst * 1.2 && "Darkest";
+  const date = (n, o) => new Date(n.noon).toLocaleDateString([], { timeZone: "UTC", ...o }), a = nights[0], b = nights[6], month = { day: "numeric", month: "short" }, newYear = new Date(a.noon).getUTCFullYear() < new Date(b.noon).getUTCFullYear();
+  $("planDate").textContent = newYear ? date(a, month) + " – " + date(b, month) : new Intl.DateTimeFormat([], { timeZone: "UTC", ...month }).formatRange(a.noon, b.noon); // without the years, which don't fit
+  $("planPrev").disabled = !first; $("planNext").disabled = first + 7 > 365;
+  // dark on all seven nights
+  const dark = nights.every((n) => n.dark) && nights.map((n) => [n.dark, n.dawn].map((t) => t - wallToUtc(n.noon))), all = (f) => nights.every(f), t0 = wallToUtc(a.noon);
+  const when = dark ? `Dark ${hm(t0 + Math.max(...dark.map((x) => x[0])))} to ${hm(t0 + Math.min(...dark.map((x) => x[1])))}` : all((n) => !n.set && !n.rise) ? (a.noonAlt > 0 ? "Sun up all night" : "Sun down all day") : all((n) => !n.dark) ? "Never fully dark" : "";
+  $("weekHead").replaceChildren(el("span", "", when), list.some((x) => x.o.hours.length) ? credit() : el("span", "", wxState === "failed" && list.some((x) => forecastable(x.o)) ? "Clouds need a connection" : ""));
+  $("weekList").replaceChildren(...list.map((x) => {
+    const li = el("li"), e = el("button", "eve"), day = el("span"), main = el("span"), top = el("span", "cols"), say = el("span"), moon = el("span", "moon"), cv = el("canvas"), today = !first && !x.i && T === null;
+    e.type = "button"; cv.setAttribute("aria-hidden", "true"); day.append(el("b", "", today ? "Tonight" : date(x.n, { weekday: "short" })), el("span", "date", date(x.n, month)));
+    if (mark && x === best) say.append(el("b", "best", mark), " "); say.append(x.o.text || (known.length ? "No forecast" : ""));
+    if (x.moon) moon.innerHTML = symbol({ ...MOON, best: (x.o.dark[0] + x.o.dark[1]) / 2 }); moon.append(x.moon || "No Moon"); top.append(...(known.length ? [say, moon] : [moon, say])); main.append(top, cv); e.append(day, main);
+    e.onclick = () => { planDay = first + x.i; planWeek = false; fillPlan(); $("tonightSheet").scrollTop = 0; }; li.append(e); return li;
+  }));
+  const [c, w, h] = brush($("weekHours")); drawHours(c, list[0].o, w, h - 4);
+  list.forEach((x, i) => drawSky($("weekList").children[i].querySelector("canvas"), x.o, x.P.none ? null : { from: x.P.t0 + x.P.from * STEP, to: x.P.t0 + x.P.to * STEP, marks: [] }, true));
+}
 function fillPlan() {
+  $("weekPane").hidden = !planWeek; $("nightPane").hidden = planWeek; $("planWeek").setAttribute("aria-pressed", planWeek);
+  for (const [id, way] of [["planPrev", "before"], ["planNext", "after"]]) $(id).setAttribute("aria-label", (planWeek ? "Week " : "Night ") + way);
+  if (planWeek) return fillWeek();
   const n = nightFrom(night(true).noon + planDay * 864e5), key = nightKey(n), P = planner(n), box = $("planList"), mine = S.plans[key] || [], now = skyMs();
   const day = new Date(n.noon).toLocaleDateString([], { timeZone: "UTC", weekday: "short", day: "numeric", month: "short", ...(planDay > 180 ? { year: "numeric" } : {}) }), label = $("planDate");
   label.replaceChildren(...(!planDay && T === null ? ["Tonight ", el("span", "", day)] : [day])); $("planPrev").disabled = !planDay; $("planNext").disabled = planDay >= 365;
@@ -3371,7 +3425,8 @@ function fillPlan() {
   }
   $("noPlan").hidden = !!box.firstChild;
 }
-const stepPlan = (d) => { planDay = Math.max(0, Math.min(365, planDay + d)); fillPlan(); };
+const stepPlan = (d) => { planDay = Math.max(0, Math.min(365, planDay + d * (planWeek ? 7 : 1))); fillPlan(); };
+$("planWeek").onclick = () => { planWeek = !planWeek; fillPlan(); };
 $("planPrev").onclick = () => stepPlan(-1); $("planNext").onclick = () => stepPlan(1);
 $("planFrom").onchange = () => { S.planFrom = +$("planFrom").value; save(); fillPlan(); };
 $("planTo").onchange = () => { S.planTo = +$("planTo").value; save(); fillPlan(); };
