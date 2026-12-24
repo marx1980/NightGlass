@@ -222,10 +222,21 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
 .favfile { display: flex; gap: 8px; margin-top: 16px; }
 .favfile .btn { flex: 1; }
 /* plan for a night */
-.planday { display: flex; align-items: center; justify-content: space-between; margin: -4px 0 8px; }
-.planday p { margin: 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.planday { display: flex; align-items: center; gap: 8px; margin: -4px 0 8px; }
+.planday p { flex: 1; min-width: 0; text-align: center; white-space: nowrap; margin: 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .planday span { font-weight: 400; color: var(--dim); }
 .planday .icon:disabled { opacity: .3; cursor: default; }
+#planWeek { padding: 0 12px; color: var(--ink); border-color: var(--hair); }
+#planWeek[aria-pressed="true"] { color: var(--amber); border-color: rgba(241,180,92,.6); background: var(--amber-soft); }
+/* seven nights under each other, all on the hours along the top */
+#weekHead { font-size: 14px; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; } #weekHead a { font-size: 13px; color: inherit; }
+#weekHours { display: block; width: calc(100% - 58px); height: 16px; margin: 4px 0 0 58px; }
+.eve { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 0; box-sizing: border-box; font: inherit; font-size: 14px; line-height: 17px; text-align: left; color: var(--ink); background: none; border: 0; cursor: pointer; font-variant-numeric: tabular-nums; }
+.eve > span:first-child { flex: none; width: 48px; } .eve > span:last-child { flex: 1; min-width: 0; }
+.eve span span { display: block; } .eve b { display: block; font-size: 16px; font-weight: 600; } .eve .date, .eve .moon { color: var(--dim); font-size: 13px; }
+.eve .cols { display: flex; min-height: 0; gap: 8px; white-space: nowrap; } .eve .cols b { display: inline; font-size: 15px; } .eve .best { color: var(--amber); } .eve .cols > :first-child { overflow: hidden; text-overflow: ellipsis; }
+.eve .moon { flex: none; } .eve .moon svg { width: 13px; height: 13px; margin-right: 5px; vertical-align: -2px; }
+.eve canvas { display: block; width: 100%; height: 16px; margin-top: 3px; }
 .planset { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
 .planset select { height: 40px; min-width: 0; padding: 0 4px 0 8px; box-sizing: border-box; font: 500 15px var(--ui); color: var(--ink); background: #131a2e; border: 1px solid var(--hair); border-radius: 10px; }
 .duo { display: flex; align-items: center; gap: 10px; }
