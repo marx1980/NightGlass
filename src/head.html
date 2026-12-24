@@ -34,6 +34,7 @@ body {
   display: flex; align-items: center; gap: 10px;
   background: linear-gradient(to bottom, rgba(6,10,20,.85), rgba(6,10,20,0));
 }
+body.moonlit .bar { background: linear-gradient(to bottom, rgba(6,10,20,.94) 70%, rgba(6,10,20,0)); }
 .where { flex: 1; min-width: 0; display: grid; justify-items: start; }
 .where button {
   background: none; border: 0; color: var(--ink); font: inherit; padding: 2px 0; cursor: pointer;
@@ -309,6 +310,8 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
   .fact { font-size: 15px; line-height: 1.35; } .meta { font-size: 14px; line-height: 1.4; }
 }
 @media (max-width: 380px) {
+  .stats { grid-template-columns: minmax(0,1.12fr) minmax(0,.9fr) minmax(0,1.04fr); }
+  .card:not(.name) .stats dd { font-size: 15px; }
   .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .seg button { padding: 6px 8px; font-size: 12px; }
   .name { font-size: 28px; }

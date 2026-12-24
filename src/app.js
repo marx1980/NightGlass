@@ -222,7 +222,7 @@ function updateSky() {
       b.mag = A.Illumination(b.n, t).mag; b.dist = e.dist;
     } catch (err) { b.h = [0, 0, -1]; }
   }
-  moonPhase = A.MoonPhase(t); updateUmbra(t);
+  moonPhase = A.MoonPhase(t); updateUmbra(t); updateLuna(t);
   sunAlt = bod[0].alt; updateStation(skyDate.getTime());
   updateMoonsMinor(t); setNorth();
   keepLock(); dirty = true;
@@ -244,9 +244,10 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
+let barEnd = 70; // where the top bar ends
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2.5);
-  W = cv.clientWidth; H = cv.clientHeight;
+  W = cv.clientWidth; H = cv.clientHeight; barEnd = document.querySelector("header").getBoundingClientRect().bottom;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   dirty = true;
@@ -398,6 +399,125 @@ function drawFigures() {
   });
   if (any) ctx.drawImage(c, 0, 0, W, H);
 }
+/* ---------- the Moon up close ---------- */
+// The side facing Earth is spread out flat in three grey pictures: how light the ground is, and how it slopes to the east and to the north
+// (tools/mkmoon.py makes them from NASA's maps). WebGL wraps them around a ball lit from where the Sun is, so craters have the shadows of that hour
+const LUNA_EDGE = 2 * Math.sin(101 / 2 * D), LUNA_PX = 14; // how far from its middle the pictures reach, and the size of the Moon (radius on the screen) from which they are used
+const luna = { cv: null, gl: null, ready: false, axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], sun: [1, 0, 0] };
+// the directions out of its middle (0° north, 0° east), its east and its north, in J2000 coordinates
+function lunaAxes(t) {
+  const q = A.RotationAxis("Moon", t), n = [q.north.x, q.north.y, q.north.z], a = (q.ra * 15 + 90) * D, w = q.spin * D, u = [Math.cos(a), Math.sin(a), 0], v = cross(n, u);
+  const x = u.map((k, i) => k * Math.cos(w) + v[i] * Math.sin(w)); return [x, cross(n, x), n];
+}
+// where the Sun stands, as seen from the middle of the Moon, along those three directions
+function lunaSun(t, axes = lunaAxes(t)) {
+  const s = A.GeoVector("Sun", t, true), m = A.GeoVector("Moon", t, true), d = norm([s.x - m.x, s.y - m.y, s.z - m.z]); return axes.map((a) => dot(a, d));
+}
+function updateLuna(t) { const e = lunaAxes(t); luna.sun = lunaSun(t, e); luna.axes = e.map((a) => horOf(a[0], a[1], a[2])); }
+function startLuna() {
+  const c = luna.cv = document.createElement("canvas"), gl = luna.gl = c.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
+  if (!gl) return;
+  const pr = gl.createProgram(), sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); gl.attachShader(pr, o); };
+  sh(gl.VERTEX_SHADER, "attribute vec2 p; uniform vec4 q; varying vec2 v; void main() { v = q.xy + p * q.zw; gl_Position = vec4(p, 0.0, 1.0); }");
+  sh(gl.FRAGMENT_SHADER, `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v; uniform mat3 b; uniform vec3 s; uniform vec4 e; uniform float w; uniform sampler2D light, east, north;
+float slope(float k) { k = k * 2.0 - 1.0; return sign(k) * pow(abs(k), 1.0 / 0.6) * 0.6; }
+void main() {
+  float r = dot(v, v), up = sqrt(max(0.0, 1.0 - r)); if (r > 1.1) discard;
+  vec3 p = b * vec3(v, up), u = vec3(1.0 + p.x, p.yz) / (1.0 + p.x);
+  vec2 c = 0.5 + p.yz * vec2(0.5, -0.5) * sqrt(2.0 / (1.0 + p.x)) / ${LUNA_EDGE.toFixed(6)};
+  float a = texture2D(light, c).r; a *= a;
+  vec3 n = normalize(p - slope(texture2D(east, c).r) * (vec3(0.0, 1.0, 0.0) - p.y * u) - slope(texture2D(north, c).r) * (vec3(0.0, 0.0, 1.0) - p.z * u));
+  float day = max(dot(n, s), 0.0) * smoothstep(-0.04, 0.02, dot(p, s)), f = 2.0 * day / (day + max(up, 0.1)), l = a * 1.25 * f / (1.0 + 0.25 * f);
+  vec3 col = vec3(1.0, 0.975, 0.93) * pow(l * 1.5, 0.8) + vec3(0.11, 0.12, 0.145) * (0.35 + a);
+  if (e.w > 0.0) {
+    float d = distance(v, e.xy); col *= mix(0.5, 1.0, smoothstep(e.z, e.z + 1.7, d));
+    col = mix(vec3(0.80, 0.30, 0.15) * (0.12 + pow(l, 0.8)), col, smoothstep(e.z - 0.05, e.z + 0.05, d));
+  }
+  gl_FragColor = vec4(min(col, 1.0), 1.0) * (1.0 - smoothstep(1.0 - w, 1.0 + w, sqrt(r)));
+}`);
+  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { luna.gl = null; return; }
+  gl.useProgram(pr); luna.at = {}; for (const k of ["q", "b", "s", "e", "w"]) luna.at[k] = gl.getUniformLocation(pr, k);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const l = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+  LUNA_FILES.forEach((n, i) => gl.uniform1i(gl.getUniformLocation(pr, n), i)); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  c.addEventListener("webglcontextlost", (e) => { e.preventDefault(); luna.gl = null; luna.ready = false; });
+  c.addEventListener("webglcontextrestored", () => { startLuna(); loadLuna(); });
+}
+const LUNA_FILES = ["light", "east", "north"], lunaUrl = (n) => "moon/" + n + ".webp";
+async function loadLuna() {
+  if (luna.asked || luna.ready) return; luna.asked = true; const gl = luna.gl;
+  try {
+    const ims = await Promise.all(LUNA_FILES.map(async (n) => { const im = new Image(); im.src = lunaUrl(n); await im.decode(); return im; }));
+    if (gl && gl === luna.gl) {
+      ims.forEach((im, i) => {
+        gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+      });
+      luna.ready = true; dirty = true;
+    }
+    luna.asked = false;
+  } catch (e) { setTimeout(() => { luna.asked = false; dirty = true; }, 3e4); } // no connection: ask again later
+}
+// like the figures, they are fetched in the background for use without a connection
+setTimeout(async () => { if (navigator.serviceWorker && navigator.serviceWorker.controller) try { for (const n of LUNA_FILES) await (await fetch(lunaUrl(n))).blob(); } catch (e) { /* the next visit */ } }, 15000);
+// the Moon at (x, y) with radius r, both in pixels. False as long as there are no pictures
+function drawLuna(x, y, r, shadow) {
+  if (r < LUNA_PX) return false; if (!luna.cv) startLuna(); if (!luna.gl) return false; if (!luna.ready) { loadLuna(); return false; }
+  const gl = luna.gl, c = luna.cv, cw = Math.round(W * DPR), ch = Math.round(H * DPR), x0 = Math.max(0, Math.floor(x - r - 2)), y0 = Math.max(0, Math.floor(y - r - 2)), w = Math.min(W, Math.ceil(x + r + 2)) - x0, h = Math.min(H, Math.ceil(y + r + 2)) - y0;
+  if (w <= 0 || h <= 0) return true; if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
+  // right and up on the screen, as directions in the sky at the Moon
+  const m = bod[1].h, k = dot(R, m), a = norm(R.map((v, i) => v - k * m[i])), b = cross(a, m);
+  proj(m[0], m[1], m[2]); const px = P.x, py = P.y; proj(m[0] + a[0] * 1e-3, m[1] + a[1] * 1e-3, m[2] + a[2] * 1e-3); const g = Math.atan2(py - P.y, P.x - px), cos = Math.cos(g), sin = Math.sin(g);
+  const right = a.map((v, i) => v * cos - b[i] * sin), top = a.map((v, i) => v * sin + b[i] * cos), us = m.map((v) => -v), pw = Math.round(w * DPR), ph = Math.round(h * DPR);
+  gl.viewport(0, 0, pw, ph); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform4f(luna.at.q, (x0 + w / 2 - x) / r, (y - y0 - h / 2) / r, w / 2 / r, h / 2 / r); gl.uniform3fv(luna.at.s, luna.sun); gl.uniform1f(luna.at.w, 0.7 / (r * DPR));
+  gl.uniformMatrix3fv(luna.at.b, false, [right, top, us].flatMap((v) => luna.axes.map((e) => dot(e, v)))); gl.uniform4fv(luna.at.e, shadow || [0, 0, 0, 0]);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); ctx.save();
+  if (!camOn) { ctx.fillStyle = `rgb(${skyColor()})`; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.globalCompositeOperation = "lighter"; } // the air in front of it is as bright as beside it: by day its dark side is blue
+  if (S.red) ctx.globalAlpha = 0.6; ctx.drawImage(c, 0, ch - ph, pw, ph, x0, y0, w, h); ctx.restore(); return true;
+}
+// LUNA: seas, craters and mountains as [name, Latin name, kind, longitude, latitude, width in km, depth in km, 1 for the best known, how bright its rays are]
+const lunaAt = LUNA.map((f) => { const l = f[3] * D, b = f[4] * D; return [Math.cos(b) * Math.cos(l), Math.cos(b) * Math.sin(l), Math.sin(b)]; }), FLAT = ["Sea", "Lake", "Marsh", "Bright patch"];
+const lunaOut = (i) => [0, 1, 2].map((k) => lunaAt[i][0] * luna.axes[0][k] + lunaAt[i][1] * luna.axes[1][k] + lunaAt[i][2] * luna.axes[2][k]); // straight up there, in the local sky
+function lunaH(i) { const m = bod[1], k = WIKI.Moon.r / (m.dist * AU_KM), u = lunaOut(i); return norm(m.h.map((v, j) => v + k * u[j])); }
+const lunaR = (i) => LUNA[i][5] / 2 / WIKI.Moon.r * bod[1].px; // half its width on the screen
+const sunOver = (i, sun = luna.sun) => Math.asin(Math.max(-1, Math.min(1, dot(lunaAt[i], sun)))) / D; // how high the Sun is there
+// what stands out, best first: craters and mountains where the Sun has just risen or is about to set, because their shadows are long.
+// Around full Moon there are no shadows, and the craters with bright rays stand out
+const fullLit = (sun) => sun[0] > 0.97;
+function standouts(sun) {
+  const out = []; LUNA.forEach((f, i) => {
+    const x = lunaAt[i][0], a = sunOver(i, sun); if (x < 0.34) return; // near the edge everything is squeezed
+    const v = fullLit(sun) ? (f[8] > 5 ? f[8] : 0) : a > 0.5 && a < 16 && !FLAT.includes(f[2]) && (f[7] || f[5] > 80) ? (f[7] ? 2.2 : 1) * Math.min(1, a / 3) * Math.min(1, (16 - a) / 7) * Math.pow(f[5], 0.25) * Math.sqrt(x) : 0;
+    if (v) out.push([v, i]);
+  });
+  return out.sort((a, b) => b[0] - a[0]).slice(0, 3).map((e) => e[1]);
+}
+const listing = (a) => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+function standTxt(sun, n = 3) {
+  const l = umbra && sun === luna.sun ? [] : standouts(sun).slice(0, n).map((i) => LUNA[i][0]); if (!l.length) return "";
+  return fullLit(sun) ? `The rays of ${listing(l)} stand out` : listing(l) + (l.length > 1 || /s$/.test(LUNA[standouts(sun)[0]][2]) ? " stand out" : " stands out");
+}
+// names on the Moon, once it is large: first what someone looks for, then what stands out, then the largest
+function labelLuna(place, boxes) {
+  const size = bod[1].px; if (size < 75) return; const m = bod[1].h, own = [goal, pinned].filter((o) => o && o.t === "l").map((o) => o.i), hot = umbra ? [] : standouts(luna.sun);
+  proj(m[0], m[1], m[2]); if (P.c < 0) return;
+  document.querySelectorAll(".zoom button, .guide, .card").forEach((e) => { const q = e.getBoundingClientRect(); if (q.width) boxes.push([q.x, q.y, q.width, q.height]); }); // no names behind the buttons
+  for (const i of new Set([...own, ...hot, ...LUNA.keys()])) {
+    const f = LUNA[i], crater = f[2] === "Crater", r = lunaR(i), mine = own.includes(i), lit = hot.includes(i); if (!mine && !lit && 2 * r < (crater ? (f[7] ? 12 : 24) : f[7] ? 34 : 70)) continue;
+    if (-dot(lunaOut(i), m) < (mine ? 0.02 : 0.2) || (!mine && sunOver(i) < -1)) continue; // on the far side, right at the edge, or in the dark
+    const h = lunaH(i); proj(h[0], h[1], h[2]); if (!onScreen(0)) continue;
+    const x = P.x, y = P.y, ly = crater ? y + Math.max(5, r) + 14 : y + 4; if (ly < barEnd + 8 && !mine) continue;
+    const w = place(f[0], x, ly, (FLAT.includes(f[2]) || f[2] === "Bay" ? "italic 400 15px " + dispFont : (lit || mine ? "600" : "500") + " 12.5px " + uiFont), lit ? "#ffc873" : "#f4f6fb", true, true);
+    if (w) cands.push({ t: "l", i, x, y, w: 42, r: crater ? r : 0, ly: ly - 4, lw: w / 2 });
+  }
+}
 const figOf = (con) => ({ Pup: "Car", Vel: "Car", Ser: "Oph" })[con] || con;
 
 function draw() {
@@ -478,9 +598,9 @@ function draw() {
   // sun, moon, planets (true size once zoomed in far enough)
   for (const k of BACK_TO_FRONT) {
     const b = bod[k];
-    proj(b.h[0], b.h[1], b.h[2]); if (!onScreen(30)) continue;
-    const x = P.x, y = P.y, w = WIKI[b.n];
-    const rTrue = w && b.dist ? (w.r / (b.dist * AU_KM)) * sc : 0;
+    const w = WIKI[b.n], rTrue = w && b.dist ? (w.r / (b.dist * AU_KM)) * sc : 0;
+    proj(b.h[0], b.h[1], b.h[2]); if (!onScreen(Math.max(30, rTrue * 2.4))) continue; // the middle of a disc can be off the screen
+    const x = P.x, y = P.y;
     const r0 = b.r * Math.min(2.2, zf * (b.n === "Sun" || b.n === "Moon" ? 70 / V.fov : 1)), r = Math.max(r0, rTrue), big = rTrue > r0;
     b.px = b.n === "Moon" ? Math.max(7, r) : b.n === "Saturn" && big ? r * 2.3 : r;
     if (b.n === "Moon") drawMoon(x, y, b.px);
@@ -497,7 +617,8 @@ function draw() {
         else { ctx.strokeStyle = b.c; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x, y, r * 2.1, r * 0.7, -0.35, 0, Math.PI * 2); ctx.stroke(); }
       }
     }
-    cands.push({ t: "b", i: k, x, y, w: big ? Math.max(40, r) : 40 });
+    if (b.px > DISC) cands = cands.filter((c) => Math.hypot(c.x - x, c.y - y) > b.px); // what it hides
+    cands.push({ t: "b", i: k, x, y, w: 40 });
   }
   // moons of Jupiter and Saturn, once zoomed in far enough to tell them apart
   if (V.fov < 8) for (let i = 0; i < MOONS.length; i++) {
@@ -520,24 +641,28 @@ function draw() {
 
   drawStation();
 
+  const lit = findCand({ t: "b", i: 1 }); document.body.classList.toggle("moonlit", !!lit && bod[1].px > DISC && lit.y - bod[1].px < barEnd); // a darker top bar, so that it can be read on the Moon
   // labels
   const boxes = [];
-  const place = (txt, x, y, font, color, center) => {
-    ctx.font = font;
+  let hidden = []; // discs that cover what is behind them
+  const place = (txt, x, y, font, color, center, halo) => {
+    if (hidden.some((d) => Math.hypot(x - d[0], y - 4 - d[1]) < d[2])) return 0; ctx.font = font;
     const w = ctx.measureText(txt).width, h = 14;
     const bx = center ? x - w / 2 : x, by = y - h + 3;
-    for (const q of boxes) if (bx < q[0] + q[2] && bx + w > q[0] && by < q[1] + q[3] && by + h > q[1]) return;
+    for (const q of boxes) if (bx < q[0] + q[2] && bx + w > q[0] && by < q[1] + q[3] && by + h > q[1]) return 0;
     boxes.push([bx - 2, by - 2, w + 4, h + 4]);
-    ctx.fillStyle = color; ctx.fillText(txt, bx, y);
+    if (halo) { ctx.strokeStyle = "rgba(8,11,18,0.72)"; ctx.lineWidth = 3.2; ctx.lineJoin = "round"; ctx.strokeText(txt, bx, y); }
+    ctx.fillStyle = color; ctx.fillText(txt, bx, y); return w;
   };
   const beside = (t, i, d) => (goal && goal.t === t && goal.i === i ? Math.max(d, ringR(goal, 22) + 6) : d); // clear of the rings around the object you are guided to
   if (camOn) { ctx.shadowColor = "rgba(0,0,0,0.95)"; ctx.shadowBlur = 4; }
   if (S.labels) {
-    ctx.textBaseline = "alphabetic";
+    ctx.textBaseline = "alphabetic"; labelLuna(place, boxes);
+    hidden = cands.filter((c) => c.t === "b" && bod[c.i].px > DISC).map((c) => [c.x, c.y, bod[c.i].px]);
     for (const h of hours) place(h.txt, h.x + 7, h.y - 6, "500 12px " + uiFont, "rgba(233,237,246,0.85)");
     const iss = cands.find((c) => c.t === "z"); if (iss) place("Space Station", iss.x + beside("z", iss.i, 20), iss.y + 5, "600 13px " + uiFont, "#ffffff");
     for (let k = 0; k < bod.length; k++) {
-      const b = bod[k]; proj(b.h[0], b.h[1], b.h[2]); if (!onScreen(0)) continue;
+      const b = bod[k]; proj(b.h[0], b.h[1], b.h[2]); if (!onScreen(0) || (k === 1 && b.px >= 75)) continue; // the Moon carries the names of its seas then
       place(b.n, P.x + beside("b", k, Math.max(10, b.px + 5)), P.y + 4, "600 13px " + uiFont, b.n === "Pluto" ? "rgba(214,195,174,0.9)" : "#f3c98a");
     }
     if (V.fov < 4) for (const m of MOONS) {
@@ -600,9 +725,11 @@ function updateUmbra(t) {
   const mid = [-s.x / ds * dm, -s.y / ds * dm, -s.z / ds * dm]; if (Math.hypot(m.x - mid[0], m.y - mid[1], m.z - mid[2]) < rad + WIKI.Moon.r / AU_KM) umbra = { moon: m, mid, r: rad / dm, moonR: WIKI.Moon.r / AU_KM / dm };
 }
 function drawMoon(x, y, r) {
-  // the bright limb faces the Sun along the great circle, so step a little way that direction from the Moon itself
+  const u = umbra && offsetDir(bod[1], umbra.moon, umbra.mid), e = u && (() => { proj(u[0], u[1], u[2]); const k = 1 / (umbra.moonR * sc); return [(P.x - x) * k, (y - P.y) * k, umbra.r / umbra.moonR, 1]; })();
+  if (drawLuna(x, y, r, e)) return;
+  // without its pictures: a plain disc. The bright limb faces the Sun along the great circle, so step a little way that direction from the Moon itself
   const m = bod[1].h, s = bod[0].h, d = dot(m, s), v = norm([s[0] - d * m[0], s[1] - d * m[1], s[2] - d * m[2]]);
-  proj(m[0], m[1], m[2]); const x0 = P.x, y0 = P.y, rTrue = umbra && umbra.moonR * sc;
+  proj(m[0], m[1], m[2]); const x0 = P.x, y0 = P.y;
   proj(m[0] + v[0] * 1e-3, m[1] + v[1] * 1e-3, m[2] + v[2] * 1e-3);
   const ang = Math.atan2(P.y - y0, P.x - x0);
   const ph = moonPhase * D; // 0 new, 180 full
@@ -614,10 +741,9 @@ function drawMoon(x, y, r) {
   ctx.ellipse(0, 0, Math.abs(k) * r, r, 0, Math.PI / 2, -Math.PI / 2, k > 0); // terminator
   ctx.fill();
   ctx.restore();
-  const q = umbra && offsetDir(bod[1], umbra.moon, umbra.mid); if (!q) return;
-  proj(q[0], q[1], q[2]);
+  if (!e) return;
   ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip();
-  ctx.fillStyle = "rgba(92,28,14,0.86)"; ctx.beginPath(); ctx.arc(x + (P.x - x0) * r / rTrue, y + (P.y - y0) * r / rTrue, umbra.r * r / umbra.moonR, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  ctx.fillStyle = "rgba(92,28,14,0.86)"; ctx.beginPath(); ctx.arc(x + e[0] * r, y - e[1] * r, e[2] * r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 }
 
 function drawGround(sky) {
@@ -673,14 +799,25 @@ function drawGround(sky) {
 }
 
 let target = null, pinned = null;
-const ringR = (o, r) => (o.t === "b" ? Math.max(r, bod[o.i].px + 6) : r);
+const DISC = 30; // a disc of more than this many pixels is no longer a point
+const ringR = (o, r) => (o.t === "b" ? Math.max(r, bod[o.i].px + 6) : o.t === "l" ? Math.max(5, lunaR(o.i)) + 3 : r);
+function ring(o, x, y, r) { // around the object, or around the name of a sea
+  const c = o.t === "l" && LUNA[o.i][2] !== "Crater" && findCand(o); ctx.beginPath();
+  if (c) { ctx.arc(c.x - c.lw, c.ly - 1, 12, Math.PI / 2, Math.PI * 1.5); ctx.arc(c.x + c.lw, c.ly - 1, 12, -Math.PI / 2, Math.PI / 2); ctx.closePath(); } else ctx.arc(x, y, ringR(o, r), 0, Math.PI * 2);
+  ctx.stroke();
+}
+// how far a point on the screen is from an object: a large disc counts everywhere, but what is on it comes first; on the Moon a name counts like what it names
+function awayFrom(c, x, y) {
+  const d = Math.hypot(c.x - x, c.y - y), r = c.t === "b" ? bod[c.i].px : 0; if (r > DISC) return 18 + Math.max(0, d - r);
+  return c.t === "l" ? Math.min(Math.max(0, d - c.r * 0.7) + c.r * 0.02, 0.5 + Math.hypot(Math.max(0, Math.abs(c.x - x) - c.lw), Math.max(0, Math.abs(c.ly - y) - 7))) : d;
+}
 const bodyAt = (b, r) => { proj(b.h[0], b.h[1], b.h[2]); return P.c > 0 && Math.hypot(P.x - cx, P.y - cy) < r; };
 function drawReticle() {
   // pick object nearest the crosshair
   let best = null, bs = 1e9;
   const rad = Math.max(34, Math.min(W, H) * 0.07);
   for (const c of cands) {
-    const d = Math.hypot(c.x - cx, c.y - cy); if (d > rad) continue;
+    const d = awayFrom(c, cx, cy); if (d > rad) continue;
     const s = d - c.w; if (s < bs) { bs = s; best = c; }
   }
   target = best;
@@ -697,7 +834,7 @@ function drawReticle() {
   }
   if (show && !(goal && goal.t === show.t && goal.i === show.i)) {
     ctx.strokeStyle = "#f1b45c"; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(show.x, show.y, ringR(show, 13), 0, Math.PI * 2); ctx.stroke();
+    ring(show, show.x, show.y, 13);
   }
 }
 function findCand(p) { return cands.find((c) => c.t === p.t && c.i === p.i) || null; }
@@ -991,7 +1128,8 @@ function describeBody(o) {
   const b = bod[o.i], w = WIKI[b.n], con = conAt(b.h) || "";
   const kind = b.n === "Sun" ? "Star · G2 V" : b.n === "Moon" ? "Moon · " + con : b.n === "Pluto" ? "Dwarf planet · " + con : "Planet · " + con;
   let s1l = "Brightness", s1 = magTxt(b.mag), fact = BODY_FACTS[b.n] || "";
-  if (b.n === "Moon") { s1l = "Phase"; s1 = phaseName(moonPhase); fact = `${Math.round((1 - Math.cos(moonPhase * D)) / 2 * 100)}% of the side facing us is lit.`; }
+  if (b.n === "Moon") { s1l = "Phase"; s1 = phaseName(moonPhase); fact = `${Math.round((1 - Math.cos(moonPhase * D)) / 2 * 100)}% lit.`; let l = standTxt(luna.sun); if (l.length > 46) l = standTxt(luna.sun, 2); if (l) fact += ` ${l}.`;
+    if (umbra) { const [x, y, z] = umbra.mid, d = Math.hypot(umbra.moon.x - x, umbra.moon.y - y, umbra.moon.z - z) / Math.hypot(x, y, z); fact = (d + umbra.moonR < umbra.r ? "Wholly" : "Partly") + " in Earth's shadow."; } }
   const sun = b.n === "Sun";
   const parts = [];
   if (sun) parts.push("It's about 4.6 billion years old and holds 99.8% of all the mass in the Solar System", `It spins once every ${fmtDur(w.rot)} at its equator`);
@@ -1008,6 +1146,22 @@ function describeBody(o) {
   return { key: "b" + o.i, kind, name: b.n, alias: sun ? "Our own star" : "",
     a: [["Distance", fmtLight(b.dist)], ["Size", sun ? "1 Sun" : sizeE(w.r)], ["Mass", sun ? "1 Sun" : massE(w.m)]],
     s1l, s1, alt: b.alt, az: b.az, fact, meta: sentence(parts) };
+}
+// when the Sun next rises and sets there, both as the moment it stands 5° high: that is when a crater stands out most
+let lowKey = "", lowVal = null;
+function lowSuns(i) {
+  const t0 = skyDate.getTime(), key = i + ":" + Math.floor(t0 / 36e5); if (key === lowKey) return lowVal; lowKey = key; lowVal = [];
+  const alt = (x) => sunOver(i, lunaSun(A.MakeTime(new Date(x)))) - 5, step = 12 * 36e5;
+  for (let x = t0, a = alt(x); x < t0 + 31 * 864e5 && lowVal.length < 2; x += step) { const b = alt(x + step); if (a * b < 0) lowVal.push(x + step * a / (a - b)); a = b; }
+  return lowVal;
+}
+function describeLuna(o) {
+  const f = LUNA[o.i], aa = altaz(lunaH(o.i)), a = sunOver(o.i), flat = FLAT.includes(f[2]), low = lowSuns(o.i).map((x) => fmtTime(x, { day: "numeric", month: "long" })), sun = ["Sun there", a > 0 ? Math.round(a) + "° up" : "Not up"], at = `${Math.abs(Math.round(f[4]))}°${f[4] < 0 ? "S" : "N"} ${Math.abs(Math.round(f[3]))}°${f[3] < 0 ? "W" : "E"}`;
+  const rays = f[8] > 5 && a > 45, now = !flat && a > 0.5 && a < 16, long = /^(Mountains|Valley|Cliff|Rille)$/.test(f[2]), edge = lunaAt[o.i][0], gone = -dot(lunaOut(o.i), bod[1].h) < 0.02;
+  return { key: "l" + o.i, kind: f[2] + " · Moon", name: f[0], alias: f[1], a: [[long ? "Length" : "Width", nf(f[5], f[5] < 20 ? 1 : 0) + " km"], f[6] ? ["Depth", nf(f[6], 1) + " km"] : ["Position", at], sun],
+    s1l: "Phase", s1: phaseName(moonPhase), alt: aa.alt, az: aa.az,
+    fact: gone ? "Turned away from us now." : a <= 0.5 && flat ? low.length ? `In the dark until ${low[0]}.` : "" : now ? (f[2] === "Mountains" ? "They stand out now, because their shadows are long." : "It stands out now, because its shadows are long.") : rays ? "Its bright rays stand out now." : flat || !low.length ? "" : `${f[2] === "Mountains" ? "They stand" : "Stands"} out most on ${listing(low)}.`,
+    meta: sentence([f[2] === "Sea" && f[5] > 300 && edge > 0.3 ? "Visible to the naked eye" : f[5] >= 45 && !/^(Valley|Cliff|Rille)$/.test(f[2]) ? "Visible in binoculars" : "Needs a small telescope", edge < 0.16 ? "It lies at the edge, so it isn't always in view" : f[6] && `It lies at ${at} on the Moon`]) };
 }
 function describeMoon(o) {
   const m = MOONS[o.i], aa = m.h ? altaz(m.h) : { alt: null, az: null };
@@ -1237,6 +1391,7 @@ const FIXED = { s: sEq, m: mEq, d: dEq, f: fEq, c: cEq };
 function eqAt(g, ms) {
   const t = A.MakeTime(new Date(ms));
   if (g.t === "n") g = { t: "b", i: bod.findIndex((b) => b.n === MOONS[g.i].p) }; // a moon rises with its planet
+  if (g.t === "l") g = MOON;
   if (g.t === "b") { const e = A.Equator(bod[g.i].n, t, observer(), true, true); return { t, ra: e.ra, dec: e.dec, dist: e.dist }; }
   const a = FIXED[g.t], v = g.t === "k" ? minorGeo(minors[g.i].el, t)[1] : [a[g.i * 3], a[g.i * 3 + 1], a[g.i * 3 + 2]];
   const e = A.EquatorFromVector(A.RotateVector(A.Rotation_EQJ_EQD(t), new A.Vector(v[0], v[1], v[2], t)));
@@ -1246,6 +1401,7 @@ function altAzAt(g, ms) { const e = eqAt(g, ms), h = A.Horizon(e.t, observer(), 
 // the pass over the horizon that is under way at a moment, or the next one: { up, rise, top, topAlt, set } in ms.
 // rise and set are null for an object that stays up (always) or down (never)
 function passOf(g, ms) {
+  if (g.t === "l") g = MOON;
   const lat = S.lat * D, name = g.t === "b" ? bod[g.i].n : "";
   const at = (x) => {
     const e = eqAt(g, x), dec = e.dec * D;
@@ -1308,6 +1464,7 @@ function describe(o) {
   }
   if (o.t === "b") return describeBody(o);
   if (o.t === "n") return describeMoon(o);
+  if (o.t === "l") return describeLuna(o);
   if (o.t === "k") return describeMinor(o);
   if (o.t === "d") return describeDSO(o);
   if (o.t === "f") return describeField(o);
@@ -1357,7 +1514,7 @@ function updateCard(force) {
   $("fact").textContent = d.fact; $("fact").hidden = !d.fact;
   $("meta").textContent = d.meta; $("meta").hidden = !d.meta;
   $("goBtn").hidden = !o || guided;
-  $("favBtn").hidden = !o; $("favBtn").setAttribute("aria-pressed", fav);
+  $("favBtn").hidden = !o || o.t === "l"; $("favBtn").setAttribute("aria-pressed", fav);
   $("photoBtn").hidden = !photoTitles(o);
   if (d.key !== lastObj) { lastObj = d.key; $("cardText").scrollTop = 0; }
 }
@@ -1426,7 +1583,7 @@ const up = (e) => {
 cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
 cv.addEventListener("wheel", (e) => { e.preventDefault(); setFov(V.fov * Math.exp(e.deltaY * 0.0012)); }, { passive: false });
 function setFov(f) {
-  V.fov = Math.max(0.04, Math.min(camOn ? 100 : 120, f)); fly = zoomed = null; dirty = true;
+  V.fov = Math.max(0.04, Math.min(camOn ? 100 : 120, f)); fly = zoomed = null; keepLock(); dirty = true;
   if (camOn) { S.camFov = V.fov; save(); }
 }
 $("zin").onclick = () => setFov(V.fov / 1.35);
@@ -1434,7 +1591,7 @@ $("zout").onclick = () => setFov(V.fov * 1.35);
 
 function tap(x, y) {
   let best = null, bd = 30;
-  for (const c of cands) { const d = Math.hypot(c.x - x, c.y - y) - Math.min(c.w, 20) * 0.3; if (d < bd) { bd = d; best = c; } }
+  for (const c of cands) { const d = awayFrom(c, x, y) - Math.min(c.w, 20) * 0.3; if (d < bd) { bd = d; best = c; } }
   pinned = best ? { t: best.t, i: best.i } : null;
   dirty = true; updateCard(true);
 }
@@ -1758,6 +1915,7 @@ function goalH(g) {
     case "f": return v(fH, g.i);
     case "b": return bod[g.i].h;
     case "n": return MOONS[g.i].h;
+    case "l": return lunaH(g.i);
     case "k": return minors[g.i].h;
     case "z": { const p = goalPass(); return p && !passOn(p) ? dirOf(p.start.alt, p.start.az) : station.h; }
   }
@@ -1772,6 +1930,7 @@ function goalName(g) {
     case "f": return DF[g.i].name;
     case "b": return bod[g.i].n;
     case "n": return MOONS[g.i].n;
+    case "l": return LUNA[g.i][0];
     case "k": return minors[g.i].el[0];
     case "z": return "Space Station";
   }
@@ -1811,7 +1970,7 @@ function drawGuide() {
   if (onScreen(0) && P.c > 0) {
     if (goal.t !== "c") {
       ctx.strokeStyle = GREEN; ctx.lineWidth = (S.red ? 3.2 : 2.4) * pulse; ctx.shadowColor = glow; ctx.shadowBlur = 6;
-      ctx.beginPath(); ctx.arc(P.x, P.y, ringR(goal, S.red ? 19 : 17), 0, Math.PI * 2); ctx.stroke();
+      ring(goal, P.x, P.y, S.red ? 19 : 17);
     }
   } else {
     // arrow toward the object, relative to the way the phone is facing
@@ -1825,31 +1984,39 @@ function drawGuide() {
   }
   ctx.restore();
 }
-function setGoal(g, near) { goal = g; walk = back = null; if (g) { $("notice").hidden = true; pinned = { t: g.t, i: g.i }; turnTo(g, near); } dirty = true; updateCard(true); }
+function setGoal(g, near) { goal = g; walk = back = null; if (g) { $("notice").hidden = true; pinned = { t: g.t, i: g.i }; } dirty = true; updateCard(true); if (g) turnTo(g, near); }
 // In Drag mode the map turns to an object chosen in a list. fly: the turn under way. zoomed: the zoom from before the map zoomed in by itself.
 // lock: the object that stays in the middle while time moves, as long as the map is zoomed in on it
 let fly = null, zoomed = null, lock = null;
 const byHand = () => V.mode === "drag" || !gotOri;
 const still = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: true };
 // near: the zoom to use, for a close-up. Otherwise the zoom stays about as it is, unless the object only shows closer in
+// The whole Moon goes between the label at the top and the card, as large as fits. lift: how far above the crosshair that is
+let lift = 0;
+function moonRoom() {
+  const box = (id) => { const e = $(id); return e.hidden ? null : e.getBoundingClientRect(); }, a = barEnd + 56, c = Math.min(...["card", "timeBar"].map((id) => (box(id) || { top: H - 20 }).top));
+  lift = cy - (a + c) / 2 + 3; return Math.max(60, Math.min((c - a) / 2 - 11, W / 2 - 68));
+}
+function aim(o, fov) { const a = altaz(goalH(o)); return { az: a.az, alt: Math.max(-89, Math.min(89, a.alt - lift * fov / Math.min(W, H))) }; }
 function turnTo(g, near) {
   const h = goalH(g); if (!h || !byHand()) return;
   const was = Math.max(g.t === "c" ? 55 : 30, Math.min(75, zoomed || V.fov)), mag = g.t === "m" ? MES[g.i][3] : g.t === "d" && DS[g.i][2] !== "BH" ? dMag(DS[g.i]) : 0;
-  const shows = g.t === "n" ? 0.5 : g.t === "k" && !cometShown(minors[g.i]) ? 25 : mag ? 66 / Math.pow(2, (mag - 3 - skyHere().star) / 1.4) : 90; // see dsoLimit
-  const fov = Math.max(0.5, Math.min(near || was, shows)), to = altaz(h);
+  const shows = g.t === "n" ? 0.5 : g.t === "l" ? (LUNA[g.i][5] > 250 ? 0.6 : 0.3) : g.t === "k" && !cometShown(minors[g.i]) ? 25 : mag ? 66 / Math.pow(2, (mag - 3 - skyHere().star) / 1.4) : 90; // see dsoLimit
+  lift = 0; if (g.t === "b" && g.i === 1 && !near) near = Math.min(W, H) * WIKI.Moon.r / (bod[1].dist * AU_KM) / D / moonRoom();
+  const fov = Math.max(0.3, Math.min(near || was, shows)), to = aim(g, fov);
   zoomed = fov < was ? was : null; lock = { t: g.t, i: g.i };
-  fly = { t0: 0, az: V.az, alt: V.alt, fov: V.fov, dAz: wrap180(to.az - V.az), dAlt: Math.max(-89, Math.min(89, to.alt)) - V.alt, z: Math.log(fov / V.fov) };
+  fly = { t0: 0, az: V.az, alt: V.alt, fov: V.fov, dAz: wrap180(to.az - V.az), dAlt: to.alt - V.alt, z: Math.log(fov / V.fov) };
   if (still.matches) stepFly(Infinity);
 }
 function stepFly(now) { // once a frame. The map arrives before the zoom does, so the object doesn't slip out of view
   if (!fly) return; if (!byHand()) { fly = null; return; }
   if (!fly.t0) fly.t0 = now; const x = still.matches ? 1 : Math.min(1, (now - fly.t0) / 700), ease = (p) => 1 - Math.pow(1 - Math.min(1, p), 3);
   V.az = (fly.az + fly.dAz * ease(x * 1.4) + 720) % 360; V.alt = fly.alt + fly.dAlt * ease(x * 1.4); V.fov = fly.fov * Math.exp(fly.z * x * x * (3 - 2 * x));
-  dirty = true; if (x === 1) fly = null;
+  dirty = true; if (x === 1) { fly = null; keepLock(); } // the sky may have moved on the way
 }
 function keepLock() { // after the sky has moved
-  if (!lock || fly || !byHand() || V.fov >= 20) return; const h = goalH(lock); if (!h) return;
-  const aa = altaz(h); V.az = aa.az; V.alt = Math.max(-89, Math.min(89, aa.alt));
+  if (!lock || fly || !byHand() || V.fov >= 20 || !goalH(lock)) return;
+  const to = aim(lock, V.fov); V.az = to.az; V.alt = to.alt;
 }
 $("guideStop").onclick = () => { goal = walk = null; dirty = true; updateCard(true); };
 $("goBtn").onclick = () => { const o = pinned || target; if (o) setGoal({ t: o.t, i: o.i }); };
@@ -1863,6 +2030,7 @@ function photoTitles(o) {
   switch (o.t) {
     case "b": { const n = bod[o.i].n; return [n === "Mercury" ? "Mercury (planet)" : n]; }
     case "n": { const n = MOONS[o.i].n; return [n + " (moon)", n]; }
+    case "l": { const f = LUNA[o.i]; return f[2] === "Crater" ? [f[0] + " (lunar crater)", f[0] + " (crater)"] : [f[1] || f[0]]; }
     case "k": { const n = minors[o.i].el[0]; return minors[o.i].el.comet ? uniq([n.replace(/-/g, "–"), n, /^\d+P\//.test(n) ? "Comet " + n.replace(/^\d+P\//, "").replace(/-/g, "–") : n.replace(/ \(.*/, "")]) : [MINOR_WIKI[n] || n]; }
     case "m": { const m = MES[o.i]; return uniq(["Messier " + m[0].slice(1), m[1]]); }
     // catalogue number first: names like "Eyes" or "Guitar" lead to unrelated articles
@@ -1936,11 +2104,14 @@ function buildFind() {
   minors.forEach((m, i) => (m.el.comet ? add(m.el[0], "Comet", "k", i, [m.el[0].replace(/^[^/]*\/|.*\(|\)$/g, ""), "Comet " + m.el[0].replace(/^[^/]*\/|.*\(|\)$/g, "")]) : add(m.el[0], "Dwarf planet or asteroid", "k", i)));
   add("Space Station", "Satellite", "z", 0, ["ISS", "International Space Station"]);
   MOONS.forEach((m, i) => add(m.n, "Moon of " + m.p, "n", i));
+  const moonside = (known) => LUNA.forEach((f, i) => { if (!f[7] === !known) add(f[0], f[2] + " on the Moon", "l", i, [f[1]], known ? 0 : 12); });
+  moonside(true);
   for (let i = 0; i < NS; i++) { const n = NAMES[i]; if (n && (n[0] || n[1])) add(n[0] || n[1], "Star" + (n[0] && n[1] ? " · " + n[1] : ""), "s", i, [n[1], spellGreek(n[1])]); if (n && n[0]) everyday(n[0], "s", i, n[0]); }
   MES.forEach((m, i) => { const mi = MINFO[m[0]] || []; everyday(m[0], "m", i, mesName(m)); add(mesName(m), "Messier " + m[0], "m", i, [m[0], m[6], mi[0], ...(mi[6] || [])]); });
   DS.forEach((o, i) => everyday(o[2] === "BH" ? "SgrA" : o[0], "d", i, o[1] || o[0]));
   DS.forEach((o, i) => add(o[1] || o[0], "Deep-sky · " + (DTYPE[o[2]] || o[2]), "d", i, [o[0], o[14] && "Caldwell " + o[14], o[2] === "BH" && "black hole galactic centre center milky way supermassive"]));
   DF.forEach((o, i) => add(o.name, "Deep field", "f", i));
+  moonside(false); // many small craters share their names with stars
   return out;
 }
 // typing mistakes between q and the beginning of s: letters missing, added, wrong or swapped. Returns [mistakes, letters of s left over]
@@ -2861,7 +3032,7 @@ function recommend(P, whys) {
     const g = { t: "b", i }, name = bod[i].n; let points = 0, why = "";
     if (name === "Moon") {
       if (lit < 0.02) continue;
-      [points, why] = lit > 0.96 ? [40, "Full moon"] : lit < 0.2 ? [75, "Thin crescent"] : gear ? [90, "Craters along the shadow"] : [62, `${Math.round(lit * 100)}% lit`];
+      [points, why] = lit > 0.96 ? [40, "Full moon"] : lit < 0.2 ? [75, "Thin crescent"] : gear ? [90, standTxt(lunaSun(t), 2) || "Craters along the shadow"] : [62, `${Math.round(lit * 100)}% lit`];
     } else {
       const s = A.Illumination(name, t), dist = Math.hypot(s.gc.x, s.gc.y, s.gc.z), top = Math.abs(A.PairLongitude(name, "Sun", t) - 180) < 25; if (s.mag > (gear ? q.bin : Math.min(5, q.star))) continue;
       const bright = `Bright, ${magTxt(s.mag)}`;
@@ -2977,7 +3148,7 @@ const openEvent = (e) => {
   closeS("tonightScrim"); setWall(utcToWall(e.at));
   const apart = e.pair ? Math.acos(Math.max(-1, Math.min(1, dot(goalH(e.pair[0]), goalH(e.pair[1]))))) / D : 0;
   const eclipse = e.pic === "solar" || e.pic === "lunar"; if (eclipse) openTimeBar(true); // pull it to watch the eclipse go by
-  setGoal({ t: e.g.t, i: e.g.i }, eclipse ? 2 : apart ? Math.max(6, Math.min(30, apart * 3.5)) : 0);
+  setGoal({ t: e.g.t, i: e.g.i }, e.pic === "solar" ? 2 : apart ? Math.max(6, Math.min(30, apart * 3.5)) : 0);
 };
 const CAL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h5M4 9.5h16M8 3v4M16 3v4M17 14v6M14 17h6"/></svg>';
 // iCalendar (RFC 5545). The reminder comes at 18:00 before the night of the event, or an hour before it when that is too late; for an eclipse
