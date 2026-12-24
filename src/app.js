@@ -808,7 +808,7 @@ function draw() {
     const discs = hidden; if (V.fov < 4) for (const m of MOONS) {
       if (!m.h || (m.mag > 12 && V.fov > 2)) continue; hidden = m.far ? discs : discs.filter((d) => bod[d[3]].n !== m.p);
       proj(m.h[0], m.h[1], m.h[2]); if (!onScreen(0)) continue;
-      place(m.n, P.x + beside("n", MOONS.indexOf(m), 6), P.y - 5, "500 11.5px " + uiFont, "rgba(236,230,214,0.88)", false, !m.far && bod[bodyI(m.p)].disc > DISC);
+      place(m.n, P.x + beside("n", MOONS.indexOf(m), 6), P.y - 5, "500 11.5px " + uiFont, "rgba(236,230,214,0.88)", false, bod[bodyI(m.p)].disc > DISC);
     }
     hidden = discs;
     for (const m of minors) {
@@ -1350,9 +1350,9 @@ const facesTxt = (x, i) => { const d = x - skyDate.getTime(); return Math.abs(d)
 // the next time that it faces us while its planet is up in a dark sky here
 let seenKey = "", seenVal = null;
 function bestSeen(i) {
-  const ms = skyDate.getTime(), key = [i, Math.floor(ms / 6e5), S.lat, S.lon].join(); if (key === seenKey) return seenVal; seenKey = key; seenVal = null;
+  const ms = skyDate.getTime(), key = [i, Math.floor(ms / 6e5), S.lat, S.lon].join(); if (key === seenKey && (seenVal === null || seenVal >= ms)) return seenVal; seenKey = key; seenVal = null;
   const g = landHost(i), v = Math.abs(turnOf(lands[i].p));
-  if (v > 100) for (let x = facingAt(i, ms - 5e5), n = 0; n < 90 && x < ms + 45 * 864e5; x = facingAt(i, x + 180 / v * 864e5), n++) if (altAzAt(SUN, x).alt < -6 && altAzAt(g, x).alt > 10) { seenVal = x; break; }
+  if (v > 100) for (let x = facingAt(i, ms), n = 0; n < 90 && x < ms + 45 * 864e5; x = facingAt(i, x + 180 / v * 864e5), n++) if (altAzAt(SUN, x).alt < -6 && altAzAt(g, x).alt > 10) { seenVal = x; break; }
   return seenVal;
 }
 function spotTxt() { const x = facing(SPOT), t = facesTxt(x, SPOT); return t === "now" ? "faces us now" : (x < skyDate.getTime() ? "faced us at " : "faces us at ") + t; }
