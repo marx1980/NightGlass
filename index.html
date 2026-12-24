@@ -1518,7 +1518,7 @@ const CONS = SKY.cons, cEq = new Float32Array(CONS.length * 3), cH = new Float32
 CONS.forEach((c, i) => eqv(c[2], c[3], cEq, i * 3));
 const MES = SKY.messier, mEq = new Float32Array(MES.length * 3), mH = new Float32Array(MES.length * 3);
 MES.forEach((m, i) => eqv(m[4], m[5], mEq, i * 3));
-const bod = BODIES.map((b) => ({ ...b, h: [0, 0, -1], mag: 0, alt: 0, az: 0 }));
+const bod = BODIES.map((b) => ({ ...b, h: [0, 0, -1], mag: 0, alt: 0, az: 0, px: 0 }));
 let rot = null, moonPhase = 0, sunAlt = -30, skyDate = new Date();
 
 function bvColor(bv) {
@@ -1556,10 +1556,10 @@ function updateSky() {
       b.mag = A.Illumination(b.n, t).mag; b.dist = e.dist;
     } catch (err) { b.h = [0, 0, -1]; }
   }
-  moonPhase = A.MoonPhase(t);
+  moonPhase = A.MoonPhase(t); updateUmbra(t);
   sunAlt = bod[0].alt; updateStation(skyDate.getTime());
   updateMoonsMinor(t);
-  dirty = true;
+  keepLock(); dirty = true;
 }
 
 /* ---------- camera ---------- */
@@ -1742,7 +1742,7 @@ function draw() {
   if (camOn) { ctx.clearRect(0, 0, W, H); ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.fillRect(0, 0, W, H); }
   else { ctx.fillStyle = `rgb(${sky})`; ctx.fillRect(0, 0, W, H); }
   const zf = Math.min(1.9, Math.max(1, Math.pow(70 / V.fov, 0.35)));
-  const limMag = starLimit();
+  const limMag = starLimit(), dsoLim = dsoLimit();
 
   drawMilky();
   drawFigures();
@@ -1770,7 +1770,7 @@ function draw() {
   // deep-sky objects
   ctx.lineWidth = 1;
   for (let i = 0; i < MES.length; i++) {
-    const m = MES[i]; if (m[3] > limMag + 3) continue;
+    const m = MES[i]; if (m[3] > dsoLim) continue;
     proj(mH[i * 3], mH[i * 3 + 1], mH[i * 3 + 2]); if (!onScreen(20)) continue;
     const x = P.x, y = P.y;
     if (m[2] === "s" || m[2] === "e" || m[2] === "i") {
@@ -1816,7 +1816,8 @@ function draw() {
     const x = P.x, y = P.y, w = WIKI[b.n];
     const rTrue = w && b.dist ? (w.r / (b.dist * AU_KM)) * sc : 0;
     const r0 = b.r * Math.min(2.2, zf * (b.n === "Sun" || b.n === "Moon" ? 70 / V.fov : 1)), r = Math.max(r0, rTrue), big = rTrue > r0;
-    if (b.n === "Moon") drawMoon(x, y, Math.max(7, r));
+    b.px = b.n === "Moon" ? Math.max(7, r) : b.n === "Saturn" && big ? r * 2.3 : r;
+    if (b.n === "Moon") drawMoon(x, y, b.px);
     else {
       if (b.n === "Saturn" && big) drawRings(b, false);
       if (!big) {
@@ -1863,38 +1864,39 @@ function draw() {
     boxes.push([bx - 2, by - 2, w + 4, h + 4]);
     ctx.fillStyle = color; ctx.fillText(txt, bx, y);
   };
+  const beside = (t, i, d) => (goal && goal.t === t && goal.i === i ? Math.max(d, ringR(goal, 22) + 6) : d); // clear of the rings around the object you are guided to
   if (camOn) { ctx.shadowColor = "rgba(0,0,0,0.95)"; ctx.shadowBlur = 4; }
   if (S.labels) {
     ctx.textBaseline = "alphabetic";
     for (const h of hours) place(h.txt, h.x + 7, h.y - 6, "500 12px " + uiFont, "rgba(233,237,246,0.85)");
-    const iss = cands.find((c) => c.t === "z"); if (iss) place("Space Station", iss.x + 20, iss.y + 5, "600 13px " + uiFont, "#ffffff");
+    const iss = cands.find((c) => c.t === "z"); if (iss) place("Space Station", iss.x + beside("z", iss.i, 20), iss.y + 5, "600 13px " + uiFont, "#ffffff");
     for (let k = 0; k < bod.length; k++) {
       const b = bod[k]; proj(b.h[0], b.h[1], b.h[2]); if (!onScreen(0)) continue;
-      place(b.n, P.x + 10, P.y + 4, "600 13px " + uiFont, b.n === "Pluto" ? "rgba(214,195,174,0.9)" : "#f3c98a");
+      place(b.n, P.x + beside("b", k, Math.max(10, b.px + 5)), P.y + 4, "600 13px " + uiFont, b.n === "Pluto" ? "rgba(214,195,174,0.9)" : "#f3c98a");
     }
     if (V.fov < 4) for (const m of MOONS) {
       if (!m.h || (m.mag > 12 && V.fov > 2)) continue;
       proj(m.h[0], m.h[1], m.h[2]); if (!onScreen(0)) continue;
-      place(m.n, P.x + 6, P.y - 5, "500 11.5px " + uiFont, "rgba(236,230,214,0.88)");
+      place(m.n, P.x + beside("n", MOONS.indexOf(m), 6), P.y - 5, "500 11.5px " + uiFont, "rgba(236,230,214,0.88)");
     }
     for (const m of minors) {
       const c = !!m.el.comet; if (!m.h || !(m.mag < (c ? 11 : 9) || V.fov < 30) || (c && !cometShown(m))) continue;
       proj(m.h[0], m.h[1], m.h[2]); if (!onScreen(0)) continue;
-      place(m.el[0], P.x + 7, P.y + (c ? 14 : 4), "500 12px " + uiFont, c ? "rgba(168,238,220,0.92)" : "rgba(204,188,244,0.9)");
+      place(m.el[0], P.x + beside("k", minors.indexOf(m), 7), P.y + (c ? 14 : 4), "500 12px " + uiFont, c ? "rgba(168,238,220,0.92)" : "rgba(204,188,244,0.9)");
     }
     const starLim = 1.9 + Math.max(0, Math.log2(70 / V.fov)) * 1.3;
     for (let i = 0; i < NS; i++) {
       const mag = st[i * 4 + 2]; if (mag > starLim || mag > limMag) break;
       const n = NAMES[i]; if (!n || !n[0]) continue;
       proj(sH[i * 3], sH[i * 3 + 1], sH[i * 3 + 2]); if (!onScreen(0)) continue;
-      place(n[0], P.x + 7, P.y - 5, "500 12.5px " + uiFont, "rgba(225,232,245,0.82)");
+      place(n[0], P.x + beside("s", i, 7), P.y - 5, "500 12.5px " + uiFont, "rgba(225,232,245,0.82)");
     }
     for (let i = 0; i < MES.length; i++) {
-      const m = MES[i]; if (m[3] > limMag + 3 || (m[3] > 6.5 && V.fov > 40)) continue;
+      const m = MES[i]; if (m[3] > dsoLim || (m[3] > 6.5 && V.fov > 40)) continue;
       proj(mH[i * 3], mH[i * 3 + 1], mH[i * 3 + 2]); if (!onScreen(0)) continue;
-      place(m[1] || m[0], P.x + 8, P.y + 12, "italic 400 14px " + dispFont, "rgba(175,195,235,0.8)");
+      place(m[1] || m[0], P.x + beside("m", i, 8), P.y + 12, "italic 400 14px " + dispFont, "rgba(175,195,235,0.8)");
     }
-    labelDSO(place);
+    labelDSO(place, beside);
     if (S.lines) for (let i = 0; i < CONS.length; i++) {
       proj(cH[i * 3], cH[i * 3 + 1], cH[i * 3 + 2]); if (!onScreen(0) || P.c < 0.2) continue;
       place(CONS[i][1].toUpperCase(), P.x, P.y, "500 11px " + uiFont, "rgba(150,172,222,0.62)", true);
@@ -1923,10 +1925,18 @@ function drawComet(m) {
 const uiFont = '"Barlow Semi Condensed", "Arial Narrow", sans-serif';
 const dispFont = '"Instrument Serif", Georgia, serif';
 
+// Earth's shadow where the Moon is, during a lunar eclipse: { moon, mid } from Earth's centre in AU, and the widths of both as seen from there
+let umbra = null;
+function updateUmbra(t) {
+  umbra = null; if (Math.abs(moonPhase - 180) > 3) return;
+  const m = A.GeoVector("Moon", t, true), s = A.GeoVector("Sun", t, true), dm = Math.hypot(m.x, m.y, m.z), ds = Math.hypot(s.x, s.y, s.z);
+  const rad = (EARTH_R * 1.01 - dm / ds * (WIKI.Sun.r - EARTH_R)) / AU_KM; // the air makes the shadow a little larger
+  const mid = [-s.x / ds * dm, -s.y / ds * dm, -s.z / ds * dm]; if (Math.hypot(m.x - mid[0], m.y - mid[1], m.z - mid[2]) < rad + WIKI.Moon.r / AU_KM) umbra = { moon: m, mid, r: rad / dm, moonR: WIKI.Moon.r / AU_KM / dm };
+}
 function drawMoon(x, y, r) {
   // the bright limb faces the Sun along the great circle, so step a little way that direction from the Moon itself
   const m = bod[1].h, s = bod[0].h, d = dot(m, s), v = norm([s[0] - d * m[0], s[1] - d * m[1], s[2] - d * m[2]]);
-  proj(m[0], m[1], m[2]); const x0 = P.x, y0 = P.y;
+  proj(m[0], m[1], m[2]); const x0 = P.x, y0 = P.y, rTrue = umbra && umbra.moonR * sc;
   proj(m[0] + v[0] * 1e-3, m[1] + v[1] * 1e-3, m[2] + v[2] * 1e-3);
   const ang = Math.atan2(P.y - y0, P.x - x0);
   const ph = moonPhase * D; // 0 new, 180 full
@@ -1938,6 +1948,10 @@ function drawMoon(x, y, r) {
   ctx.ellipse(0, 0, Math.abs(k) * r, r, 0, Math.PI / 2, -Math.PI / 2, k > 0); // terminator
   ctx.fill();
   ctx.restore();
+  const q = umbra && offsetDir(bod[1], umbra.moon, umbra.mid); if (!q) return;
+  proj(q[0], q[1], q[2]);
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = "rgba(92,28,14,0.86)"; ctx.beginPath(); ctx.arc(x + (P.x - x0) * r / rTrue, y + (P.y - y0) * r / rTrue, umbra.r * r / umbra.moonR, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 }
 
 function drawGround(sky) {
@@ -1993,6 +2007,8 @@ function drawGround(sky) {
 }
 
 let target = null, pinned = null;
+const ringR = (o, r) => (o.t === "b" ? Math.max(r, bod[o.i].px + 6) : r);
+const bodyAt = (b, r) => { proj(b.h[0], b.h[1], b.h[2]); return P.c > 0 && Math.hypot(P.x - cx, P.y - cy) < r; };
 function drawReticle() {
   // pick object nearest the crosshair
   let best = null, bs = 1e9;
@@ -2006,14 +2022,16 @@ function drawReticle() {
   ctx.strokeStyle = target && !pinned ? "rgba(241,180,92,0.95)" : "rgba(233,237,246,0.55)";
   ctx.lineWidth = 1.4;
   const g = 22;
-  for (let q = 0; q < 4; q++) {
-    const a = q * Math.PI / 2 + Math.PI / 4;
-    ctx.beginPath(); ctx.arc(cx, cy, g, a - 0.45, a + 0.45); ctx.stroke();
+  if (!bod.some((b) => b.px > g && bodyAt(b, b.px))) { // not across the face of a planet or the Moon
+    for (let q = 0; q < 4; q++) {
+      const a = q * Math.PI / 2 + Math.PI / 4;
+      ctx.beginPath(); ctx.arc(cx, cy, g, a - 0.45, a + 0.45); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(cx, cy, 1.6, 0, Math.PI * 2); ctx.fillStyle = ctx.strokeStyle; ctx.fill();
   }
-  ctx.beginPath(); ctx.arc(cx, cy, 1.6, 0, Math.PI * 2); ctx.fillStyle = ctx.strokeStyle; ctx.fill();
-  if (show) {
+  if (show && !(goal && goal.t === show.t && goal.i === show.i)) {
     ctx.strokeStyle = "#f1b45c"; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(show.x, show.y, 13, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(show.x, show.y, ringR(show, 13), 0, Math.PI * 2); ctx.stroke();
   }
 }
 function findCand(p) { return cands.find((c) => c.t === p.t && c.i === p.i) || null; }
@@ -2505,17 +2523,17 @@ function drawDSO() {
     cands.push({ t: "f", i, x: P.x, y: P.y, w: 3 });
   }
 }
-function labelDSO(place) {
+function labelDSO(place, beside) {
   const lim = dsoLimit();
   for (let i = 0; i < NDS; i++) {
     const o = DS[i], m = dMag(o), bh = o[2] === "BH";
     if (bh ? V.fov > 60 : (m > lim || !(o[1] ? m <= lim - 1.5 || V.fov < 15 : V.fov < 5))) continue;
     proj(dH[i * 3], dH[i * 3 + 1], dH[i * 3 + 2]); if (!onScreen(0)) continue;
-    place(o[1] || o[0], P.x + 8, P.y + 12, "italic 400 13px " + dispFont, bh ? "rgba(255,196,130,0.95)" : "rgba(160,182,228,0.75)");
+    place(o[1] || o[0], P.x + beside("d", i, 8), P.y + 12, "italic 400 13px " + dispFont, bh ? "rgba(255,196,130,0.95)" : "rgba(160,182,228,0.75)");
   }
   for (let i = 0; i < DF.length; i++) {
     proj(fH[i * 3], fH[i * 3 + 1], fH[i * 3 + 2]); if (!onScreen(0)) continue;
-    place(DF[i].name, P.x + 8, P.y + 4, "500 12px " + uiFont, "rgba(118,214,204,0.9)");
+    place(DF[i].name, P.x + beside("f", i, 8), P.y + 4, "500 12px " + uiFont, "rgba(118,214,204,0.9)");
   }
 }
 function describeDSO(o) {
@@ -2708,7 +2726,7 @@ const placeLine = () => {
 const ptrs = new Map();
 let pinch0 = 0, fov0 = 0, downX = 0, downY = 0, moved = false;
 cv.addEventListener("pointerdown", (e) => {
-  cv.setPointerCapture(e.pointerId);
+  cv.setPointerCapture(e.pointerId); fly = null;
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (ptrs.size === 1) { downX = e.clientX; downY = e.clientY; moved = false; cv.classList.add("grabbing"); }
   if (ptrs.size > 1) { startPinch(); moved = true; }
@@ -2725,6 +2743,7 @@ cv.addEventListener("pointermove", (e) => {
   }
   if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) moved = true;
   if ((V.mode === "drag" || !gotOri) && moved) {
+    lock = null;
     const dpp = 1 / (sc * D); // degrees per pixel at the crosshair, so the sky stays under the finger
     V.az = (V.az - dx * dpp / Math.max(0.15, Math.cos(V.alt * D)) + 720) % 360;
     V.alt = Math.max(-89, Math.min(89, V.alt + dy * dpp));
@@ -2741,7 +2760,7 @@ const up = (e) => {
 cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
 cv.addEventListener("wheel", (e) => { e.preventDefault(); setFov(V.fov * Math.exp(e.deltaY * 0.0012)); }, { passive: false });
 function setFov(f) {
-  V.fov = Math.max(0.04, Math.min(camOn ? 100 : 120, f)); dirty = true;
+  V.fov = Math.max(0.04, Math.min(camOn ? 100 : 120, f)); fly = zoomed = null; dirty = true;
   if (camOn) { S.camFov = V.fov; save(); }
 }
 $("zin").onclick = () => setFov(V.fov / 1.35);
@@ -2881,7 +2900,7 @@ function failPoint(msg) {
   setMode("drag"); toast(msg);
 }
 function setMode(m) {
-  V.mode = m;
+  V.mode = m; lock = null; if (zoomed) { V.fov = zoomed; zoomed = null; }
   $("modeDrag").setAttribute("aria-pressed", m === "drag"); $("modePoint").setAttribute("aria-pressed", m === "point");
   $("alignBtn").hidden = m !== "point";
   if (m === "drag") clearTimeout(oriTimer);
@@ -3070,8 +3089,9 @@ function drawGuide() {
   if (!h) { $("guideTxt").textContent = goalName(goal) + " isn't shown right now"; gl.hidden = false; return; }
   const aa = altaz(h), name = goalName(goal);
   const sep = Math.acos(Math.max(-1, Math.min(1, dot(norm(h), F)))) / D;
-  const zp = goalPass(), wait = zp && !passOn(zp) ? hm(zp.start.t) + " · " : "";
-  const txt = `${name} · ${wait}${sep < 1 ? sep.toFixed(1) : Math.round(sep)}°` + (aa.alt < 0 ? " · below horizon" : "");
+  const zp = goalPass(), wait = zp && !passOn(zp) ? hm(zp.start.t) : "";
+  proj(h[0], h[1], h[2]); const far = V.mode === "point" && gotOri || !(onScreen(0) && P.c > 0);
+  const txt = [name, wait, far && `${sep < 1 ? sep.toFixed(1) : Math.round(sep)}°`, aa.alt < 0 && "below horizon"].filter(Boolean).join(" · ");
   if ($("guideTxt").textContent !== txt) $("guideTxt").textContent = txt;
   gl.hidden = false;
   ctx.save();
@@ -3095,7 +3115,7 @@ function drawGuide() {
   if (onScreen(0) && P.c > 0) {
     if (goal.t !== "c") {
       ctx.strokeStyle = GREEN; ctx.lineWidth = (S.red ? 3.2 : 2.4) * pulse; ctx.shadowColor = glow; ctx.shadowBlur = 6;
-      ctx.beginPath(); ctx.arc(P.x, P.y, S.red ? 19 : 17, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(P.x, P.y, ringR(goal, S.red ? 19 : 17), 0, Math.PI * 2); ctx.stroke();
     }
   } else {
     // arrow toward the object, relative to the way the phone is facing
@@ -3109,7 +3129,32 @@ function drawGuide() {
   }
   ctx.restore();
 }
-function setGoal(g) { goal = g; if (g) { $("notice").hidden = true; pinned = { t: g.t, i: g.i }; } dirty = true; updateCard(true); }
+function setGoal(g, near) { goal = g; if (g) { $("notice").hidden = true; pinned = { t: g.t, i: g.i }; turnTo(g, near); } dirty = true; updateCard(true); }
+// In Drag mode the map turns to an object chosen in a list. fly: the turn under way. zoomed: the zoom from before the map zoomed in by itself.
+// lock: the object that stays in the middle while time moves, as long as the map is zoomed in on it
+let fly = null, zoomed = null, lock = null;
+const byHand = () => V.mode === "drag" || !gotOri;
+const still = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: true };
+// near: the zoom to use, for a close-up. Otherwise the zoom stays about as it is, unless the object only shows closer in
+function turnTo(g, near) {
+  const h = goalH(g); if (!h || !byHand()) return;
+  const was = Math.max(g.t === "c" ? 55 : 30, Math.min(75, zoomed || V.fov)), mag = g.t === "m" ? MES[g.i][3] : g.t === "d" && DS[g.i][2] !== "BH" ? dMag(DS[g.i]) : 0;
+  const shows = g.t === "n" ? 0.5 : g.t === "k" && !cometShown(minors[g.i]) ? 25 : mag ? 66 / Math.pow(2, (mag - 3 - skyHere().star) / 1.4) : 90; // see dsoLimit
+  const fov = Math.max(0.5, Math.min(near || was, shows)), to = altaz(h);
+  zoomed = fov < was ? was : null; lock = { t: g.t, i: g.i };
+  fly = { t0: 0, az: V.az, alt: V.alt, fov: V.fov, dAz: wrap180(to.az - V.az), dAlt: Math.max(-89, Math.min(89, to.alt)) - V.alt, z: Math.log(fov / V.fov) };
+  if (still.matches) stepFly(Infinity);
+}
+function stepFly(now) { // once a frame. The map arrives before the zoom does, so the object doesn't slip out of view
+  if (!fly) return; if (!byHand()) { fly = null; return; }
+  if (!fly.t0) fly.t0 = now; const x = still.matches ? 1 : Math.min(1, (now - fly.t0) / 700), ease = (p) => 1 - Math.pow(1 - Math.min(1, p), 3);
+  V.az = (fly.az + fly.dAz * ease(x * 1.4) + 720) % 360; V.alt = fly.alt + fly.dAlt * ease(x * 1.4); V.fov = fly.fov * Math.exp(fly.z * x * x * (3 - 2 * x));
+  dirty = true; if (x === 1) fly = null;
+}
+function keepLock() { // after the sky has moved
+  if (!lock || fly || !byHand() || V.fov >= 20) return; const h = goalH(lock); if (!h) return;
+  const aa = altaz(h); V.az = aa.az; V.alt = Math.max(-89, Math.min(89, aa.alt));
+}
 $("guideStop").onclick = () => { goal = null; dirty = true; updateCard(true); };
 $("goBtn").onclick = () => { const o = pinned || target; if (o) setGoal({ t: o.t, i: o.i }); };
 
@@ -3334,7 +3379,7 @@ function readInputs() {
 $("fDate").onchange = readInputs; $("fTime").onchange = readInputs;
 $("fDate").onblur = () => { const y = parseInt($("fDate").value, 10); if (!(y >= 1000 && y <= 2999)) { if (y) toast("Pick a date between the years 1000 and 2999."); fillTime(); } };
 document.querySelectorAll("[data-step]").forEach((b) => (b.onclick = () => setWall(curWall() + +b.dataset.step * 60000)));
-$("liveBtn").onclick = $("nowBtn").onclick = () => { T = null; updateSky(); fmtClock(); fillTime(); };
+$("liveBtn").onclick = $("nowBtn").onclick = () => { T = null; updateSky(); fmtClock(); fillTime(); if (zoomed && goal) turnTo(goal); };
 $("duskBtn").onclick = () => {
   const n = night(true), t = n.dark || n.naut || (n.set != null ? n.set + 36e5 : null);
   setWall(t != null ? Math.ceil(utcToWall(t) / 3e5) * 3e5 : n.noon + 10 * 36e5);
@@ -4142,7 +4187,12 @@ $("planGear").onchange = () => { S.gear = +$("planGear").value; save(); fillPlan
 
 /* ---------- alerts: a notice in the app, and events for the phone's calendar ---------- */
 const eventSub = (e) => cap(e.sub.filter(Boolean).join(" · "));
-const openEvent = (e) => { closeS("tonightScrim"); setWall(utcToWall(e.at)); setGoal({ t: e.g.t, i: e.g.i }); };
+const openEvent = (e) => {
+  closeS("tonightScrim"); setWall(utcToWall(e.at));
+  const apart = e.pair ? Math.acos(Math.max(-1, Math.min(1, dot(goalH(e.pair[0]), goalH(e.pair[1]))))) / D : 0;
+  const eclipse = e.pic === "solar" || e.pic === "lunar"; if (eclipse) openTimeBar(true); // pull it to watch the eclipse go by
+  setGoal({ t: e.g.t, i: e.g.i }, eclipse ? 2 : apart ? Math.max(6, Math.min(30, apart * 3.5)) : 0);
+};
 const CAL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h5M4 9.5h16M8 3v4M16 3v4M17 14v6M14 17h6"/></svg>';
 // iCalendar (RFC 5545). The reminder comes at 18:00 before the night of the event, or an hour before it when that is too late; for an eclipse
 // also an hour before it begins. An event keeps its name (UID), so adding it again updates it
@@ -4273,13 +4323,13 @@ if (window.DeviceOrientationEvent && window.matchMedia && matchMedia("(pointer: 
 setInterval(() => {
   if (T !== null) return;
   // zoomed in, the sky's own turning would carry a planet out of view within seconds, so Drag mode keeps the same stars in the crosshair
-  const hold = V.mode === "drag" && V.fov < 10 ? eqjOf(F) : null;
+  const hold = V.mode === "drag" && V.fov < 10 && !fly && !lock ? eqjOf(F) : null;
   updateSky(); fmtClock();
   if (hold) { const aa = altaz(horOf(hold[0], hold[1], hold[2])); V.az = aa.az; V.alt = Math.max(-89, Math.min(89, aa.alt)); }
 }, 5000);
 function loop(t) {
   requestAnimationFrame(loop); // first, so an error in one frame can't freeze the map
-  t = t || performance.now(); stepOri(t); stepStation(t); stepTime(t);
+  t = t || performance.now(); stepOri(t); stepStation(t); stepTime(t); stepFly(t);
   if (dirty) { dirty = false; draw(); cardDirty = true; }
   if (cardDirty) updateCard();
 }
