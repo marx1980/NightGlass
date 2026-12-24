@@ -1771,6 +1771,7 @@ function drawGuide() {
   proj(h[0], h[1], h[2]); const far = V.mode === "point" && gotOri || !(onScreen(0) && P.c > 0);
   const txt = [name, wait, far && `${sep < 1 ? sep.toFixed(1) : Math.round(sep)}°`, aa.alt < 0 && "below horizon"].filter(Boolean).join(" · ");
   if ($("guideTxt").textContent !== txt) $("guideTxt").textContent = txt;
+  $("guideNext").hidden = !nextStop();
   gl.hidden = false;
   ctx.save();
   ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -1807,7 +1808,7 @@ function drawGuide() {
   }
   ctx.restore();
 }
-function setGoal(g, near) { goal = g; if (g) { $("notice").hidden = true; pinned = { t: g.t, i: g.i }; turnTo(g, near); } dirty = true; updateCard(true); }
+function setGoal(g, near) { goal = g; walk = back = null; if (g) { $("notice").hidden = true; pinned = { t: g.t, i: g.i }; turnTo(g, near); } dirty = true; updateCard(true); }
 // In Drag mode the map turns to an object chosen in a list. fly: the turn under way. zoomed: the zoom from before the map zoomed in by itself.
 // lock: the object that stays in the middle while time moves, as long as the map is zoomed in on it
 let fly = null, zoomed = null, lock = null;
@@ -1833,7 +1834,7 @@ function keepLock() { // after the sky has moved
   if (!lock || fly || !byHand() || V.fov >= 20) return; const h = goalH(lock); if (!h) return;
   const aa = altaz(h); V.az = aa.az; V.alt = Math.max(-89, Math.min(89, aa.alt));
 }
-$("guideStop").onclick = () => { goal = null; dirty = true; updateCard(true); };
+$("guideStop").onclick = () => { goal = walk = null; dirty = true; updateCard(true); };
 $("goBtn").onclick = () => { const o = pinned || target; if (o) setGoal({ t: o.t, i: o.i }); };
 
 /* ---------- photo: fetched from Wikipedia when the photo button is tapped ---------- */
@@ -2636,6 +2637,18 @@ function drawSky(cv, o, plan) {
 }
 function redrawSky() { if ($("tonightScrim").hidden) return; if (!$("tonightPane").hidden) fillSky($("tonightSky"), night(true)); else if (!$("planPane").hidden) fillPlan(); }
 
+// Next goes through the rows of a list. A stop is the object of a row and go(), what a tap on it does; first: from when it can be seen; best: null if it can't be seen at all.
+// walk: { stops, at, live }. While live it skips what isn't up. back: where in the lists a row was tapped, to return there
+let walk = null, back = null;
+const isUp = (s) => { if (s.best === null) return false; const now = skyMs(); if (s.pass) return s.pass.end.t > now && s.pass.start.t - now < 6e5; const h = goalH(s); return !!h && h[2] > 0.1 && !(s.first > now); };
+function follow(stops, at) {
+  const tab = Object.keys(TABS).find((k) => !$(TABS[k][1]).hidden), from = { tab, y: $("tonightSheet").scrollTop, noon: night(true).noon + (tab === "plan" ? planDay : 0) * 864e5, at: Date.now() };
+  stops[at].go(); walk = { stops, at, live: tab !== "plan" && stops.some(isUp) }; back = from;
+}
+const nextStop = () => walk && walk.stops.find((s, i) => i > walk.at && (walk.live ? isUp(s) : s.best !== null));
+$("guideNext").onclick = () => { const s = nextStop(), was = [walk, back]; if (!s) return; s.go(true); [walk, back] = was; walk.at = walk.stops.indexOf(s); };
+const stopAt = (stops, s) => { const at = stops.push(s) - 1; return () => follow(stops, at); };
+
 function fillTonight() {
   const box = $("tonightList"), r = tonight(), n = r.n;
   fillSky($("tonightSky"), n);
@@ -2643,18 +2656,19 @@ function fillTonight() {
   const now = skyMs(), line = (a, b) => { const h = el("h3", "sub cols"); h.append(el("span", "", a), el("span", "", b)); box.append(h); };
   const iss = orbitGood(now) ? stationPasses(wallToUtc(n.noon)).filter((p) => p.end.t > now) : [];
   if (!orbitGood(now) && Math.abs(now - Date.now()) < ORBIT_DAYS * 864e5) line("Space Station", "Needs a connection");
+  const stops = [];
   for (const [k, title] of [["eye", "Naked eye"], ["bin", "Binoculars"], ["tel", "Small telescope"]]) {
     // a pass of the Space Station moves to the top two hours before it begins
-    const rows = [...(k === "eye" ? iss : []).map((p) => [Math.max(r.from, p.start.t - 72e5), passRow(p)]), ...r[k].map((o) => [o.first, objRow(o)])].sort((a, b) => a[0] - b[0]);
+    const rows = [...(k === "eye" ? iss : []).map((p) => [Math.max(r.from, p.start.t - 72e5), () => passRow(p, stops)]), ...r[k].map((o) => [o.first, () => objRow(o, stops)])].sort((a, b) => a[0] - b[0]);
     if (!rows.length) continue;
-    const up = now < r.from ? 0 : rows.filter((x) => x[0] === r.from).length; if (up && up < rows.length) rows.splice(up, 0, [0, el("li", "later", "Later")]);
-    const ul = el("ul", "objs"); line(title, "Best"); ul.append(...rows.map((x) => x[1])); box.append(ul);
+    const up = now < r.from ? 0 : rows.filter((x) => x[0] === r.from).length; if (up && up < rows.length) rows.splice(up, 0, [0, () => el("li", "later", "Later")]);
+    const ul = el("ul", "objs"); line(title, "Best"); ul.append(...rows.map((x) => x[1]())); box.append(ul);
   }
   $("noTonight").hidden = !!box.querySelector(".obj");
 }
-const passRow = (p) => listRow(stationSymbol, "Space Station", passWay(p) + " · " + passLook(p), passOn(p) ? "Now" : hm(p.start.t), "to " + hm(p.end.t), () => openPass(p));
-const objRow = (o) => listRow(symbol(o), goalName(o), cap([o.lead, o.when].filter(Boolean).join(" · ")), o.best == null ? "" : o.now ? "Now" : hm(o.best), o.best == null ? "" : `${altTxt(o.alt)} ${COMPASS[Math.round(o.az / 22.5) % 16]}`,
-  () => { closeS("tonightScrim"); setGoal({ t: o.t, i: o.i }); });
+const passRow = (p, stops) => listRow(stationSymbol, "Space Station", passWay(p) + " · " + passLook(p), passOn(p) ? "Now" : hm(p.start.t), "to " + hm(p.end.t), stopAt(stops, { t: "z", i: 0, pass: p, go: () => openPass(p) }));
+const objRow = (o, stops) => listRow(symbol(o), goalName(o), cap([o.lead, o.when].filter(Boolean).join(" · ")), o.best == null ? "" : o.now ? "Now" : hm(o.best), o.best == null ? "" : `${altTxt(o.alt)} ${COMPASS[Math.round(o.az / 22.5) % 16]}`,
+  stopAt(stops, { t: o.t, i: o.i, first: o.first, best: o.best == null ? null : o.best, go: () => { closeS("tonightScrim"); setGoal({ t: o.t, i: o.i }); } }));
 
 /* favourites: kept on the phone under names that survive a rebuild of the catalogues, such as "m:M31" or "s:32349" (a star's Hipparcos number) */
 const keyOf = (o) => o.t + ":" + (o.t === "s" ? SINFO[o.i][0] : o.t === "m" ? MES[o.i][0] : o.t === "d" ? DS[o.i][0] : goalName(o));
@@ -2702,8 +2716,8 @@ function fillFavourites() {
   const box = $("favList"), r = favourites(); box.textContent = "";
   for (const [list, a, b] of [[r.up, "Up tonight", "Best"], [r.not, "Not tonight", ""]]) {
     if (!list.length) continue;
-    const h = el("h3", "sub cols"), ul = el("ul", "objs"); h.append(el("span", "", a), el("span", "", b));
-    ul.append(...list.map((o) => (o.pass ? passRow(o.pass) : objRow(o)))); box.append(h, ul);
+    const h = el("h3", "sub cols"), ul = el("ul", "objs"), stops = []; h.append(el("span", "", a), el("span", "", b));
+    ul.append(...list.map((o) => (o.pass ? passRow(o.pass, stops) : objRow(o, stops)))); box.append(h, ul);
   }
   $("noFav").hidden = !!box.firstChild;
 }
@@ -2864,9 +2878,11 @@ function fillPlan() {
     const l = [...new Set(keys)], sheet = $("tonightSheet"), y = sheet.scrollTop, place = () => { const h = [...box.querySelectorAll("h3")].find((x) => x.firstChild.textContent === title); return h ? h.getBoundingClientRect().top + sheet.scrollTop : null; }, was = place();
     if (l.length) S.plans[key] = l; else delete S.plans[key]; save(); fillPlan(); const is = place(); sheet.scrollTop = y + (was != null && is != null ? is - was : 0);
   };
-  const row = (o, planned, title) => {
-    const due = o.best != null && T === null && Math.abs(o.best - now) < 6e5, li = o.pass ? listRow(stationSymbol, "Space Station", passLook(o.pass), due ? "Now" : hm(o.best), "to " + hm(o.pass.end.t), () => openPass(o.pass))
-      : listRow(symbol(o), goalName(o), o.why, o.best == null ? "" : due ? "Now" : hm(o.best), o.best == null ? "" : `${altTxt(o.alt)} ${COMPASS[Math.round(o.az / 22.5) % 16]}`, () => { closeS("tonightScrim"); if (o.best != null && !(T === null && o.best - now < 12e5)) setWall(utcToWall(o.best)); setGoal({ t: o.t, i: o.i }); });
+  const row = (o, planned, title, stops) => {
+    // the map goes to the time of the row, but Next stays in the present for what is up already
+    const go = (next) => { closeS("tonightScrim"); if (o.best != null && !(T === null && (o.best - Date.now() < 12e5 || (next && isUp(o))))) setWall(utcToWall(o.best)); setGoal({ t: o.t, i: o.i }); };
+    const due = o.best != null && T === null && Math.abs(o.best - now) < 6e5, onTap = stopAt(stops, { ...o, go: o.pass ? () => openPass(o.pass) : go }), li = o.pass ? listRow(stationSymbol, "Space Station", passLook(o.pass), due ? "Now" : hm(o.best), "to " + hm(o.pass.end.t), onTap)
+      : listRow(symbol(o), goalName(o), o.why, o.best == null ? "" : due ? "Now" : hm(o.best), o.best == null ? "" : `${altTxt(o.alt)} ${COMPASS[Math.round(o.az / 22.5) % 16]}`, onTap);
     const b = el("button", "icon"); b.type = "button"; b.setAttribute("aria-label", (planned ? "Remove " : "Add ") + goalName(o)); b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14${planned ? "" : "M12 5v14"}"/></svg>`;
     b.onclick = () => change(planned ? mine.filter((k) => k !== keyOf(o)) : [...mine, keyOf(o)], title); li.className = "duo"; li.append(b); return li;
   };
@@ -2876,7 +2892,7 @@ function fillPlan() {
     const h = el("h3", "sub cols"), ul = el("ul", "objs"); h.append(el("span", "", title));
     if (title === "Recommended") { const b = el("button", "all", "Add all"); b.type = "button"; b.onclick = () => change([...mine, ...list.map(keyOf)]); h.append(b); }
     if (planned) { const b = el("button", "all", "Clear"); b.type = "button"; b.onclick = () => change([]); h.append(b); }
-    ul.append(...list.map((o) => row(o, planned, title))); box.append(h, ul);
+    const stops = []; ul.append(...list.map((o) => row(o, planned, title, stops))); box.append(h, ul);
   }
   $("noPlan").hidden = !!box.firstChild;
 }
@@ -2963,14 +2979,19 @@ function fillEvents() {
   if (r.later.length) group("Later", [], r.later.map((e) => row(e, day(e.at, { day: "numeric", month: "short", year: "numeric" }))));
 }
 const TABS = { tonight: ["tabTonight", "tonightPane"], plan: ["tabPlan", "planPane"], events: ["tabEvents", "eventList"], favs: ["tabFavs", "favPane"] };
-function showTab(t) {
+function showTab(t, y = 0) {
   for (const [k, [tab, pane]] of Object.entries(TABS)) { $(tab).setAttribute("aria-pressed", k === t); $(pane).hidden = k !== t; }
   $("tonightSheet").scrollTop = 0;
   if (t === "events") setTimeout(fillEvents, 20); // a year of events takes a moment on a slow phone: show the tab first
   else if (t === "favs") fillFavourites(); else if (t === "plan") fillPlan(); else fillTonight();
+  $("tonightSheet").scrollTop = y;
 }
 for (const [k, [tab]] of Object.entries(TABS)) $(tab).onclick = () => showTab(k);
-$("tonightBtn").onclick = () => { loadOrbit(); loadComets(); loadWeather(); planDay = 0; openS("tonightScrim"); showTab("tonight"); };
+$("tonightBtn").onclick = () => {
+  loadOrbit(); loadComets(); loadWeather();
+  const b = back && Date.now() - back.at < 36e5 ? back : null; back = null; // to the row that was tapped last, unless the list was closed since
+  planDay = b ? Math.max(0, Math.round((b.noon - night(true).noon) / 864e5)) : 0; openS("tonightScrim"); showTab(b ? b.tab : "tonight", b ? b.y : 0);
+};
 
 /* display */
 $("setBtn").onclick = () => { $("fLines").checked = S.lines; $("fLabels").checked = S.labels; $("fMilky").checked = S.milky; $("fFigures").checked = S.figures; openS("viewScrim"); };
