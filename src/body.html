@@ -102,7 +102,15 @@
       <div class="olist" id="planList"></div><p class="note" id="noPlan" hidden>Nothing to see.</p>
     </div>
     <div class="olist" id="eventList" hidden></div>
-    <div id="favPane" hidden><div class="olist" id="favList"></div><p class="note" id="noFav" hidden>No favourites.</p></div>
+    <div id="favPane" hidden>
+      <div class="keep" id="keepHint" hidden>
+        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 9H6.5v11.5h11V9h-2M12 14.5V3.5M8.5 7L12 3.5L15.5 7"/></svg></i>
+        <span class="keep-main"><b>Keep your favourites</b><span>Share › Add to Home Screen</span></span>
+        <button type="button" class="icon close" id="keepClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="olist" id="favList"></div><p class="note" id="noFav" hidden>No favourites.</p>
+      <div class="favfile"><button type="button" class="btn slim" id="favSave">Save to file</button><button type="button" class="btn slim" id="favLoad">Restore</button><input type="file" id="favFile" accept=".json,application/json" hidden></div>
+    </div>
   </div>
 </div>
 
