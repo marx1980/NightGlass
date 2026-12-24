@@ -206,7 +206,7 @@ function updateSky() {
   }
   moonPhase = A.MoonPhase(t); updateUmbra(t);
   sunAlt = bod[0].alt; updateStation(skyDate.getTime());
-  updateMoonsMinor(t);
+  updateMoonsMinor(t); setNorth();
   keepLock(); dirty = true;
 }
 
@@ -1445,7 +1445,7 @@ document.querySelectorAll("#cardModeSeg button").forEach((x) => (x.onclick = () 
 let oriListening = false, gotOri = false, oriTimer = null, wakeLock = null;
 // The phone's own gyro-based stream gives the smooth pose. The compass only corrects its heading, slowly and only while the phone is
 // roughly level (the compass is unreliable and the Euler angles are ill-defined when pointing high), so the view doesn't wander.
-let spikeF = null, spikeN = 0, lastOriT = 0, tgtF = null, tgtU = null, yawOff = null, bigAt = 0, relAt = 0, absAz = null, absAt = 0, yawAt = 0, lastFrameT = 0, lastTh = 0;
+let spikeF = null, spikeN = 0, lastOriT = 0, tgtF = null, tgtU = null, yawOff = null, asIs = false, bigAt = 0, relAt = 0, absAz = null, absAt = 0, yawAt = 0, lastFrameT = 0, lastTh = 0;
 const wrap180 = (d) => ((d + 540) % 360) - 180;
 const azOf = (v) => Math.atan2(v[0], v[1]) / D;
 function screenAngle() { return (screen.orientation && screen.orientation.angle) || window.orientation || 0; }
@@ -1457,6 +1457,34 @@ function oriPose(e) {
   const Z = [cG * sA * sB + cA * sG, sA * sG - cA * cG * sB, cB * cG];
   const th = screenAngle() * D, ct = Math.cos(th), st2 = Math.sin(th);
   return { fw: [-Z[0], -Z[1], -Z[2]], up: [ct * Y[0] + st2 * X[0], ct * Y[1] + st2 * X[1], ct * Y[2] + st2 * X[2]] };
+}
+// How far the compass needle points east of true north, in degrees, from the World Magnetic Model: phones report magnetic north
+function declination(lat, lon, year) {
+  const la = Math.max(-89.9, Math.min(89.9, lat)) * D, a = 6378.137, b = 6356.7523142; // the poles have no north to point to
+  const n0 = a * a / Math.hypot(a * Math.cos(la), b * Math.sin(la)), x = n0 * Math.cos(la), z = n0 * Math.sin(la) * b * b / (a * a), r = Math.hypot(x, z);
+  const s = x / r, c = z / r, t = Math.max(0, Math.min(10, year - WMM.epoch)), p = [[1]], q = [[0]]; // Legendre functions of the colatitude, and their slopes
+  let north = 0, east = 0, down = 0;
+  for (let n = 1, k = 0; n <= 12; n++) {
+    p[n] = []; q[n] = [];
+    const w = Math.pow(6371.2 / r, n + 2);
+    for (let m = 0; m <= n; m++, k++) {
+      if (m === n) { const f = n > 1 ? Math.sqrt(1 - 1 / (2 * n)) : 1; p[n][n] = f * s * p[n - 1][n - 1]; q[n][n] = f * (s * q[n - 1][n - 1] + c * p[n - 1][n - 1]); }
+      else {
+        const f = Math.sqrt(n * n - m * m), g = m < n - 1 ? Math.sqrt((n - 1) * (n - 1) - m * m) : 0;
+        p[n][m] = ((2 * n - 1) * c * p[n - 1][m] - (g && g * p[n - 2][m])) / f;
+        q[n][m] = ((2 * n - 1) * (c * q[n - 1][m] - s * p[n - 1][m]) - (g && g * q[n - 2][m])) / f;
+      }
+      const [g0, h0, dg, dh] = WMM.c[k], g = g0 + dg * t, h = h0 + dh * t, cm = Math.cos(m * lon * D), sm = Math.sin(m * lon * D);
+      north += w * (g * cm + h * sm) * q[n][m]; east += w * m * (g * sm - h * cm) * p[n][m] / s; down -= w * (n + 1) * (g * cm + h * sm) * p[n][m];
+    }
+  }
+  const tilt = Math.atan2(z, x) - la; // from the Earth's round shape to its true one
+  return Math.atan2(east, north * Math.cos(tilt) - down * Math.sin(tilt)) / D;
+}
+let north = 0, northAt = "";
+function setNorth() { // the needle here and now, whatever date the map shows
+  const at = S.lat + " " + S.lon; if (at === northAt) return;
+  northAt = at; north = declination(S.lat, S.lon, 1970 + Date.now() / 31556952e3); dirty = true;
 }
 function onOri(e) {
   if (e.alpha == null || e.beta == null) return;
@@ -1476,7 +1504,8 @@ function onOri(e) {
   lastOriT = now;
   gotOri = true; tgtF = p.fw; tgtU = p.up;
   if (!pF) { pF = p.fw; pU = p.up; }
-  if (abs) { yawOff = 0; return; } // absolute-only phone: use its heading as is
+  if (abs) { yawOff = 0; asIs = true; return; } // absolute-only phone: use its heading as is
+  if (asIs) { asIs = false; yawOff = now - absAt < 400 ? wrap180(absAz - azOf(p.fw)) : null; yawAt = now; } // the gyro stream started second: carry on from the same heading
   let ref = null;
   if (typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading) && !(e.webkitCompassHeadingAccuracy < 0 || e.webkitCompassHeadingAccuracy > 35)) ref = e.webkitCompassHeading;
   else if (absAz !== null && now - absAt < 400) ref = absAz;
@@ -1500,7 +1529,7 @@ function stepOri(now) {
   const maxStep = 300 * dt; // never swing faster than 300°/s, so a late burst of events can't make the view lurch
   if (err * k > maxStep) k = maxStep / err;
   pF = norm(pF.map((v, i) => v + (tgtF[i] - v) * k)); pU = norm(pU.map((v, i) => v + (tgtU[i] - v) * k));
-  const th = (calYaw + (yawOff || 0)) * D;
+  const th = (calYaw + (yawOff === null ? 0 : yawOff + north)) * D;
   F = rotz(pF, th); R = norm(cross(F, rotz(pU, th))); U = cross(R, F);
   if (err > 0.01 || Math.abs(th - lastTh) > 1e-6) dirty = true;
   lastTh = th;

@@ -34,8 +34,12 @@ ok(new Set(ids).size === ids.length, 'dso.json: an object is listed twice');
 for (const m of SKY.messier) ok(!ids.includes(m[6]), `dso.json: ${m[6]} is already drawn as ${m[0]}`);
 const show = new Function(fs.readFileSync('src/app.js', 'utf8').match(/const SHOW = \{[\s\S]*?\n\};/)[0] + '\nreturn SHOW;')();
 for (const id of Object.values(show).flat()) ok(ids.includes(id) || SKY.messier.some((m) => m[0] === id), `Tonight list: ${id} is in no catalogue`);
+// the compass correction against values of the World Magnetic Model 2025 for the start of 2027: [latitude, longitude, degrees east]
+const WMM = JSON.parse(fs.readFileSync('data/wmm.json', 'utf8'));
+const declination = new Function('WMM', 'const D = Math.PI / 180;' + fs.readFileSync('src/app.js', 'utf8').match(/function declination\([\s\S]*?\n\}/)[0] + '\nreturn declination;')(WMM);
+if (WMM.epoch === 2025) for (const [la, lo, d] of [[45.8, 16, 5.04], [40.7, -74, -12.46], [-36.9, 174.8, 20.38], [-33.9, 18.4, -26.82], [64.1, -21.9, -10.95]]) ok(Math.abs(declination(la, lo, 2027) - d) < 0.02, `compass correction at ${la}, ${lo}: ${declination(la, lo, 2027).toFixed(2)}° instead of ${d}°`);
 const html = fs.readFileSync('index.html', 'utf8');
-for (const f of ['src/head.html', 'src/body.html', 'src/app.js', 'data/stars.js', 'data/sinfo.json', 'data/dso.json', 'data/solar.json']) ok(html.includes(fs.readFileSync(f, 'utf8').trim()), `index.html is out of date with ${f} (run tools/build.sh)`);
+for (const f of ['src/head.html', 'src/body.html', 'src/app.js', 'data/stars.js', 'data/sinfo.json', 'data/dso.json', 'data/wmm.json', 'data/solar.json']) ok(html.includes(fs.readFileSync(f, 'utf8').trim()), `index.html is out of date with ${f} (run tools/build.sh)`);
 ok(!/<script[^>]+src=|<link[^>]+href="https?:/.test(html), 'index.html: loads something from another site, so it would not work offline');
 const sw = fs.readFileSync('sw.js', 'utf8'), kept = new Function(sw.match(/const FILES = \[[\s\S]*?\];/)[0] + '\nreturn FILES;')();
 for (const f of kept) ok(fs.existsSync(f), `sw.js: ${f} doesn't exist, so the offline copy would fail`);

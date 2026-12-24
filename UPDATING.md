@@ -24,6 +24,8 @@ The rest of this file describes the full refresh. It keeps the Wikipedia-sourced
 
 Not refreshed by this routine: star positions and spectral data (`data/stars.js`, `sinfo.json` from the HYG catalogue), the other Messier data (`minfo.json`), constellation statistics (`cinfo.json`), cities. Those don't change.
 
+`data/wmm.json` (World Magnetic Model 2025, for true north) is valid to the end of 2029. When the next model is out (due in December 2029, from NOAA), run `node tools/mkwmm.mjs WMM.COF > data/wmm.json` and put values of the new model into the compass check in `tools/check.mjs`.
+
 ## Rules
 
 1. **Read each page with WebSearch first, then WebFetch.** WebFetch only opens a URL that has already appeared in a WebSearch result in the same run (anything else fails with `URL_NOT_ON_ALLOWLIST`, no matter the site). So for every page in the table above: run `WebSearch` with `allowed_domains: ["en.wikipedia.org"]` and the exact page title as the query (for example `Sedna (dwarf planet)`), check that the page's URL is in the results, then `WebFetch` that exact URL with a prompt asking for the specific values (infobox rows, or the table rows needed; for long tables such as Caldwell or the globular list, fetch in parts with `offset`). One search per page; a single multi-page query does not reliably return every page. No subagents. The shell can't reach Wikipedia. A value that can't be read from the fetched page stays as it is and goes in the report as unchecked.

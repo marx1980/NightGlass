@@ -2,7 +2,7 @@
 
 A sky map that runs in your phone's browser. Point the phone at the sky, or turn on the camera view, and it names the star, planet, moon, constellation or deep-sky object in the crosshair. Works for any place on Earth and any date from the year 1000 to 2999.
 
-Tap the magnifier to search for any object by name (or tap an object and press the arrow button on its card). In Drag mode the map turns to it; in Point mode a green arrow points the way as you move the phone. Stars, planets, and deep-sky objects get a light green ring once they're in view, and constellations get bold green lines. In red-light mode the guide turns bright red.
+Tap the magnifier to search for any object by name (or tap an object and press the arrow button on its card). In Drag mode the map turns to it; in Point mode a green arrow points the way as you move the phone. Stars, planets, and deep-sky objects get a light green ring once they're in view, and constellations get bold green lines. In red-light mode the guide turns bright red. The phone's compass points to magnetic north; the app corrects it to true north for your place, and Align corrects what is still off.
 
 Tap Tonight for the Moon, planets, clusters, nebulae and galaxies worth looking at from your place, grouped by what you need to see them, with the best moment for each. Bright moonlight and twilight are taken into account. Tap one to be guided to it. The object card shows when anything rises, stands highest and sets.
 
@@ -44,6 +44,7 @@ Once opened, it also works without a connection; only the photos need one, the c
 - `tools/station.mjs` and `tools/comets.mjs`: fetch the Space Station's orbit and those of bright comets. `.github/workflows/station.yml` runs them twice a day and stores the results in `station.json` and `comets.json` on the `station-data` branch, where the app reads them. GitHub can switch off the schedule of a repository that has been quiet for 60 days; it is switched on again on the Actions page
 - `tools/mkmilky.py`: rebuilds `data/milky.js` (the glow of the Milky Way) from d3-celestial's `mw.json`
 - `tools/mkfigures.py`: copies the drawings to `figures/` and writes `data/figures.json`, which pins each of them to three stars
+- `tools/mkwmm.mjs`: packs the World Magnetic Model into `data/wmm.json`
 - `UPDATING.md`: the Wikipedia refresh procedure (yearly full refresh, quarterly moon counts)
 
 ## Data sources
@@ -68,4 +69,5 @@ Once opened, it also works without a connection; only the photos need one, the c
 - Space Station orbit: CelesTrak, twice a day; positions computed with satellite.js (SGP4), brightness estimated from distance and lighting
 - Weather: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), free for non-commercial use only: with ads or paid features the app would need their paid plan. The app asks it for your place rounded to 0.1° (about 10 km) when you open Tonight, at most once an hour
 - Comets: orbits and brightness from the [COBS Comet Observation Database](https://cobs.si/) (CC BY-NC-SA 4.0, non-commercial), twice a day; `comets.json` is a selection from it. The formula for the brightness is made less steep closer to the Sun than the comet is now
+- True north: World Magnetic Model 2025 by NOAA and the British Geological Survey (public domain), valid to the end of 2029
 - Cities and time zones: city-timezones
