@@ -208,6 +208,18 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
 .obj-side { flex: none; text-align: right; }
 .obj b { display: block; font-size: 16px; font-weight: 600; line-height: 1.2; }
 .obj span span { display: block; font-size: 13px; line-height: 1.3; color: var(--dim); }
+/* favourites: the way to keep them on an iPhone, and a copy in a file */
+.keep { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-bottom: 14px; padding: 4px 4px 4px 12px; border: 1px solid rgba(241,180,92,.55); border-radius: 14px; }
+.keep[hidden] { display: none; }
+.keep i { flex: none; width: 26px; height: 26px; color: var(--amber); }
+.keep svg { display: block; width: 100%; height: 100%; }
+.keep-main { flex: 1; min-width: 0; }
+.keep b { display: block; font-size: 16px; font-weight: 600; line-height: 1.2; }
+.keep span span { display: block; font-size: 13px; line-height: 1.3; color: var(--dim); }
+.keep .close { width: 40px; height: 40px; border: 0; background: none; }
+.keep .close svg { width: 18px; height: 18px; }
+.favfile { display: flex; gap: 8px; margin-top: 16px; }
+.favfile .btn { flex: 1; }
 /* plan for a night */
 .planday { display: flex; align-items: center; justify-content: space-between; margin: -4px 0 8px; }
 .planday p { margin: 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }

@@ -12,7 +12,7 @@ The bar at the top of Tonight shows the cloud cover hour by hour, with the clear
 
 The Events tab covers the coming year as seen from your place: Moon phases, eclipses, meteor showers with the rate to expect, planets at their best, and the Moon and planets close together. Tap one to see the sky at that moment, with eclipses and close pairs seen close up; pull the time bar to watch an eclipse go by. Now goes back to the live time.
 
-The star next to the name on the object card keeps an object as a favourite. The Favourites tab lists them with their best moment tonight, in that order, and says why the others can't be seen. They are stored on the phone.
+The star next to the name on the object card keeps an object as a favourite. The Favourites tab lists them with their best moment tonight, in that order, and says why the others can't be seen. They are stored on the phone. Safari on iPhones deletes them after seven days of use without a visit, except for an app on the Home Screen, so there the tab suggests adding it; favourites and plans come along through a cookie (from iOS 17.2), which holds no place. Save to file and Restore keep a copy or move them to another phone.
 
 When something is coming up, a notice shows at the top when you open the app: eclipses from a week ahead, conjunctions, meteor showers, planets at their best and comets at their brightest from the day before, and once more on the day itself. Tap it to see where it will be, or close it. The button next to each event adds it to your phone's calendar with a reminder at 18:00 before the night it happens; eclipses have a second one an hour before they begin. "Add all to calendar" does the same for the whole year.
 

@@ -132,9 +132,26 @@ function tzFor(lat, lon) {
 }
 
 /* ---------- settings ---------- */
+// Safari deletes what a site stores after seven days of use without a visit, but not for an app on the Home Screen. That app starts empty: only
+// cookies come along (from iOS 17.2), so in the browser favourites and plans are kept in a cookie as well. It holds no place
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const HOME = navigator.standalone === true || !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+const BROWSER = IOS && !HOME && window.top === window; // an iPhone, in the browser itself
+function setCookie(text, days) { document.cookie = `nightglass=${text}; path=${location.pathname.replace(/[^/]*$/, "")}; max-age=${days * 86400}; samesite=strict${location.protocol === "https:" ? "; secure" : ""}`; }
+function keepCookie() {
+  if (!BROWSER || !Array.isArray(S.saved)) return;
+  const pack = (n, plans) => encodeURIComponent(JSON.stringify({ saved: S.saved.slice(0, n), plans })), any = S.saved.length || Object.keys(S.plans || {}).length;
+  let n = S.saved.length, text = any ? pack(n, S.plans) : ""; while (text.length > 3800 && n > 0) text = pack(n--, {}); // a cookie holds 4 KB
+  if (text !== kept) setCookie(kept = text, any ? 7 : 0);
+}
+let kept = null;
+function fromCookie() { // the first start from the Home Screen
+  const m = IOS && HOME && /(?:^|; )nightglass=([^;]+)/.exec(document.cookie); if (!m) return {};
+  try { const { saved, plans } = JSON.parse(decodeURIComponent(m[1])); setCookie("", 0); return { saved, plans }; } catch (e) { return {}; }
+}
 const S = Object.assign({ lines: true, labels: true, milky: true, figures: true, red: false, camFov: null, sky: "dark" }, load());
-function load() { try { return JSON.parse(localStorage.getItem("nightglass") || "{}"); } catch (e) { return {}; } }
-function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved, noticed: S.noticed, ask: S.ask, plans: S.plans, gear: S.gear, planFrom: S.planFrom, planTo: S.planTo })); } catch (e) {} }
+function load() { try { const s = localStorage.getItem("nightglass"); return s ? JSON.parse(s) : fromCookie(); } catch (e) { return {}; } }
+function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved, noticed: S.noticed, ask: S.ask, hintOff: S.hintOff, plans: S.plans, gear: S.gear, planFrom: S.planFrom, planTo: S.planTo })); } catch (e) {} keepCookie(); }
 function setCity(c) { S.lat = c[3]; S.lon = c[4]; S.place = c[0]; S.country = c[1]; S.tz = usableTz(TZS[c[5]]) || tzFor(c[3], c[4]); }
 if (!(typeof S.lat === "number" && isFinite(S.lat) && typeof S.lon === "number" && isFinite(S.lon))) {
   // first visit: start in the biggest city of the browser's own time zone
@@ -2753,8 +2770,25 @@ function fillFavourites() {
     const h = el("h3", "sub cols"), ul = el("ul", "objs"), stops = []; h.append(el("span", "", a), el("span", "", b));
     ul.append(...list.map((o) => (o.pass ? passRow(o.pass, stops) : objRow(o, stops)))); box.append(h, ul);
   }
-  $("noFav").hidden = !!box.firstChild;
+  $("noFav").hidden = !!box.firstChild; $("keepHint").hidden = !BROWSER || !S.saved.length || !!S.hintOff; $("favSave").hidden = !S.saved.length;
 }
+$("keepClose").onclick = () => { S.hintOff = true; save(); fillFavourites(); };
+function download(file) {
+  const a = el("a"), url = URL.createObjectURL(file); a.href = url; a.download = file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 6e4);
+}
+$("favSave").onclick = () => {
+  const file = new File([JSON.stringify({ app: "NightGlass", saved: S.saved, plans: S.plans }, null, 1)], "nightglass-favourites.json", { type: "application/json" });
+  // on an iPhone the share sheet can put it into Files; an app on the Home Screen has no downloads
+  if (IOS && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch((e) => { if (e.name !== "AbortError") download(file); }); else download(file);
+};
+$("favLoad").onclick = () => $("favFile").click();
+$("favFile").onchange = async () => {
+  const f = $("favFile").files[0]; if (!f) return; let r = null; try { r = JSON.parse(await f.text()); } catch (e) { /* not a file of this app */ } $("favFile").value = "";
+  const keys = (l) => (Array.isArray(l) ? l.filter((k) => typeof k === "string" && /^[a-z]:.{1,60}$/.test(k)) : []), saved = keys(r && r.saved), was = S.saved.length; if (!saved.length) return toast("No favourites in this file.");
+  S.saved = [...new Set([...S.saved, ...saved])];
+  for (const [day, l] of Object.entries((r.plans && typeof r.plans === "object" && r.plans) || {})) if (Date.parse(day) > Date.now() - 3 * 864e5 && keys(l).length) S.plans[day] = [...new Set([...(S.plans[day] || []), ...keys(l)])];
+  save(); fillFavourites(); updateCard(true); toast(`${S.saved.length - was} added, ${S.saved.length} favourites`);
+};
 
 /* ---------- a plan for a night: recommended objects, and those chosen in the best order ---------- */
 // what there is to see: showpieces by catalogue number, wide double stars for a telescope by Hipparcos number, constellations for the naked eye
@@ -2963,8 +2997,7 @@ function calendar(list) {
   return out.map(fold).join("\r\n") + "\r\n";
 }
 function saveCalendar(list) {
-  const a = el("a"), url = URL.createObjectURL(new Blob([calendar(list)], { type: "text/calendar;charset=utf-8" }));
-  a.href = url; a.download = list.length > 1 ? "nightglass-events.ics" : "nightglass-event.ics"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 6e4);
+  download(new File([calendar(list)], list.length > 1 ? "nightglass-events.ics" : "nightglass-event.ics", { type: "text/calendar;charset=utf-8" }));
 }
 // the notice: the next eclipse from a week before, anything else from the day before; once more on the day itself. Closed ones don't come back
 S.noticed = Array.isArray(S.noticed) ? S.noticed.filter((k) => typeof k === "string" && Date.parse(k.slice(0, 10)) > Date.now() - 10 * 864e5) : [];
