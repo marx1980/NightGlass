@@ -40,6 +40,8 @@ Plan, the second tab, is for picking what to look at on a night, up to a year ah
 
 Week, next to the date in the Plan, puts seven nights under each other on the same hours: the clouds, when the Moon is up and how bright it makes the sky, and the hours you chose. The best night is marked: the one with the most dark, clear hours without moonlight in the hours you chose. Beyond the forecast, the darkest one is. Tap a night for its plan; the arrows go on by a week.
 
+The loop button on the card of a planet, dwarf planet, asteroid or comet draws its way among the stars over the coming months, with a dot for each month. When the Earth overtakes a planet, the planet turns back for a while: that part of the line is heavier, with the dates on which it turns. The map zooms to the next time this happens; zoom out for the rest. Planet loops under Display does the same for whichever planet you tap.
+
 Tap the clock for the time bar: a tape of hours in the colours of the sky. Pull it to watch the sky turn, or tap an hour to go there. The path of the object you tapped is drawn across the map, with the hours along it. The calendar button next to the tape opens the exact date and time.
 
 Under Display you can say how dark your sky is: City, Suburb, Country or Dark. The map then leaves out stars too faint to see there, and Tonight and Events follow. The glow of the Milky Way shows under Country and Dark. The Milky Way and the constellation figures can be switched off there too.
