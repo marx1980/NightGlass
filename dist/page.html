@@ -85,6 +85,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
   /* never taller than the space below the crosshair; longer text scrolls inside */
   max-height: calc(50vh - 44px - env(safe-area-inset-bottom, 0px)); max-height: calc(50dvh - 44px - env(safe-area-inset-bottom, 0px)); box-sizing: border-box;
 }
+.ask { flex-direction: row; align-items: center; justify-content: space-between; padding: 9px 9px 9px 16px; } .ask[hidden] { display: none; } .ask b { font-size: 17px; font-weight: 600; } .ask div { display: flex; gap: 8px; } .ask .btn { min-width: 66px; min-height: 42px; padding: 8px 12px; }
 .card-head, .statwrap { flex: none; }
 .card-text { display: grid; gap: 8px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
 .card-head { display: flex; align-items: flex-start; gap: 10px; }
@@ -246,7 +247,8 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
 .duo .icon { width: 36px; height: 36px; position: relative; }
 .duo .icon::after { content: ""; position: absolute; inset: -6px; }
 .duo .icon svg { width: 18px; height: 18px; }
-.sub .all { margin: -10px -10px -10px 0; padding: 10px; font: 600 14px var(--ui); letter-spacing: 0; text-transform: none; color: var(--amber); background: none; border: 0; cursor: pointer; }
+.fhead { display: flex; align-items: baseline; justify-content: space-between; }
+.sub .all, .fhead .all { margin: -10px -10px -10px 0; padding: 10px; font: 600 14px var(--ui); letter-spacing: 0; text-transform: none; color: var(--amber); background: none; border: 0; cursor: pointer; }
 .steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .steps .btn { padding: 10px 0; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .btn[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
@@ -422,6 +424,10 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
       <p class="meta" id="meta"></p>
     </div>
   </section>
+  <section class="card ask" id="checkBox" aria-live="polite" hidden>
+    <b id="checkTxt"></b>
+    <div><button type="button" class="btn" id="checkNo">No</button><button type="button" class="btn" id="checkYes">Yes</button></div>
+  </section>
   <div class="timebar" id="timeBar" hidden>
     <button class="icon close" id="dateBtn" aria-label="Choose a date and time" title="Choose a date and time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></button>
     <canvas id="tape" role="slider" tabindex="0" aria-label="Time"></canvas>
@@ -551,7 +557,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
       <label><input type="checkbox" id="fChanging"> Changing stars</label>
       <label><input type="checkbox" id="fSound"> Guide by sound</label>
     </div>
-    <div class="f">Your sky
+    <div class="f"><div class="fhead">Your sky<button type="button" class="all" id="checkBtn">Check</button></div>
       <div class="seg seg-wide four">
         <button type="button" data-sky="city">City</button>
         <button type="button" data-sky="suburb">Suburb</button>
@@ -1799,7 +1805,7 @@ const SKIES = {
 if (!Object.hasOwn(SKIES, S.sky)) S.sky = "dark";
 const skyHere = () => SKIES[S.sky];
 // faintest star and deep-sky object on the map; zooming in goes deeper, as binoculars would
-const starLimit = () => (trail && trail.at && V.fov < 25 && !camOn ? 6.1 : Math.min(camOn ? 4.6 : 6.1, skyHere().star + Math.log2(70 / V.fov) * 0.7)); // on a path as binoculars show them
+const starLimit = () => (check ? Math.min(6.1, check.mag + 0.1) : trail && trail.at && V.fov < 25 && !camOn ? 6.1 : Math.min(camOn ? 4.6 : 6.1, skyHere().star + Math.log2(70 / V.fov) * 0.7)); // on a path as binoculars show them; in the sky check down to the star asked about
 // the faintest star shown inside a cluster, which goes deeper still, and how large a star is at least once zoomed in that far
 const deepLimit = () => (camOn ? 0 : Math.min(12.5, skyHere().star + Math.log2(70 / V.fov) * 1.35));
 const starSize = (mag, deep) => (V.fov < 14 && mag < deep ? 0.68 + 0.32 * Math.pow(deep - mag, 0.9) : 0);
@@ -3407,7 +3413,7 @@ function setCardMode(m) { S.cardMode = m; save(); showCard(); }
 function showCard() { // the time bar or a path needs the room, so the card is a label while one is open
   const m = S.cardMode, small = m === "name" || (m === "full" && (timeBar.open || (!!trail && !trail.open)));
   $("card").classList.toggle("name", small);
-  $("card").hidden = m === "off"; $("showCard").hidden = m !== "off";
+  $("card").hidden = m === "off" || checking(); $("showCard").hidden = m !== "off" || checking();
   const b = $("sizeCard"); b.classList.toggle("up", small);
   b.setAttribute("aria-label", small ? "Show details" : "Show name only");
   document.querySelectorAll("#cardModeSeg button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.mode === m));
@@ -3731,7 +3737,7 @@ function goalH(g) {
     case "k": return minors[g.i].h;
     case "r": return radiants[g.i].h;
     case "a": return dirOf(auroraAlt(auroraTonight()), magHere().az);
-    case "p": return trail && trailH();
+    case "p": return trail ? trailH() : check && checkH();
     case "z": { const p = goalPass(); return p && !passOn(p) ? dirOf(p.start.alt, p.start.az) : station.h; }
   }
   return null;
@@ -3759,9 +3765,9 @@ function drawGuide() {
   if (!goal) { if (!gl.hidden) gl.hidden = true; return; }
   if (trail) keepTrail();
   const now = trail ? trail.stops[trail.at] : goal, h = goalH(now);
-  gl.classList.toggle("steps", !!trail); $("guideBack").hidden = !trail || !trail.at; $("guidePath").hidden = !!trail || !pathFor(goal); $("guideEar").hidden = byHand(); $("guideEar").setAttribute("aria-pressed", !!S.sound);
+  gl.classList.toggle("steps", !!trail); $("guideBack").hidden = !trail || !trail.at; $("guidePath").hidden = !!trail || !!check || !pathFor(goal); $("guideEar").hidden = byHand(); $("guideEar").setAttribute("aria-pressed", !!S.sound);
   if (!h) { $("guideTxt").textContent = goalName(goal) + " isn't shown right now"; gl.hidden = false; return; }
-  const aa = altaz(h), name = trail ? `${trail.at + 1}/${trail.stops.length} · ${stopName(now)}` : goalName(goal);
+  const aa = altaz(h), name = trail ? `${trail.at + 1}/${trail.stops.length} · ${stopName(now)}` : check ? "From " + starName(check.from) : goalName(goal);
   const sep = Math.acos(Math.max(-1, Math.min(1, dot(norm(h), F)))) / D;
   const zp = goalPass(), wait = zp && !passOn(zp) ? hm(zp.start.t) : landAway(goal) && comesRound(lands[goal.i]) ? facesTxt(facing(goal.i), goal.i) : "";
   proj(h[0], h[1], h[2]); const far = V.mode === "point" && gotOri || !(onScreen(0) && P.c > 0);
@@ -3773,7 +3779,7 @@ function drawGuide() {
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   const GREEN = guideCol(), glow = guideGlow(), pulse = S.red ? 0.75 + 0.25 * Math.sin(performance.now() / 350) : 1;
   if (S.red) dirty = true; // keep animating the pulse; the green guide is still, so it doesn't need a redraw every frame
-  if (trail) drawTrail(GREEN);
+  if (trail) drawTrail(GREEN); else if (check) drawHop(GREEN);
   if (goal.t === "c") {
     ctx.strokeStyle = GREEN; ctx.lineWidth = (S.red ? 4.2 : 3.4) * pulse; ctx.shadowColor = glow; ctx.shadowBlur = 6;
     ctx.beginPath();
@@ -3805,7 +3811,7 @@ function drawGuide() {
   }
   ctx.restore();
 }
-function setGoal(g, near) { goal = g; walk = back = null; endTrail(); if (g) { $("notice").hidden = true; pinned = { t: g.t, i: g.i }; } dirty = true; updateCard(true); if (g) turnTo(g, near); }
+function setGoal(g, near) { endCheck(); goal = g; walk = back = null; endTrail(); if (g) { $("notice").hidden = true; pinned = { t: g.t, i: g.i }; } dirty = true; updateCard(true); if (g) turnTo(g, near); }
 // In Drag mode the map turns to an object chosen in a list. fly: the turn under way. zoomed: the zoom from before the map zoomed in by itself.
 // lock: the object that stays in the middle while time moves, as long as the map is zoomed in on it
 let fly = null, zoomed = null, lock = null;
@@ -3815,7 +3821,7 @@ const still = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)")
 // The whole Moon goes between the label at the top and the card, as large as fits. lift: how far above the crosshair that is
 let lift = 0;
 function moonRoom() {
-  const box = (id) => { const e = $(id); return e.hidden ? null : e.getBoundingClientRect(); }, a = barEnd + 56, c = Math.min(...["card", "timeBar"].map((id) => (box(id) || { top: H - 20 }).top));
+  const box = (id) => { const e = $(id); return e.hidden ? null : e.getBoundingClientRect(); }, a = barEnd + 56, c = Math.min(...["card", "checkBox", "timeBar"].map((id) => (box(id) || { top: H - 20 }).top));
   lift = cy - (a + c) / 2 + 3; return Math.max(60, Math.min((c - a) / 2 - 11, W / 2 - 68));
 }
 // the zoom at which the Moon or a planet, with its rings, fills that room
@@ -3824,12 +3830,12 @@ const nearFov = (i) => { const n = bod[i].n; return Math.min(W, H) * WIKI[n].r *
 const swarmFov = (q) => Math.min(20, Math.max(q.ball ? 0.45 : 0.6, Math.min(W, H) * (/^NGC 8[68][94]$/.test(q.id) ? 38 : q.main) / 60 / moonRoom())); // both halves of the Double Cluster
 const isSwarm = (o) => !!swarm(o) && !swarm(o).hollow;
 const isNear = (o) => !!o && isSwarm(o) ? !trail && V.fov < 2.2 * swarmFov(swarm(o)) && !!findCand(o) : !!o && (o.t === "b" || o.t === "o") && hostOf(o).i > 0 && bod[hostOf(o).i].disc > DISC && !!findCand(hostOf(o));
-function aim(o, fov) { const a = altaz(goalH(o)); return { az: a.az, alt: Math.max(-89, Math.min(89, a.alt - (o.t === "p" ? trail.lift : lift) * fov / Math.min(W, H))) }; }
+function aim(o, fov) { const a = altaz(goalH(o)); return { az: a.az, alt: Math.max(-89, Math.min(89, a.alt - (o.t === "p" && trail ? trail.lift : lift) * fov / Math.min(W, H))) }; }
 function turnTo(g, near) {
   const h = goalH(g); if (!h || !byHand()) return;
   if (g.t === "o") { // a place on a planet: the whole planet, or closer in when it is small
     const f = lands[g.i], i = f.k, small = !landAway(g) && !f.ring && !f.belt && f.wide && f.wide / WIKI[f.p].r < 0.1; near = nearFov(i); if (small) near /= 3; else g = landHost(g.i); if (small) lift = 0;
-  } else if (g.t === "p") near = trailFov();
+  } else if (g.t === "p") near = trail ? trailFov() : checkFov();
   else { lift = 0; if (!near) near = g.t === "b" && g.i ? nearFov(g.i) : isSwarm(g) ? swarmFov(swarm(g)) : g.t === "a" ? 75 : 0; }
   const was = Math.max(g.t === "c" ? 55 : 30, Math.min(75, zoomed || V.fov)), mag = g.t === "m" ? MES[g.i][3] : g.t === "d" && DS[g.i][2] !== "BH" ? dMag(DS[g.i]) : 0;
   const shows = g.t === "n" ? 0.5 : g.t === "l" ? (LUNA[g.i][5] > 250 ? 0.6 : 0.3) : g.t === "o" ? near : g.t === "k" && !cometShown(minors[g.i]) ? 25 : mag ? 66 / Math.pow(2, (mag - 3 - skyHere().star) / 1.4) : 90; // see dsoLimit
@@ -3848,7 +3854,7 @@ function keepLock() { // after the sky has moved
   if (!lock || fly || !byHand() || V.fov >= 20 || !goalH(lock)) return;
   const to = aim(lock, V.fov); V.az = to.az; V.alt = to.alt;
 }
-$("guideStop").onclick = () => { goal = walk = null; endTrail(); dirty = true; updateCard(true); };
+$("guideStop").onclick = () => { endCheck(); goal = walk = null; endTrail(); dirty = true; updateCard(true); };
 // the button on the card: up close, and back to the sky. From Point mode it goes to Drag mode for the close-up and back again
 let fromPoint = false;
 $("nearBtn").onclick = () => {
@@ -3983,6 +3989,67 @@ function drawTrail(col) {
 }
 $("guidePath").onclick = () => { const stops = goal && pathFor(goal); if (!stops) return; trail = { stops, at: 0, open: false, lift: 0 }; trailTo(0); };
 $("guideBack").onclick = () => { if (trail && trail.at) trailTo(trail.at - 1); };
+
+/* ---------- check my sky: which stars someone sees says how dark it is there ---------- */
+// One question for each step between two kinds of sky, about a star of that brightness. A practised eye reaches almost a magnitude deeper than
+// what most people notice; these are for the latter. Whoever doesn't see a star is asked about a second one before the answer counts
+const CHECK = [[4.2, "city"], [5.2, "suburb"], [5.8, "country"]];
+let check = null; // { step, i: the star, from: the bright star to start from, mag: its brightness, tried, missed, was }
+const checking = () => !$("checkBox").hidden;
+const glareAt = () => bod.filter((b, k) => k && b.h[2] > 0 && b.mag < 1).map((b) => norm(b.h));
+function checkStar(mag, tried, from) {
+  const glare = glareAt(), thin = (v) => 0.2 * (1 / v[2] - 1); // the air dims what stands low
+  for (const [low, far] of [[45, 9], [30, 12], [20, 16]]) {
+    const near = [], bright = []; let best = null;
+    for (let i = 0; i < NS && st[i * 4 + 2] <= mag + 0.8; i++) { const v = starH(i); if (v[2] > Math.sin((low - 10) * D)) { near.push({ i, v, mag: magNow(i) }); if (st[i * 4 + 2] < 2.8 && NAMES[i] && NAMES[i][0]) bright.push({ i, v, mag: st[i * 4 + 2] }); } }
+    for (const s of near) {
+      const off = Math.abs(s.mag + thin(s.v) - mag), [, , , , , , , , , lo, hi] = SINFO[s.i] || []; if (off > 0.2 || s.v[2] < Math.sin(low * D) || tried.includes(s.i) || lo - hi > 0.3) continue;
+      const start = bright.map((b) => ({ b, d: apart(b.v, s.v) })).filter((q) => q.d > 3 && q.d < far).sort((a, b) => a.d + a.b.mag * 2 - b.d - b.b.mag * 2)[0]; if (!start) continue;
+      const c = off * 4 + start.d * 0.35 + start.b.mag * 0.5 + thin(s.v) * 12 + (from != null && start.b.i !== from ? 1.2 : 0); if (best && c >= best.c) continue;
+      // nothing beside it to mix it up with: no star like it, no crowd of stars, no cluster, no planet
+      if (near.some((q) => q !== s && q.mag < s.mag + 0.6 && dot(q.v, s.v) > Math.cos(0.9 * D)) || near.filter((q) => q.mag < s.mag + 0.4 && dot(q.v, s.v) > Math.cos(2.5 * D)).length > 5 || MES.some((m, k) => m[3] < 7 && dot([mH[k * 3], mH[k * 3 + 1], mH[k * 3 + 2]], s.v) > Math.cos(1.6 * D)) || glare.some((g) => dot(g, s.v) > Math.cos(8 * D))) continue;
+      best = { c, i: s.i, from: start.b.i };
+    }
+    if (best) return best;
+  }
+  return null;
+}
+// the next moment dark enough for it: deep twilight over and no bright Moon up. Null if there is none within a month
+function checkFrom() {
+  const now = Date.now();
+  for (let d = 0, t0 = noonBefore(now); d < 31; d++, t0 = noonBefore(t0 + 1.5 * 864e5)) {
+    const sky = nightSky(t0), r = sky.pick((k) => sky.t(k) >= now - STEP && sky.sun[k] < -14 && !(sky.lit > 0.3 && sky.moon[k] > 0), () => 0); if (r) return sky.t(r.first);
+  }
+  return null;
+}
+function startCheck() {
+  const at = checkFrom(), now = Date.now(); if (at === null) return toast("The nights are too light now.");
+  if (at > now) return toast(`Too bright now. Try it from ${noonBefore(at) === noonBefore(now) ? "" : fmtTime(at, { weekday: "short", day: "numeric", month: "short" }) + ", "}${hm(at)}.`);
+  if (T !== null) { T = null; updateSky(); fmtClock(); }
+  openTimeBar(false); endCheck(); endTrail(); closeS("viewScrim"); check = { step: -1, tried: [], missed: false, was: byHand() || camOn ? 0 : V.fov }; if (check.was) V.fov = Math.min(V.fov, 32);
+  askStar(true);
+}
+function askStar(on) { // on: to the next kind of sky; else another star like the last one
+  if (on) { check.step++; check.missed = false; } if (check.step === CHECK.length) return endCheck("dark");
+  const s = checkStar(CHECK[check.step][0], check.tried, check.from); if (!s) return check.missed ? endCheck(CHECK[check.step][1]) : askStar(true);
+  Object.assign(check, { i: s.i, from: s.from, mag: Math.max(st[s.i * 4 + 2], st[s.from * 4 + 2]) }); check.tried.push(s.i);
+  goal = { t: "s", i: s.i }; pinned = { ...goal }; walk = back = null; $("notice").hidden = true;
+  $("checkTxt").textContent = "Do you see this star?"; $("checkNo").hidden = false; $("checkYes").textContent = "Yes"; $("checkBox").hidden = false; showCard(); dirty = true; turnTo({ t: "p", i: check.step });
+}
+function endCheck(sky) { // sky: what came out; without it the check was left, and nothing changes
+  if (check) { if (check.was && !byHand() && !camOn) V.fov = check.was; check = null; goal = pinned = null; dirty = true; } else if (sky || !checking()) return;
+  if (sky) { setSky(sky); $("checkTxt").textContent = "Your sky: " + cap(sky); $("checkNo").hidden = true; $("checkYes").textContent = "Done"; } else { $("checkBox").hidden = true; showCard(); }
+}
+$("checkBtn").onclick = startCheck;
+$("checkYes").onclick = () => (check ? askStar(true) : endCheck());
+$("checkNo").onclick = () => { if (check.missed) return endCheck(CHECK[check.step][1]); check.missed = true; askStar(false); };
+const checkH = () => norm([0, 1, 2].map((k) => starH(check.i)[k] + starH(check.from)[k]));
+const checkFov = () => Math.max(20, Math.min(W, H) * (apart(starH(check.i), starH(check.from)) / 2 + 1) / moonRoom());
+function drawHop(col) { // the way from the bright star to the one asked about
+  const at = (h) => { proj(h[0], h[1], h[2]); return P.c > (camOn ? 0.12 : 0.05) && { x: P.x, y: P.y }; }, a = at(starH(check.from)), b = at(starH(check.i)); if (!a || !b) return;
+  const L = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / L, uy = (b.y - a.y) / L; if (L < 40) return;
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.7; ctx.setLineDash([2, 6]); ctx.beginPath(); ctx.moveTo(a.x + ux * 9, a.y + uy * 9); ctx.lineTo(b.x - ux * 22, b.y - uy * 22); ctx.stroke(); ctx.restore();
+}
 
 /* ---------- photo: fetched from Wikipedia when the photo button is tapped ---------- */
 const MINOR_WIKI = { Ceres: "Ceres (dwarf planet)", Vesta: "4 Vesta", Pallas: "2 Pallas", Juno: "3 Juno", Hygiea: "10 Hygiea", Eris: "Eris (dwarf planet)",
@@ -4259,7 +4326,7 @@ function fillTime() {
 function setWall(w) {
   const y = new Date(w).getUTCFullYear();
   if (y < 1000 || y > 2999) return toast("Pick a date between the years 1000 and 2999.");
-  T = w; atMs = wallToUtc(w); updateSky(); fmtClock(); fillTime();
+  endCheck(); T = w; atMs = wallToUtc(w); updateSky(); fmtClock(); fillTime();
 }
 function readInputs() {
   const d = $("fDate").value.split("-").map(Number), t = ($("fTime").value || "00:00").split(":").map(Number);
@@ -4286,6 +4353,7 @@ function setMoment(ms) { // like setWall, but light enough to follow a finger
   T = w; atMs = ms; updateSky(); fmtClock(); return true;
 }
 function openTimeBar(on) {
+  if (on) endCheck();
   timeBar.open = on; timeBar.v = 0; $("timeBar").hidden = !on; document.body.classList.toggle("timing", on);
   $("timeBtn").setAttribute("aria-expanded", on); showCard(); dirty = true;
 }

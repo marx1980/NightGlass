@@ -83,6 +83,10 @@
       <p class="meta" id="meta"></p>
     </div>
   </section>
+  <section class="card ask" id="checkBox" aria-live="polite" hidden>
+    <b id="checkTxt"></b>
+    <div><button type="button" class="btn" id="checkNo">No</button><button type="button" class="btn" id="checkYes">Yes</button></div>
+  </section>
   <div class="timebar" id="timeBar" hidden>
     <button class="icon close" id="dateBtn" aria-label="Choose a date and time" title="Choose a date and time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></button>
     <canvas id="tape" role="slider" tabindex="0" aria-label="Time"></canvas>
@@ -212,7 +216,7 @@
       <label><input type="checkbox" id="fChanging"> Changing stars</label>
       <label><input type="checkbox" id="fSound"> Guide by sound</label>
     </div>
-    <div class="f">Your sky
+    <div class="f"><div class="fhead">Your sky<button type="button" class="all" id="checkBtn">Check</button></div>
       <div class="seg seg-wide four">
         <button type="button" data-sky="city">City</button>
         <button type="button" data-sky="suburb">Suburb</button>

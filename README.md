@@ -44,6 +44,8 @@ Tap the clock for the time bar: a tape of hours in the colours of the sky. Pull 
 
 Under Display you can say how dark your sky is: City, Suburb, Country or Dark. The map then leaves out stars too faint to see there, and Tonight and Events follow. The glow of the Milky Way shows under Country and Dark. The Milky Way and the constellation figures can be switched off there too.
 
+Check, next to Your sky, finds out how dark it is where you stand. It rings a star near a bright one and asks whether you see it, then goes on to a fainter one or tries another like it; after two to six stars it sets City, Suburb, Country or Dark. Give your eyes ten minutes in the dark first. It works once it is dark and no bright Moon is up; at other times it says from when.
+
 Once opened, it also works without a connection; only the photos need one, the cloud forecast is kept for a day, and the Space Station's orbit has to be refreshed online at least once a week. The page checks for a newer version each time it opens online.
 
 ## Layout
