@@ -151,7 +151,7 @@ function fromCookie() { // the first start from the Home Screen
 }
 const S = Object.assign({ lines: true, labels: true, milky: true, figures: true, red: false, camFov: null, sky: "dark" }, load());
 function load() { try { const s = localStorage.getItem("nightglass"); return s ? JSON.parse(s) : fromCookie(); } catch (e) { return {}; } }
-function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved, noticed: S.noticed, ask: S.ask, hintOff: S.hintOff, plans: S.plans, gear: S.gear, planFrom: S.planFrom, planTo: S.planTo })); } catch (e) {} keepCookie(); }
+function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved, noticed: S.noticed, ask: S.ask, hintOff: S.hintOff, plans: S.plans, gear: S.gear, planFrom: S.planFrom, planTo: S.planTo, sound: S.sound })); } catch (e) {} keepCookie(); }
 function setCity(c) { S.lat = c[3]; S.lon = c[4]; S.place = c[0]; S.country = c[1]; S.tz = usableTz(TZS[c[5]]) || tzFor(c[3], c[4]); }
 if (!(typeof S.lat === "number" && isFinite(S.lat) && typeof S.lon === "number" && isFinite(S.lon))) {
   // first visit: start in the biggest city of the browser's own time zone
@@ -2239,7 +2239,7 @@ function drawGuide() {
   if (!goal) { if (!gl.hidden) gl.hidden = true; return; }
   if (trail) keepTrail();
   const now = trail ? trail.stops[trail.at] : goal, h = goalH(now);
-  gl.classList.toggle("steps", !!trail); $("guideBack").hidden = !trail || !trail.at; $("guidePath").hidden = !!trail || !pathFor(goal);
+  gl.classList.toggle("steps", !!trail); $("guideBack").hidden = !trail || !trail.at; $("guidePath").hidden = !!trail || !pathFor(goal); $("guideEar").hidden = byHand(); $("guideEar").setAttribute("aria-pressed", !!S.sound);
   if (!h) { $("guideTxt").textContent = goalName(goal) + " isn't shown right now"; gl.hidden = false; return; }
   const aa = altaz(h), name = trail ? `${trail.at + 1}/${trail.stops.length} · ${stopName(now)}` : goalName(goal);
   const sep = Math.acos(Math.max(-1, Math.min(1, dot(norm(h), F)))) / D;
@@ -2338,6 +2338,37 @@ $("nearBtn").onclick = () => {
   dirty = true; updateCard(true);
 };
 $("goBtn").onclick = () => { const o = pinned || target; if (o) setGoal({ t: o.t, i: o.i }); };
+
+/* ---------- find it by ear ---------- */
+// In Point mode beeps lead to the object, for eyes that stay on the sky: the closer the phone points to it, the faster and higher they are. On it, two
+// rising notes and then silence, until the phone turns away again. With headphones they come from the side on which it is
+const ear = { ctx: null, next: 0, on: false, idle: 0 }, EAR_HIT = 2.5; // on: the phone points at it, within this many degrees
+const listens = () => !!S.sound && !!goal && !byHand() && !document.hidden;
+function wakeEar() { // browsers let a page make sound only after a tap; "playback" is heard on an iPhone set to silent, too
+  const C = window.AudioContext || window.webkitAudioContext; if (!S.sound || !C) return;
+  try { if (!ear.ctx) ear.ctx = new C(); earSession("playback"); if (ear.ctx.state !== "running") ear.ctx.resume().catch(() => {}); } catch (e) { /* no sound on this phone */ }
+}
+function earSession(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* older than iOS 17: the silent switch counts */ } }
+function beep(freq, at, long, side) {
+  const c = ear.ctx, o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at, pan = c.createStereoPanner && c.createStereoPanner();
+  o.frequency.value = freq; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.35, t + 0.008); g.gain.setValueAtTime(0.35, t + long - 0.03); g.gain.linearRampToValueAtTime(0, t + long);
+  o.connect(g); if (pan) { pan.pan.value = side; g.connect(pan).connect(c.destination); } else g.connect(c.destination);
+  o.start(t); o.stop(t + long + 0.01);
+}
+function stepEar(now) { // once a frame
+  const c = ear.ctx; if (!c) return;
+  const h = listens() && goalH(trail ? trail.stops[trail.at] : goal);
+  if (!h) { ear.on = false; ear.next = 0; if (!ear.idle) ear.idle = now; else if (now - ear.idle > 3000 && c.state === "running") { c.suspend(); earSession("auto"); } return; } // music may play on
+  ear.idle = 0; if (c.state !== "running") { wakeEar(); return; }
+  const v = norm(h), off = apart(v, F), hit = EAR_HIT * (trail ? 0.6 : 1);
+  if (ear.on ? off < hit * 1.5 : off < hit) { if (!ear.on) { ear.on = true; beep(880, 0, 0.12, 0); beep(1320, 0.13, 0.3, 0); } return; }
+  if (ear.on) { ear.on = false; ear.next = 0; } if (now < ear.next) return;
+  const far = Math.pow(Math.min(1, (off - hit) / 70), 0.7); ear.next = now + 130 + 1000 * far;
+  beep(880 * Math.pow(0.5, far), 0, 0.07, Math.max(-1, Math.min(1, 1.5 * dot(v, R))));
+}
+function setSound(on) { S.sound = on; save(); if (on) wakeEar(); ear.on = false; dirty = true; }
+$("guideEar").onclick = () => setSound(!S.sound);
+document.addEventListener("click", () => { if (S.sound && (!ear.ctx || ear.ctx.state !== "running") && !byHand()) wakeEar(); }, true);
 
 /* ---------- paths: from a star that is easy to find to a faint object, in steps that fit in the view of binoculars ---------- */
 const FIELD = 6.5; // how wide 10×50 binoculars see, in degrees
@@ -3930,14 +3961,12 @@ $("tonightBtn").onclick = () => {
 };
 
 /* display */
-$("setBtn").onclick = () => { $("fLines").checked = S.lines; $("fLabels").checked = S.labels; $("fMilky").checked = S.milky; $("fFigures").checked = S.figures; openS("viewScrim"); };
-$("fFigures").onchange = () => { S.figures = $("fFigures").checked; save(); dirty = true; };
-$("fMilky").onchange = () => { S.milky = $("fMilky").checked; save(); dirty = true; };
-$("fLines").onchange = () => { S.lines = $("fLines").checked; save(); dirty = true; };
+const CHECKS = { fLines: "lines", fFigures: "figures", fLabels: "labels", fMilky: "milky", fSound: "sound" };
+$("setBtn").onclick = () => { for (const [id, k] of Object.entries(CHECKS)) $(id).checked = !!S[k]; openS("viewScrim"); };
+for (const [id, k] of Object.entries(CHECKS)) $(id).onchange = () => { if (k === "sound") return setSound($(id).checked); S[k] = $(id).checked; save(); dirty = true; };
 function setSky(k) { S.sky = k; save(); dirty = true; document.querySelectorAll("[data-sky]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.sky === k)); }
 document.querySelectorAll("[data-sky]").forEach((x) => (x.onclick = () => setSky(x.dataset.sky)));
 setSky(S.sky);
-$("fLabels").onchange = () => { S.labels = $("fLabels").checked; save(); dirty = true; };
 
 let toastT = null;
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 5200); }
@@ -3991,7 +4020,7 @@ setInterval(() => {
 }, 5000);
 function loop(t) {
   requestAnimationFrame(loop); // first, so an error in one frame can't freeze the map
-  t = t || performance.now(); stepOri(t); stepStation(t); stepTime(t); stepFly(t); stepZoom(t);
+  t = t || performance.now(); stepOri(t); stepStation(t); stepTime(t); stepFly(t); stepZoom(t); stepEar(t);
   if (dirty) { dirty = false; draw(); cardDirty = true; }
   if (cardDirty) updateCard();
 }
