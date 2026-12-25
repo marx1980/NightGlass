@@ -227,7 +227,7 @@ function updateSky() {
   }
   moonPhase = A.MoonPhase(t); updateUmbra(t); updateLuna(t);
   sunAlt = bod[0].alt; updateStation(skyDate.getTime());
-  updateMoonsMinor(t); updateRadiants(t); algolMag = algolAt(skyDate.getTime()); setNorth();
+  updateMoonsMinor(t); updateRadiants(t); algolMag = algolAt(skyDate.getTime()); updateNova(skyDate.getTime()); setNorth();
   keepLock(); dirty = true;
 }
 
@@ -260,6 +260,27 @@ function algolDips(from, to) {
   return out;
 }
 const magNow = (i) => (i === ALGOL.i && S.changing ? algolMag : st[i * 4 + 2]);
+
+// T Coronae Borealis, the last star of the list. Its brightness is what observers report to AAVSO, stored twice a day by .github/workflows/station.yml.
+// While it is bright its place in the list doesn't match its brightness, so what goes through the list by brightness treats it apart
+const NOVA = NS - 1, NOVA_URL = "https://raw.githubusercontent.com/marx1980/NightGlass/station-data/nova.json";
+let nova = null, novaAsked = 0; // { at, mag }
+// how bright it is at a moment: a flare-up fades within days, so a report holds from two days before it to three days after
+const novaMag = (ms) => (S.changing && nova && nova.mag < 8 && ms > nova.at - 1728e5 && ms < nova.at + 2592e5 ? nova.mag : 10);
+const updateNova = (ms) => { const mag = novaMag(ms); if (mag !== st[NOVA * 4 + 2]) { st[NOVA * 4 + 2] = mag; sCol[NOVA] = bvColor(mag < 8 ? 0.4 : 1.4); } };
+function setNova(o) {
+  const at = Date.parse(o && o.at), mag = o && o.mag; if (!isFinite(at) || typeof mag !== "number" || !(mag > -2 && mag < 16)) return false; // damaged: treated as missing
+  nova = { at, mag }; eventsKey = noticeKey = ""; return true;
+}
+async function loadNova() { // at most once an hour; the stored copy serves until then, and offline
+  if (!S.changing || Date.now() - novaAsked < 36e5) return; novaAsked = Date.now();
+  try {
+    const r = await fetch(NOVA_URL, { cache: "no-cache" }); if (!r.ok) return;
+    const o = await r.json(); if (!setNova(o)) return;
+    try { localStorage.setItem("nightglass-nova", JSON.stringify(o)); } catch (e) {}
+    updateSky(); updateCard(true); dirty = true; idle(showNotice); if (!$("tonightScrim").hidden && !$("tonightPane").hidden) fillTonight();
+  } catch (e) { novaAsked = 0; } // no connection: ask again next time
+}
 
 /* ---------- camera ---------- */
 const V = { mode: "drag", az: 180, alt: 35, fov: 70 };
@@ -840,7 +861,8 @@ function draw() {
     else { ctx.beginPath(); ctx.arc(P.x, P.y, r, 0, Math.PI * 2); ctx.fill(); }
     if (mag < 4.8 || NAMES[i]) cands.push({ t: "s", i, x: P.x, y: P.y, w: (6 - mag) * 4 });
   };
-  for (let i = 0; i < NS && st[i * 4 + 2] <= limMag; i++) drawStar(i); // sorted by magnitude
+  let some = 0; for (; some < NS && st[some * 4 + 2] <= limMag; some++) drawStar(some); // sorted by magnitude
+  if (some < NS && st[NOVA * 4 + 2] <= limMag) drawStar(NOVA);
   for (const o of [pinned, goal, ...(trail ? trail.stops : [])]) if (o && o.t === "s" && st[o.i * 4 + 2] > limMag) drawStar(o.i, true); // a star someone searched for always shows, and those of a path
 
   // sun, moon, planets (true size once zoomed in far enough)
@@ -924,12 +946,13 @@ function draw() {
       place(m.el[0], P.x + beside("k", minors.indexOf(m), 7), P.y + (c ? 14 : 4), "500 12px " + uiFont, c ? "rgba(168,238,220,0.92)" : "rgba(204,188,244,0.9)");
     }
     const starLim = 1.9 + Math.max(0, Math.log2(70 / V.fov)) * 1.3;
-    for (let i = 0; i < NS; i++) {
-      const mag = st[i * 4 + 2]; if (mag > starLim || mag > limMag) break;
-      const n = NAMES[i]; if (!n || !n[0]) continue;
-      proj(sH[i * 3], sH[i * 3 + 1], sH[i * 3 + 2]); if (!onScreen(0)) continue;
+    const nameStar = (i) => {
+      const n = NAMES[i]; if (!n || !n[0]) return;
+      proj(sH[i * 3], sH[i * 3 + 1], sH[i * 3 + 2]); if (!onScreen(0)) return;
       place(n[0], P.x + beside("s", i, 7), P.y - 5, "500 12.5px " + uiFont, "rgba(225,232,245,0.82)");
-    }
+    };
+    if (st[NOVA * 4 + 2] <= Math.min(8, limMag)) nameStar(NOVA);
+    for (let i = 0; i < NS; i++) { const mag = st[i * 4 + 2]; if (mag > starLim || mag > limMag) break; nameStar(i); }
     for (let i = 0; i < MES.length; i++) {
       const m = MES[i]; if (SWARMS.has("m" + i) && SWARMS.get("m" + i).px) continue; if (m[3] > dsoLim || (m[3] > 6.5 && V.fov > 40)) continue;
       proj(mH[i * 3], mH[i * 3 + 1], mH[i * 3 + 2]); if (!onScreen(0)) continue;
@@ -1847,7 +1870,7 @@ function describe(o) {
     return { key: "s" + i, kind: (kc >= 0 ? KINDS[kc] : "Star") + (con ? " · " + con : ""), name, alias: [desig, spec].filter(Boolean).join(" · "),
       a: [["Distance", (far ? "≈" : "") + fmtLy(ly)], ["Size", R ? (wf & 1 ? fmtSize(R) : est(fmtSize(R))) : "—"], ["Mass", M ? (wf & 2 ? fmtMass(M) : est(fmtMass(M))) : "—"]],
       s1l: "Brightness", s1: magTxt(magNow(i)), alt: aa.alt, az: aa.az,
-      fact: (i === ALGOL.i && S.changing ? algolFact() : n && FACTS[n[0]]) || (st[i * 4 + 2] < 2 ? "One of the brightest stars in the sky." : ""),
+      fact: (i === ALGOL.i && S.changing ? algolFact() : i === NOVA && st[i * 4 + 2] < 8 ? `This nova has flared up, as it does about every 80 years, and fades from sight within about a week. Observers reported this brightness on ${fmtTime(nova.at, { weekday: "long" })}.` : n && FACTS[n[0]]) || (st[i * 4 + 2] < 2 ? "One of the brightest stars in the sky." : ""),
       meta: sentence([T && `Its surface is about ${nf(sig(T - 273, 2), 0)} °C, which looks ${colorWord(T)}`, L && cap(powerTxt(L)),
         vname && vmin != null && vmin - vmax > 0.1 && "Its brightness varies",
         far && "Distance, size and mass are rough this far out"]) };
@@ -3156,6 +3179,7 @@ function tonight() {
   minors.forEach((m, i) => { if (m.h && !m.el.comet && m.mag <= skyHere().bin) add({ t: "k", i }, "bin", dark, 15, { order: m.mag - 50 }); });
   for (const g of SHOWN) { const to = groupHere(g); if (to) add(g, to, dark, to === "eye" ? 10 : 20); }
   for (const q of algolDips(from, sky.t(144))) out.eye.push({ ...q.g, order: -98, lead: "Dims to a third", when: `${hm(q.start)} to ${hm(q.end)}`, best: q.at, alt: q.alt, az: q.az, first: Math.max(from, q.start), now: T === null && Math.abs(q.at - skyMs()) < 6e5 });
+  if (novaMag(mid) < 8 && gearFor({ t: "s", i: NOVA }) < 2) add({ t: "s", i: NOVA }, gearFor({ t: "s", i: NOVA }) ? "bin" : "eye", -12, 5, { order: -97, lead: "Nova, " + magTxt(novaMag(mid)) });
   // a famous object low in the haze ranks below a lesser one high up
   const rank = (o) => (o.order != null ? o.order : o.rank * (o.group === "eye" ? 0.3 : 1) + Math.max(0, 50 - o.alt) * 0.3);
   // the best of them, in the order in which they can be seen: first what is up now
@@ -3607,6 +3631,8 @@ function events(from = skyMs(), span = 366) { // `span` in days
   });
   // Algol, for the coming month only: it dims every third day
   for (const q of algolDips(from, Math.min(to, from + 30 * DAY))) add({ at: q.at, start: q.start, end: q.end, g: q.g, pic: "dim", often: true, title: "Algol dims", sub: ["to a third of its light", upTxt(q.g, q.at)] });
+  // the nova while it is bright enough: the coming night at its best
+  for (let d = 0, g = { t: "s", i: NOVA }; d < 2; d++) { const x = from + d * DAY, mag = novaMag(x), at = mag <= Math.min(8, skyHere().bin) && see(g, x, -12, 10); if (at && at >= from) { add({ at, g, nova: true, title: "T Coronae Borealis flares up", sub: [magTxt(mag), upTxt(g, at)] }); break; } }
   // the aurora, as far as the forecast reaches
   for (let d = 0; kpNow && d < 5; d++) { const x = from + d * DAY, q = auroraOn(noonBefore(x), nightOf(x), from); if (comes(q)) add({ at: q.at, g: { t: "a", i: 0 }, kp: q.kp, title: "Aurora", sub: [auroraWay(q), "Kp " + nf(q.kp, 1)] }); }
   // comets: the night on which one is brightest while it can be seen in the dark, if binoculars show it then
@@ -4153,8 +4179,8 @@ function showNotice() {
   const now = Date.now(), box = $("notice"), key = [Math.floor(now / 36e5), S.lat, S.lon, S.sky, S.changing].join(); if (key === noticeKey) return; noticeKey = key; box.hidden = true;
   const night = noonBefore(now), days = (e) => Math.round((noonBefore(e.at) - night) / 864e5), day = (e) => Math.round((utcToWall(e.at) - utcToWall(now)) / 864e5 + (utcToWall(now) % 864e5 - utcToWall(e.at) % 864e5) / 864e5);
   const id = (e) => new Date(utcToWall(e.at)).toISOString().slice(0, 10) + (days(e) < 1 || day(e) < 1 ? " today " : " ") + e.title, hour = (ms) => new Date(utcToWall(ms)).getUTCHours();
-  // something that comes round every few days makes way for the rest
-  let e; try { const l = events(now, 8).list.filter((x) => (x.end || x.at) > now && days(x) <= (x.pic === "solar" || x.pic === "lunar" ? 7 : 1) && !(x.kp < 5) && !S.noticed.includes(id(x))); e = l.find((x) => !x.often) || l[0]; } catch (x) { return; } if (!e) return;
+  // the nova goes first and, once closed, doesn't come back; something that comes round every few days makes way for the rest
+  let e; try { const l = events(now, 8).list.filter((x) => (x.end || x.at) > now && days(x) <= (x.pic === "solar" || x.pic === "lunar" ? 7 : 1) && !(x.kp < 5) && !(x.nova ? S.noticed.some((k) => k.endsWith(x.title)) : S.noticed.includes(id(x)))); e = l.find((x) => x.nova) || l.find((x) => !x.often) || l[0]; } catch (x) { return; } if (!e) return;
   const x = (!e.often && e.start) || e.at, when = (day(e) === 0 && hour(x) >= 18) || (days(e) === 0 && hour(now) >= 12 && hour(x) < 8) ? "Tonight" : day(e) === 0 ? "Today" : day(e) === 1 ? "Tomorrow" : fmtTime(e.at, { weekday: "short", day: "numeric", month: "short" });
   const done = () => { S.noticed.push(id(e)); save(); box.hidden = true; }, li = listRow(eventSymbol(e), e.title, `${when} ${hm(x)} · ${e.sub.filter(Boolean)[0]}`, "", "", () => { done(); openEvent(e); });
   const b = el("button", "icon close"); b.type = "button"; b.setAttribute("aria-label", "Close"); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'; b.onclick = done;
@@ -4179,7 +4205,7 @@ function fillEvents() {
     h.append(el("span", "", title), side); ul.append(...rows); box.append(h, ul);
   };
   box.textContent = "";
-  if (r.list.length + r.later.length) { const b = el("button", "btn slim", "Add all to calendar"); b.type = "button"; b.onclick = () => saveCalendar([...r.list, ...r.later].filter((e) => e.kp == null)); box.append(b); } // a forecast can change
+  if (r.list.length + r.later.length) { const b = el("button", "btn slim", "Add all to calendar"); b.type = "button"; b.onclick = () => saveCalendar([...r.list, ...r.later].filter((e) => e.kp == null && !e.nova)); box.append(b); } // a forecast can change
   const best = []; // the finest Space Station pass of each coming night
   for (let d = 1, t0 = noonBefore(skyMs()); d <= 5; d++) { t0 = noonBefore(t0 + 1.5 * 864e5); const l = orbitGood(t0) ? stationPasses(t0) : []; if (l.length) best.push(l.reduce((a, b) => (b.top.alt > a.top.alt ? b : a))); }
   if (best.length) {
@@ -4203,7 +4229,7 @@ function showTab(t, y = 0) {
 }
 for (const [k, [tab]] of Object.entries(TABS)) $(tab).onclick = () => showTab(k);
 $("tonightBtn").onclick = () => {
-  loadOrbit(); loadComets(); loadKp(); loadWeather();
+  loadOrbit(); loadComets(); loadKp(); loadNova(); loadWeather();
   const b = back && Date.now() - back.at < 36e5 ? back : null; back = null; // to the row that was tapped last, unless the list was closed since
   planDay = b ? Math.max(0, Math.round((b.noon - night(true).noon) / 864e5)) : 0; openS("tonightScrim"); showTab(b ? b.tab : "tonight", b ? b.y : 0);
 };
@@ -4211,7 +4237,7 @@ $("tonightBtn").onclick = () => {
 /* display */
 const CHECKS = { fLines: "lines", fFigures: "figures", fLabels: "labels", fMilky: "milky", fShapes: "shapes", fLoops: "loops", fChanging: "changing", fSound: "sound", fCompare: "compare", fDew: "dew" };
 $("setBtn").onclick = () => { for (const [id, k] of Object.entries(CHECKS)) $(id).checked = !!S[k]; openS("viewScrim"); };
-for (const [id, k] of Object.entries(CHECKS)) $(id).onchange = () => { if (k === "sound") return setSound($(id).checked); S[k] = $(id).checked; save(); dirty = true; updateCard(true); if (k === "changing") idle(showNotice); };
+for (const [id, k] of Object.entries(CHECKS)) $(id).onchange = () => { if (k === "sound") return setSound($(id).checked); S[k] = $(id).checked; save(); dirty = true; updateCard(true); if (k === "changing") { updateNova(skyMs()); loadNova(); idle(showNotice); } };
 function setSky(k) { S.sky = k; save(); dirty = true; document.querySelectorAll("[data-sky]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.sky === k)); }
 document.querySelectorAll("[data-sky]").forEach((x) => (x.onclick = () => setSky(x.dataset.sky)));
 setSky(S.sky);
@@ -4228,7 +4254,8 @@ function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = fals
 try { const o = JSON.parse(localStorage.getItem("nightglass-orbit")); if (o) setOrbit(o); } catch (e) {}
 try { const o = JSON.parse(localStorage.getItem("nightglass-comets")); if (o && setComets(o)) { updateSky(); dirty = true; } } catch (e) {}
 try { const o = JSON.parse(localStorage.getItem("nightglass-aurora")); if (o) setKp(o); } catch (e) {}
-loadOrbit(); loadComets(); loadKp();
+try { const o = JSON.parse(localStorage.getItem("nightglass-nova")); if (o && setNova(o)) { updateSky(); dirty = true; } } catch (e) {}
+loadOrbit(); loadComets(); loadKp(); loadNova();
 let stationTick = 0;
 // it crosses the sky in minutes, so while it is up it moves ten times a second; otherwise a look each second is enough
 function stepStation(now) {

@@ -1,6 +1,7 @@
-# Twice a day, stores the Space Station's orbit (station.json), the orbits of bright comets (comets.json) and the aurora forecast
-# (aurora.json) on the station-data branch, where the app reads them. A branch of its own keeps these commits out of main, so they don't rebuild the site.
-name: Space Station, comets and aurora
+# Twice a day, stores the Space Station's orbit (station.json), the orbits of bright comets (comets.json), the aurora forecast (aurora.json) and
+# the brightness of the nova T Coronae Borealis (nova.json) on the station-data branch, where the app reads them. A branch of its own keeps these
+# commits out of main, so they don't rebuild the site. The nova needs a key from AAVSO, stored as the secret AAVSO_KEY; without it only the nova is left out.
+name: Space Station, comets, aurora and nova
 on:
   schedule:
     - cron: "23 4,16 * * *"
@@ -27,6 +28,12 @@ jobs:
         id: aurora
         continue-on-error: true
         run: node tools/aurora.mjs "$RUNNER_TEMP/new/aurora.json"
+      - name: Fetch the nova's brightness from AAVSO
+        id: nova
+        continue-on-error: true
+        env:
+          AAVSO_KEY: ${{ secrets.AAVSO_KEY }}
+        run: node tools/nova.mjs "$RUNNER_TEMP/new/nova.json"
       - name: Store them
         run: |
           ls "$RUNNER_TEMP"/new/*.json || exit 0
@@ -41,8 +48,8 @@ jobs:
           cp "$RUNNER_TEMP"/new/*.json .
           git add -- *.json
           git diff --cached --quiet && exit 0
-          git commit -qm "Space Station and comet orbits, aurora forecast"
+          git commit -qm "Space Station and comet orbits, aurora forecast, nova"
           git push origin station-data
       - name: Report a source that failed
-        if: steps.station.outcome == 'failure' || steps.comets.outcome == 'failure' || steps.aurora.outcome == 'failure'
+        if: steps.station.outcome == 'failure' || steps.comets.outcome == 'failure' || steps.aurora.outcome == 'failure' || steps.nova.outcome == 'failure'
         run: exit 1
