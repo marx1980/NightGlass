@@ -268,7 +268,11 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
 .guide button { flex: none; height: 40px; border: 0; background: none; }
 .guide .close { width: 40px; }
 .guide .next { padding: 0 8px 0 14px; font: inherit; color: var(--ink); cursor: pointer; }
-.guide .next[hidden] { display: none; }
+.guide .next[hidden], .guide .icon[hidden] { display: none; }
+/* along a path the buttons stay in one place from step to step */
+.guide.steps { width: min(400px, calc(100% - 32px)); padding-left: 2px; }
+.guide.steps span { flex: 1; text-align: center; }
+.guide.steps #guideBack[hidden], .guide.steps #guideNext[hidden] { display: inline-grid; visibility: hidden; }
 /* an event coming up */
 .notice { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 74px); width: max-content; max-width: calc(100% - 32px); box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 2px 6px 2px 12px; border-radius: 14px; background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(241,180,92,.55); }
 .notice[hidden] { display: none; }

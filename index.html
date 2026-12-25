@@ -269,7 +269,11 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
 .guide button { flex: none; height: 40px; border: 0; background: none; }
 .guide .close { width: 40px; }
 .guide .next { padding: 0 8px 0 14px; font: inherit; color: var(--ink); cursor: pointer; }
-.guide .next[hidden] { display: none; }
+.guide .next[hidden], .guide .icon[hidden] { display: none; }
+/* along a path the buttons stay in one place from step to step */
+.guide.steps { width: min(400px, calc(100% - 32px)); padding-left: 2px; }
+.guide.steps span { flex: 1; text-align: center; }
+.guide.steps #guideBack[hidden], .guide.steps #guideNext[hidden] { display: inline-grid; visibility: hidden; }
 /* an event coming up */
 .notice { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 74px); width: max-content; max-width: calc(100% - 32px); box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 2px 6px 2px 12px; border-radius: 14px; background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(241,180,92,.55); }
 .notice[hidden] { display: none; }
@@ -425,7 +429,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
 </div>
 
 <div class="notice" id="notice" role="status" hidden></div>
-<div class="guide" id="guide" hidden><span id="guideTxt"></span><button type="button" class="next" id="guideNext" hidden>Next</button><button type="button" class="icon close" id="guideStop" aria-label="Stop guiding"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="guide" id="guide" hidden><button type="button" class="icon close" id="guideBack" hidden aria-label="Previous step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span id="guideTxt"></span><button type="button" class="next" id="guidePath" hidden title="Path from a bright star">Path</button><button type="button" class="next" id="guideNext" hidden>Next</button><button type="button" class="icon close" id="guideStop" aria-label="Stop guiding"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
 <!-- tonight -->
 <div class="scrim" id="tonightScrim" hidden>
@@ -1759,7 +1763,7 @@ const SKIES = {
 if (!Object.hasOwn(SKIES, S.sky)) S.sky = "dark";
 const skyHere = () => SKIES[S.sky];
 // faintest star and deep-sky object on the map; zooming in goes deeper, as binoculars would
-const starLimit = () => Math.min(camOn ? 4.6 : 6.1, skyHere().star + Math.log2(70 / V.fov) * 0.7);
+const starLimit = () => (trail && trail.at && V.fov < 25 && !camOn ? 6.1 : Math.min(camOn ? 4.6 : 6.1, skyHere().star + Math.log2(70 / V.fov) * 0.7)); // on a path as binoculars show them
 // the faintest star shown inside a cluster, which goes deeper still, and how large a star is at least once zoomed in that far
 const deepLimit = () => (camOn ? 0 : Math.min(12.5, skyHere().star + Math.log2(70 / V.fov) * 1.35));
 const starSize = (mag, deep) => (V.fov < 14 && mag < deep ? 0.68 + 0.32 * Math.pow(deep - mag, 0.9) : 0);
@@ -2224,7 +2228,7 @@ function draw() {
     if (mag < 4.8 || NAMES[i]) cands.push({ t: "s", i, x: P.x, y: P.y, w: (6 - mag) * 4 });
   };
   for (let i = 0; i < NS && st[i * 4 + 2] <= limMag; i++) drawStar(i); // sorted by magnitude
-  if (pinned && pinned.t === "s" && st[pinned.i * 4 + 2] > limMag) drawStar(pinned.i); // a star someone searched for always shows
+  for (const o of [pinned, goal, ...(trail ? trail.stops : [])]) if (o && o.t === "s" && st[o.i * 4 + 2] > limMag) drawStar(o.i); // a star someone searched for always shows, and those of a path
 
   // sun, moon, planets (true size once zoomed in far enough)
   for (const k of BACK_TO_FRONT) {
@@ -2270,8 +2274,9 @@ function draw() {
   // labels
   const boxes = [];
   let hidden = []; // discs that cover what is behind them
+  const named = new Set(); // names that stand along a path already
   const place = (txt, x, y, font, color, center, halo) => {
-    if (hidden.some((d) => Math.hypot(x - d[0], y - 4 - d[1]) < d[2])) return 0; ctx.font = font;
+    if (named.has(txt) || hidden.some((d) => Math.hypot(x - d[0], y - 4 - d[1]) < d[2])) return 0; ctx.font = font;
     const w = ctx.measureText(txt).width, h = 14;
     const bx = center ? x - w / 2 : x, by = y - h + 3;
     for (const q of boxes) if (bx < q[0] + q[2] && bx + w > q[0] && by < q[1] + q[3] && by + h > q[1]) return 0;
@@ -2279,10 +2284,11 @@ function draw() {
     if (halo) { ctx.strokeStyle = "rgba(8,11,18,0.72)"; ctx.lineWidth = 3.2; ctx.lineJoin = "round"; ctx.strokeText(txt, bx, y); }
     ctx.fillStyle = color; ctx.fillText(txt, bx, y); return w;
   };
-  const beside = (t, i, d) => (goal && goal.t === t && goal.i === i ? Math.max(d, ringR(goal, 22) + 6) : d); // clear of the rings around the object you are guided to
+  const mark = trail ? trail.stops[trail.at] : goal, beside = (t, i, d) => (mark && mark.t === t && mark.i === i ? Math.max(d, ringR(mark, 22) + 6) : d); // clear of the rings around the object you are guided to
   if (camOn) { ctx.shadowColor = "rgba(0,0,0,0.95)"; ctx.shadowBlur = 4; }
   if (S.labels) {
-    ctx.textBaseline = "alphabetic"; if (bod.some((b, k) => k && b.disc >= 45)) document.querySelectorAll(".zoom button, .guide, .card").forEach((e) => { const q = e.getBoundingClientRect(); if (q.width) boxes.push([q.x, q.y, q.width, q.height]); }); // no names behind the buttons
+    ctx.textBaseline = "alphabetic"; if (trail || bod.some((b, k) => k && b.disc >= 45)) document.querySelectorAll(".zoom button, .guide, .card").forEach((e) => { const q = e.getBoundingClientRect(); if (q.width) boxes.push([q.x, q.y, q.width, q.height]); }); // no names behind the buttons
+    if (trail) labelTrail(place, boxes, named);
     labelLuna(place); labelLands(place);
     hidden = cands.filter((c) => c.t === "b" && bod[c.i].disc > DISC).map((c) => [c.x, c.y, bod[c.i].disc, c.i]);
     for (const h of hours) place(h.txt, h.x + 7, h.y - 6, "500 12px " + uiFont, "rgba(233,237,246,0.85)");
@@ -2465,6 +2471,7 @@ function drawReticle() {
     const s = d - c.w; if (s < bs) { bs = s; best = c; }
   }
   target = best;
+  if (trail && byHand()) return; // the circle on the map is the view of the binoculars, not of the phone
   const show = pinned ? findCand(pinned) : target;
   ctx.strokeStyle = target && !pinned ? "rgba(241,180,92,0.95)" : "rgba(233,237,246,0.55)";
   ctx.lineWidth = 1.4;
@@ -2590,6 +2597,7 @@ function conSymAt(h) {
   try { return A.Constellation(((Math.atan2(y, x) / D / 15) + 24) % 24, Math.asin(Math.max(-1, Math.min(1, z))) / D); } catch (e) { return null; }
 }
 function seasonHere(s) { if (S.lat >= 0) return s.toLowerCase(); return ({ Winter: "summer", Summer: "winter", Spring: "autumn", Autumn: "spring" }[s] || s.toLowerCase()); }
+const stopName = (o) => (o.t === "s" && !NAMES[o.i] ? "Star, mag " + nf(st[o.i * 4 + 2], 1) : goalName(o));
 function starName(i) { const n = NAMES[i], inf = SINFO[i]; return (n && (n[0] || n[1])) || (inf && inf[0] ? "HIP " + inf[0] : "Unnamed star"); }
 
 // Dwarf planets and large asteroids: Wikipedia orbital elements (ecliptic J2000), two-body Kepler orbits
@@ -3360,8 +3368,8 @@ const cardHead = document.querySelector(".card-head");
 // object card: full, name only, or off (older saved settings map onto these)
 if (!["full", "name", "off"].includes(S.cardMode)) S.cardMode = S.cardHidden ? "off" : S.cardMin ? "name" : "full";
 function setCardMode(m) { S.cardMode = m; save(); showCard(); }
-function showCard() { // the time bar needs the room, so the card is a label while it is open
-  const m = S.cardMode, small = m === "name" || (m === "full" && timeBar.open);
+function showCard() { // the time bar or a path needs the room, so the card is a label while one is open
+  const m = S.cardMode, small = m === "name" || (m === "full" && (timeBar.open || (!!trail && !trail.open)));
   $("card").classList.toggle("name", small);
   $("card").hidden = m === "off"; $("showCard").hidden = m !== "off";
   const b = $("sizeCard"); b.classList.toggle("up", small);
@@ -3369,7 +3377,7 @@ function showCard() { // the time bar needs the room, so the card is a label whi
   document.querySelectorAll("#cardModeSeg button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.mode === m));
   lastKey = ""; updateCard(true);
 }
-function sizeCard() { const small = $("card").classList.contains("name"); if (small && timeBar.open) openTimeBar(false); setCardMode(small ? "full" : "name"); }
+function sizeCard() { const small = $("card").classList.contains("name"); if (small && timeBar.open) openTimeBar(false); if (trail) trail.open = small; setCardMode(small ? "full" : trail ? S.cardMode : "name"); }
 document.querySelector(".card-btns").addEventListener("click", (e) => e.stopPropagation());
 $("sizeCard").onclick = sizeCard;
 cardHead.onclick = (e) => { if (!e.target.closest("button")) sizeCard(); };
@@ -3443,7 +3451,7 @@ function onOri(e) {
     } else { spikeF = null; spikeN = 0; }
   }
   lastOriT = now;
-  gotOri = true; tgtF = p.fw; tgtU = p.up;
+  const first = !gotOri; gotOri = true; if (first && trail) pointZoom(); tgtF = p.fw; tgtU = p.up;
   if (!pF) { pF = p.fw; pU = p.up; }
   if (abs) { yawOff = 0; asIs = true; return; } // absolute-only phone: use its heading as is
   if (asIs) { asIs = false; yawOff = now - absAt < 400 ? wrap180(absAz - azOf(p.fw)) : null; yawAt = now; } // the gyro stream started second: carry on from the same heading
@@ -3524,9 +3532,10 @@ function setMode(m) {
   if (m === "drag") clearTimeout(oriTimer);
   if (m === "drag" && camOn) stopCam();
   if (m === "drag" && F) { // keep looking where the phone pointed
-    const aa = altaz(F); V.az = aa.az; V.alt = Math.max(-89, Math.min(89, aa.alt));
+    const aa = altaz(F); V.az = aa.az; V.alt = Math.max(-89, Math.min(89, aa.alt)); if (trail) { if (trail.was) V.fov = trail.was; trail.was = 0; trailTo(trail.at); }
     if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
   }
+  if (m === "point" && trail) pointZoom();
   dirty = true;
 }
 $("modeDrag").onclick = () => setMode("drag");
@@ -3686,6 +3695,7 @@ function goalH(g) {
     case "k": return minors[g.i].h;
     case "r": return radiants[g.i].h;
     case "a": return dirOf(auroraAlt(auroraTonight()), magHere().az);
+    case "p": return trail && trailH();
     case "z": { const p = goalPass(); return p && !passOn(p) ? dirOf(p.start.alt, p.start.az) : station.h; }
   }
   return null;
@@ -3711,20 +3721,23 @@ function goalName(g) {
 function drawGuide() {
   const gl = $("guide");
   if (!goal) { if (!gl.hidden) gl.hidden = true; return; }
-  const h = goalH(goal);
+  if (trail) keepTrail();
+  const now = trail ? trail.stops[trail.at] : goal, h = goalH(now);
+  gl.classList.toggle("steps", !!trail); $("guideBack").hidden = !trail || !trail.at; $("guidePath").hidden = !!trail || !pathFor(goal);
   if (!h) { $("guideTxt").textContent = goalName(goal) + " isn't shown right now"; gl.hidden = false; return; }
-  const aa = altaz(h), name = goalName(goal);
+  const aa = altaz(h), name = trail ? `${trail.at + 1}/${trail.stops.length} · ${stopName(now)}` : goalName(goal);
   const sep = Math.acos(Math.max(-1, Math.min(1, dot(norm(h), F)))) / D;
   const zp = goalPass(), wait = zp && !passOn(zp) ? hm(zp.start.t) : landAway(goal) && comesRound(lands[goal.i]) ? facesTxt(facing(goal.i), goal.i) : "";
   proj(h[0], h[1], h[2]); const far = V.mode === "point" && gotOri || !(onScreen(0) && P.c > 0);
   const txt = [name, wait, far && `${sep < 1 ? sep.toFixed(1) : Math.round(sep)}°`, aa.alt < 0 && "below horizon"].filter(Boolean).join(" · ");
   if ($("guideTxt").textContent !== txt) $("guideTxt").textContent = txt;
-  $("guideNext").hidden = !nextStop();
+  $("guideNext").hidden = !(trail && trail.at < trail.stops.length - 1) && !nextStop();
   gl.hidden = false;
   ctx.save();
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   const GREEN = guideCol(), glow = guideGlow(), pulse = S.red ? 0.75 + 0.25 * Math.sin(performance.now() / 350) : 1;
   if (S.red) dirty = true; // keep animating the pulse; the green guide is still, so it doesn't need a redraw every frame
+  if (trail) drawTrail(GREEN);
   if (goal.t === "c") {
     ctx.strokeStyle = GREEN; ctx.lineWidth = (S.red ? 4.2 : 3.4) * pulse; ctx.shadowColor = glow; ctx.shadowBlur = 6;
     ctx.beginPath();
@@ -3742,7 +3755,7 @@ function drawGuide() {
   if (onScreen(0) && P.c > 0) {
     if (goal.t !== "c") {
       ctx.strokeStyle = GREEN; ctx.lineWidth = (S.red ? 3.2 : 2.4) * pulse; ctx.shadowColor = glow; ctx.shadowBlur = 6;
-      ring(goal, P.x, P.y, S.red ? 19 : 17);
+      ring(now, P.x, P.y, S.red ? 19 : 17);
     }
   } else {
     // arrow toward the object, relative to the way the phone is facing
@@ -3756,7 +3769,7 @@ function drawGuide() {
   }
   ctx.restore();
 }
-function setGoal(g, near) { goal = g; walk = back = null; if (g) { $("notice").hidden = true; pinned = { t: g.t, i: g.i }; } dirty = true; updateCard(true); if (g) turnTo(g, near); }
+function setGoal(g, near) { goal = g; walk = back = null; endTrail(); if (g) { $("notice").hidden = true; pinned = { t: g.t, i: g.i }; } dirty = true; updateCard(true); if (g) turnTo(g, near); }
 // In Drag mode the map turns to an object chosen in a list. fly: the turn under way. zoomed: the zoom from before the map zoomed in by itself.
 // lock: the object that stays in the middle while time moves, as long as the map is zoomed in on it
 let fly = null, zoomed = null, lock = null;
@@ -3774,13 +3787,14 @@ const nearFov = (i) => { const n = bod[i].n; return Math.min(W, H) * WIKI[n].r *
 // a cluster: its main part fills the room, but not closer in than its stars bear
 const swarmFov = (q) => Math.min(20, Math.max(q.ball ? 0.45 : 0.6, Math.min(W, H) * (/^NGC 8[68][94]$/.test(q.id) ? 38 : q.main) / 60 / moonRoom())); // both halves of the Double Cluster
 const isSwarm = (o) => !!swarm(o) && !swarm(o).hollow;
-const isNear = (o) => !!o && isSwarm(o) ? V.fov < 2.2 * swarmFov(swarm(o)) && !!findCand(o) : !!o && (o.t === "b" || o.t === "o") && hostOf(o).i > 0 && bod[hostOf(o).i].disc > DISC && !!findCand(hostOf(o));
-function aim(o, fov) { const a = altaz(goalH(o)); return { az: a.az, alt: Math.max(-89, Math.min(89, a.alt - lift * fov / Math.min(W, H))) }; }
+const isNear = (o) => !!o && isSwarm(o) ? !trail && V.fov < 2.2 * swarmFov(swarm(o)) && !!findCand(o) : !!o && (o.t === "b" || o.t === "o") && hostOf(o).i > 0 && bod[hostOf(o).i].disc > DISC && !!findCand(hostOf(o));
+function aim(o, fov) { const a = altaz(goalH(o)); return { az: a.az, alt: Math.max(-89, Math.min(89, a.alt - (o.t === "p" ? trail.lift : lift) * fov / Math.min(W, H))) }; }
 function turnTo(g, near) {
   const h = goalH(g); if (!h || !byHand()) return;
   if (g.t === "o") { // a place on a planet: the whole planet, or closer in when it is small
     const f = lands[g.i], i = f.k, small = !landAway(g) && !f.ring && !f.belt && f.wide && f.wide / WIKI[f.p].r < 0.1; near = nearFov(i); if (small) near /= 3; else g = landHost(g.i); if (small) lift = 0;
-  } else { lift = 0; if (!near) near = g.t === "b" && g.i ? nearFov(g.i) : isSwarm(g) ? swarmFov(swarm(g)) : g.t === "a" ? 75 : 0; }
+  } else if (g.t === "p") near = trailFov();
+  else { lift = 0; if (!near) near = g.t === "b" && g.i ? nearFov(g.i) : isSwarm(g) ? swarmFov(swarm(g)) : g.t === "a" ? 75 : 0; }
   const was = Math.max(g.t === "c" ? 55 : 30, Math.min(75, zoomed || V.fov)), mag = g.t === "m" ? MES[g.i][3] : g.t === "d" && DS[g.i][2] !== "BH" ? dMag(DS[g.i]) : 0;
   const shows = g.t === "n" ? 0.5 : g.t === "l" ? (LUNA[g.i][5] > 250 ? 0.6 : 0.3) : g.t === "o" ? near : g.t === "k" && !cometShown(minors[g.i]) ? 25 : mag ? 66 / Math.pow(2, (mag - 3 - skyHere().star) / 1.4) : 90; // see dsoLimit
   const fov = Math.max(near ? 0 : 0.3, Math.min(near || was, shows)), to = aim(g, fov);
@@ -3798,7 +3812,7 @@ function keepLock() { // after the sky has moved
   if (!lock || fly || !byHand() || V.fov >= 20 || !goalH(lock)) return;
   const to = aim(lock, V.fov); V.az = to.az; V.alt = to.alt;
 }
-$("guideStop").onclick = () => { goal = walk = null; dirty = true; updateCard(true); };
+$("guideStop").onclick = () => { goal = walk = null; endTrail(); dirty = true; updateCard(true); };
 // the button on the card: up close, and back to the sky. From Point mode it goes to Drag mode for the close-up and back again
 let fromPoint = false;
 $("nearBtn").onclick = () => {
@@ -3808,6 +3822,100 @@ $("nearBtn").onclick = () => {
   dirty = true; updateCard(true);
 };
 $("goBtn").onclick = () => { const o = pinned || target; if (o) setGoal({ t: o.t, i: o.i }); };
+
+/* ---------- paths: from a star that is easy to find to a faint object, in steps that fit in the view of binoculars ---------- */
+const FIELD = 6.5; // how wide 10×50 binoculars see, in degrees
+const apart = (a, b) => Math.acos(Math.max(-1, Math.min(1, dot(a, b)))) / D;
+const starH = (i) => [sH[i * 3], sH[i * 3 + 1], sH[i * 3 + 2]];
+let trail = null, trailFor = null; // trail: { stops, at, open, lift }, the path under way. stops: { t, i, d }, the last one is the object; d: degrees from the stop before. open: the card is shown in full. lift: like the one above
+function pathTo(o) {
+  const h = goalH(o); if (!h) return null;
+  const to = norm(h), up = (v, alt) => to[2] < 0.03 || v[2] > Math.sin(alt * D), eye = skyHere().star, near = [];
+  for (let i = 0; i < NS && st[i * 4 + 2] <= 5.6; i++) { const v = starH(i), d = apart(v, to); if (d < 32 && up(v, 1) && !(o.t === "s" && o.i === i)) near.push({ i, v, d, mag: st[i * 4 + 2], c: Infinity, from: null, done: false }); }
+  for (const s of near) { // a step to a faint star costs more, and so does one with others like it around, or without a name
+    let like = 0; for (const q of near) { if (q.mag > s.mag + 0.6) break; const d = q === s ? 0 : apart(q.v, s.v); if (d > 0.12 && d < 1.3) like++; }
+    s.cost = 1 + 0.45 * Math.max(0, s.mag - 2.2) + 0.5 * Math.min(3, like) + (NAMES[s.i] ? 0 : 0.6);
+    if (s.mag < Math.min(4, eye - 0.1) && up(s.v, 6)) s.c = 1.3 * Math.max(0, s.mag - 1.5) + 4 * Math.max(0, s.mag - Math.min(3.5, eye - 0.8)); // the first star has to stand out to the eye
+  }
+  for (const reach of [5.2, FIELD - 0.4]) {
+    const open = near.map((s) => ({ ...s })); let best = null;
+    for (;;) { // the cheapest way, star by star
+      const q = open.reduce((a, s) => (!s.done && s.c < (a ? a.c : Infinity) ? s : a), null); if (!q || (best && q.c >= best.c)) break; q.done = true;
+      if (q.d <= reach) { const c = q.c + (q.d / 2.2) ** 2; if (!best || c < best.c) best = { c, q }; }
+      for (const s of open) { if (s.done) continue; const d = apart(s.v, q.v), c = q.c + s.cost + 0.05 * d * d; if (d <= reach && c < s.c) { s.c = c; s.from = q; } }
+    }
+    if (!best) continue; if (!best.q.from && best.q.d < 0.3) return null; // the star is in the object
+    const stops = [{ t: o.t, i: o.i, d: best.q.d }]; for (let q = best.q; q; q = q.from) stops.unshift({ t: "s", i: q.i, d: q.from ? apart(q.v, q.from.v) : 0 });
+    return stops;
+  }
+  return null;
+}
+// a path is offered for what binoculars or a telescope show and the eye doesn't, or only as a smudge
+function pathFor(g) {
+  if (!g || !"mdbks".includes(g.t) || (g.t === "d" && DS[g.i][2] === "BH")) return null;
+  const mag = magOf(g); if (mag > 12.5 || !(gearFor(g) || (mag >= 3 && "md".includes(g.t)))) return null;
+  const h = goalH(g); if (!h || h[2] < 0) return null;
+  const key = [g.t, g.i, S.sky, S.lat, S.lon, Math.floor(skyMs() / 9e5)].join(); if (!trailFor || trailFor.key !== key) trailFor = { key, stops: pathTo(g) };
+  return trailFor.stops;
+}
+const legFrom = () => (trail.at ? goalH(trail.stops[trail.at - 1]) : null);
+function trailH() { // what the map turns to: the start and the object, later the middle of the step
+  const n = trail.stops.length, a = trail.at ? legFrom() : goalH(trail.stops[n - 1]), b = goalH(trail.stops[trail.at]); return a && b && norm([0, 1, 2].map((k) => norm(a)[k] + norm(b)[k]));
+}
+function trailRoom() { // half of the free space: between the buttons at the sides, or below them where that is larger
+  const r = moonRoom() * 0.85, y = Math.max(...[...document.querySelectorAll(".zoom")].map((e) => e.getBoundingClientRect().bottom)), c = Math.min(...["card", "timeBar"].filter((id) => !$(id).hidden).map((id) => $(id).getBoundingClientRect().top), H - 16);
+  const below = Math.min((c - y) / 2 - 8, W / 2 - 24, 200), fits = below >= r * 0.85; trail.lift = fits ? cy - (y + c) / 2 : lift; return fits ? below : r;
+}
+function trailFov() {
+  const room = trailRoom(); if (trail.at) return Math.min(W, H) * FIELD / 2 / room;
+  return Math.max(35, Math.min(75, apart(norm(goalH(trail.stops[0])), norm(goalH(goal))) * 0.7 * Math.min(W, H) / room));
+}
+function labelTrail(place, boxes, named) { // the names stand where they cover neither the line nor each other
+  const pts = trail.stops.map((o) => { const h = norm(goalH(o) || [0, 0, -1]); proj(h[0], h[1], h[2]); return P.c > 0 && { x: P.x, y: P.y, on: onScreen(0) }; }), line = [];
+  for (let k = 1; k < pts.length; k++) { const a = pts[k - 1], b = pts[k]; if (a && b) for (let f = 0; f <= 1; f += 0.05) line.push([a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f]); }
+  for (const c of cands) if (c.t === "b" && bod[c.i].px > 6) { const r = bod[c.i].px; boxes.push([c.x - r, c.y - r, r * 2, r * 2]); }
+  ctx.font = "600 13px " + uiFont;
+  for (const k of new Set([trail.at, pts.length - 1, ...pts.keys()])) {
+    const o = trail.stops[k], q = pts[k], txt = o.t === "s" ? (NAMES[o.i] || []).find(Boolean) : goalName(o); if (!q || !q.on || !txt) continue;
+    const w = ctx.measureText(txt).width, r = k === trail.at ? ringR(o, 17) + 9 : 11, at = [[r, 4], [-r - w, 4], [-w / 2, -r - 1], [-w / 2, r + 10], [r - 3, -r + 3], [r - 3, r + 6], [3 - r - w, -r + 3], [3 - r - w, r + 6]].map(([dx, dy]) => [q.x + dx, q.y + dy]).filter(([x]) => x > 8 && x + w < W - 8);
+    const covers = ([x, y]) => line.filter((p) => p[0] > x - 4 && p[0] < x + w + 4 && p[1] > y - 14 && p[1] < y + 5).length + pts.filter((p, m) => { const e = m === trail.at ? 20 : 8; return p && m !== k && p.x > x - e && p.x < x + w + e && p.y > y - 11 - e && p.y < y + 2 + e; }).length * 4;
+    for (const [c, x, y] of at.map((a) => [covers(a), ...a]).sort((a, b) => a[0] - b[0])) if ((c < 4 || k === trail.at) && place(txt, x, y, "600 13px " + uiFont, "#e6fbe9")) { named.add(txt); break; }
+  }
+  for (const q of pts) if (q) boxes.push([q.x - 7, q.y - 7, 14, 14]);
+}
+function trailTo(at) { trail.at = at; trail.open = false; pinned = { t: goal.t, i: goal.i }; showCard(); pointZoom(); dirty = true; turnTo({ t: "p", i: at }); }
+function pointZoom() { // in Point mode the steps are looked at closer in; was: the zoom from before
+  if (byHand() || camOn) return;
+  if (trail.at && !trail.was) { trail.was = V.fov; V.fov = Math.min(V.fov, 26); } else if (!trail.at && trail.was) { V.fov = trail.was; trail.was = 0; }
+}
+function endTrail() {
+  if (!trail) return; const { was } = trail; trail = null; showCard();
+  if (was && camOn) fovBeforeCam = was; else if (was && !byHand()) V.fov = was;
+}
+function keepTrail() { // a comet or a planet moves on when the date changes
+  const n = trail.stops.length; if (n < 2 || !"bk".includes(goal.t)) return; const h = goalH(goal); if (!h || Math.abs(apart(norm(h), starH(trail.stops[n - 2].i)) - trail.stops[n - 1].d) < 0.7) return;
+  const stops = pathTo(goal); if (!stops) return endTrail(); trail.stops = stops; trail.at = Math.min(trail.at, stops.length - 1);
+}
+function drawTrail(col) {
+  const R1 = FIELD / 2 * D, min = camOn ? 0.12 : 0.05, at = (h) => { proj(h[0], h[1], h[2]); return P.c > min ? { x: P.x, y: P.y } : null; }, pts = trail.stops.map((s) => { const h = goalH(s); return h && at(norm(h)); });
+  ctx.save(); ctx.strokeStyle = ctx.fillStyle = col; ctx.lineCap = "round";
+  for (let k = 1; k < pts.length; k++) {
+    const a = pts[k - 1], b = pts[k], now = k === trail.at; if (!a || !b) continue;
+    const L = Math.hypot(b.x - a.x, b.y - a.y), ga = k - 1 === trail.at ? 22 : 8, gb = now ? 22 : 8; if (L < ga + gb + 3) continue;
+    const ux = (b.x - a.x) / L, uy = (b.y - a.y) / L;
+    ctx.globalAlpha = now ? 0.95 : 0.6; ctx.lineWidth = now ? 2.4 : 1.6; ctx.setLineDash(now ? [] : [2, 6]);
+    ctx.beginPath(); ctx.moveTo(a.x + ux * ga, a.y + uy * ga); ctx.lineTo(b.x - ux * gb, b.y - uy * gb); ctx.stroke();
+  }
+  ctx.setLineDash([]); ctx.globalAlpha = 0.7; ctx.lineWidth = 1.4;
+  pts.forEach((p, k) => { if (p && k !== trail.at) { ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, Math.PI * 2); ctx.stroke(); } });
+  // the view of the binoculars
+  if (R1 * sc < 24) return ctx.restore(); // too far out to tell it from the ring
+  const c = trail.at ? trailH() : norm(goalH(trail.stops[0])), [u, v] = sideways(c); let on = false; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.4; ctx.beginPath();
+  for (let k = 0; k <= 60; k++) { const w = k / 30 * Math.PI, p = at([0, 1, 2].map((j) => c[j] * Math.cos(R1) + (u[j] * Math.cos(w) + v[j] * Math.sin(w)) * Math.sin(R1))); if (p && on) ctx.lineTo(p.x, p.y); else if (p) ctx.moveTo(p.x, p.y); on = !!p; }
+  ctx.stroke(); ctx.restore();
+}
+$("guidePath").onclick = () => { const stops = goal && pathFor(goal); if (!stops) return; trail = { stops, at: 0, open: false, lift: 0 }; trailTo(0); };
+$("guideBack").onclick = () => { if (trail && trail.at) trailTo(trail.at - 1); };
 
 /* ---------- photo: fetched from Wikipedia when the photo button is tapped ---------- */
 const MINOR_WIKI = { Ceres: "Ceres (dwarf planet)", Vesta: "4 Vesta", Pallas: "2 Pallas", Juno: "3 Juno", Hygiea: "10 Hygiea", Eris: "Eris (dwarf planet)",
@@ -4893,7 +5001,10 @@ function follow(stops, at) {
   stops[at].go(); walk = { stops, at, live: tab !== "plan" && stops.some(isUp) }; back = from;
 }
 const nextStop = () => walk && walk.stops.find((s, i) => i > walk.at && (walk.live ? isUp(s) : s.best !== null));
-$("guideNext").onclick = () => { const s = nextStop(), was = [walk, back]; if (!s) return; s.go(true); [walk, back] = was; walk.at = walk.stops.indexOf(s); };
+$("guideNext").onclick = () => {
+  if (trail && trail.at < trail.stops.length - 1) return trailTo(trail.at + 1);
+  const s = nextStop(), was = [walk, back]; if (!s) return; s.go(true); [walk, back] = was; walk.at = walk.stops.indexOf(s);
+};
 const stopAt = (stops, s) => { const at = stops.push(s) - 1; return () => follow(stops, at); };
 
 function fillTonight() {
@@ -5011,10 +5122,11 @@ const lookOf = (o) => (o.t === "m" ? LOOK[MES[o.i][0]] : o.t === "d" ? LOOK[DS[o
 const kindOf = (o) => (o.t === "s" ? "Star, " + magTxt(st[o.i * 4 + 2]) : o.t === "k" ? minors[o.i].el[1] + ", " + magTxt(minors[o.i].mag) : describe(o).kind.split(" · ")[0]);
 // what it takes to see it under this sky: 0 the naked eye, 1 binoculars, 2 a telescope, 3 a large one
 const SHOWN_KEYS = new Map(SHOWN.map((g) => [g.t + g.i, g]));
+const magOf = (o) => (o.t === "b" ? bod[o.i].mag : o.t === "n" ? MOONS[o.i].mag : o.t === "s" ? st[o.i * 4 + 2] : o.t === "k" ? minors[o.i].mag : o.t === "m" ? MES[o.i][3] : dMag(DS[o.i]));
 function gearFor(o) {
   const q = skyHere(), g = SHOWN_KEYS.get(o.t + o.i); if (o.t === "z" || o.t === "c") return 0; if (o.t === "f") return 3;
   if (g) return Math.max(0, ["eye", "bin", "tel"].indexOf(groupHere(g) || "tel"));
-  const soft = softOf(o), mag = o.t === "b" ? bod[o.i].mag : o.t === "n" ? MOONS[o.i].mag : o.t === "s" ? st[o.i * 4 + 2] : o.t === "k" ? minors[o.i].mag + (soft ? 1 : 0) : o.t === "m" ? MES[o.i][3] : dMag(DS[o.i]);
+  const soft = softOf(o), mag = magOf(o) + (o.t === "k" && soft ? 1 : 0);
   return o.t !== "n" && mag <= q.star ? 0 : mag <= (soft ? q.binSoft : q.bin) ? 1 : mag <= (soft ? Math.min(12, q.telSoft) : 12) ? 2 : 3;
 }
 const GEAR = ["", "needs binoculars", "needs a telescope", "needs a large telescope"];
