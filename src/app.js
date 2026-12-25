@@ -150,9 +150,9 @@ function fromCookie() { // the first start from the Home Screen
   const m = IOS && HOME && /(?:^|; )nightglass=([^;]+)/.exec(document.cookie); if (!m) return {};
   try { const { saved, plans } = JSON.parse(decodeURIComponent(m[1])); setCookie("", 0); return { saved, plans }; } catch (e) { return {}; }
 }
-const S = Object.assign({ lines: true, labels: true, milky: true, figures: true, changing: true, red: false, camFov: null, sky: "dark" }, load());
+const S = Object.assign({ lines: true, labels: true, milky: true, figures: true, changing: true, compare: true, dew: true, red: false, camFov: null, sky: "dark" }, load());
 function load() { try { const s = localStorage.getItem("nightglass"); return s ? JSON.parse(s) : fromCookie(); } catch (e) { return {}; } }
-function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, changing: S.changing, loops: S.loops, shapes: S.shapes, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved, noticed: S.noticed, ask: S.ask, hintOff: S.hintOff, plans: S.plans, gear: S.gear, planFrom: S.planFrom, planTo: S.planTo, sound: S.sound })); } catch (e) {} keepCookie(); }
+function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, changing: S.changing, loops: S.loops, shapes: S.shapes, compare: S.compare, dew: S.dew, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved, noticed: S.noticed, ask: S.ask, hintOff: S.hintOff, plans: S.plans, gear: S.gear, planFrom: S.planFrom, planTo: S.planTo, sound: S.sound })); } catch (e) {} keepCookie(); }
 function setCity(c) { S.lat = c[3]; S.lon = c[4]; S.place = c[0]; S.country = c[1]; S.tz = usableTz(TZS[c[5]]) || tzFor(c[3], c[4]); }
 if (!(typeof S.lat === "number" && isFinite(S.lat) && typeof S.lon === "number" && isFinite(S.lon))) {
   // first visit: start in the biggest city of the browser's own time zone
@@ -3674,26 +3674,36 @@ function listRow(pic, title, sub, right, rightSub, onTap) {
 
 /* ---------- the weather ---------- */
 // Hourly forecast for the coming week from Open-Meteo (free for non-commercial use, no key). Asked for only when a list opens, at most once
-// an hour, for the place rounded to 0.1° (some 10 km); the last one is kept on the phone and serves for a day
-const WX_URL = "https://api.open-meteo.com/v1/forecast?hourly=cloud_cover,visibility,temperature_2m,wind_speed_10m&timeformat=unixtime&past_days=1&forecast_days=8";
+// an hour, for the place rounded to 0.1° (some 10 km); the last one is kept on the phone and serves for a day. To see how sure it is, a second
+// request asks three weather services for their own: the European centre, the American and the German one. Without them the first stands alone
+const WX_URL = "https://api.open-meteo.com/v1/forecast?timeformat=unixtime&past_days=1&forecast_days=8", WX_MAIN = "&hourly=cloud_cover,visibility,temperature_2m,dew_point_2m,wind_speed_10m", WX_MORE = "&hourly=cloud_cover&models=ecmwf_ifs025,gfs_seamless,icon_seamless";
 const wxPlace = () => [S.lat, S.lon].map((x) => (Math.round(x * 10) / 10 + 0).toFixed(1)).join();
-let wx = null, wxAsked = "", wxState = ""; // wx: { place, at, t0, cloud, vis, temp, wind }, one value per hour from t0; wxState: "", "asking" or "failed"
-const wxGood = (w) => !!w && w.place === wxPlace() && Math.abs(Date.now() - w.at) < 864e5;
-try { const w = JSON.parse(localStorage.getItem("nightglass-weather")); if (w && isFinite(w.t0) && [w.cloud, w.vis, w.temp, w.wind].every(Array.isArray)) wx = w; } catch (e) { /* damaged: treated as missing */ }
+let wx = null, wxAsked = "", wxState = ""; // wx: { place, at, t0, cloud, vis, temp, dew, wind }, one value per hour from t0, and more: the clouds of the other forecasts; wxState: "", "asking" or "failed"
+const wxGood = (w) => !!w && w.place === wxPlace() && Math.abs(Date.now() - w.at) < 864e5, lists = (l) => Array.isArray(l) && l.every(Array.isArray);
+try { const w = JSON.parse(localStorage.getItem("nightglass-weather")); if (w && isFinite(w.t0) && lists([w.cloud, w.vis, w.temp, w.wind])) { if (!lists(w.more)) delete w.more; if (!Array.isArray(w.dew)) w.dew = []; wx = w; } } catch (e) { /* damaged: treated as missing */ }
+async function askWeather(place, what) {
+  const [lat, lon] = place.split(","), r = await fetch(`${WX_URL}${what}&latitude=${lat}&longitude=${lon}`, { signal: AbortSignal.timeout ? AbortSignal.timeout(15e3) : undefined }); if (!r.ok) throw 0;
+  const h = (await r.json()).hourly; if (!h.time.length) throw 0; return h;
+}
 async function loadWeather() {
-  const place = wxPlace(), fresh = wxGood(wx) && Date.now() - wx.at < 36e5; if (fresh || wxAsked === place) return;
-  wxAsked = place; wxState = "asking";
-  try {
-    const [lat, lon] = place.split(","), r = await fetch(`${WX_URL}&latitude=${lat}&longitude=${lon}`, { signal: AbortSignal.timeout ? AbortSignal.timeout(15e3) : undefined }); if (!r.ok) throw 0;
-    const h = (await r.json()).hourly; if (!h.time.length || h.time.length !== h.cloud_cover.length) throw 0;
-    if (place === wxPlace()) {
-      wx = { place, at: Date.now(), t0: h.time[0] * 1000, cloud: h.cloud_cover, vis: h.visibility || [], temp: h.temperature_2m || [], wind: h.wind_speed_10m || [] };
-      try { localStorage.setItem("nightglass-weather", JSON.stringify(wx)); } catch (e) {}
-    }
-    wxState = "";
-  } catch (e) { if (place === wxPlace()) wxState = "failed"; }
+  const place = wxPlace(), fresh = wxGood(wx) && Date.now() - wx.at < 36e5; if (wxAsked === place || (fresh && (wx.more || !S.compare))) return;
+  const keep = () => { try { localStorage.setItem("nightglass-weather", JSON.stringify(wx)); } catch (e) {} }, others = S.compare ? askWeather(place, WX_MORE).catch(() => null) : null;
+  wxAsked = place;
+  if (!fresh) {
+    wxState = "asking";
+    try {
+      const h = await askWeather(place, WX_MAIN); if (h.time.length !== h.cloud_cover.length) throw 0;
+      if (place === wxPlace()) { wx = { place, at: Date.now(), t0: h.time[0] * 1000, cloud: h.cloud_cover, vis: h.visibility || [], temp: h.temperature_2m || [], dew: h.dew_point_2m || [], wind: h.wind_speed_10m || [] }; keep(); }
+      wxState = "";
+    } catch (e) { if (place === wxPlace()) wxState = "failed"; }
+    redrawSky();
+  }
+  const h = await others;
+  if (h && place === wxPlace() && wxGood(wx)) { // each forecast is a list of its own, named cloud_cover_ and the service; put on the hours of the first
+    const at = new Map(h.time.map((t, i) => [t * 1000, i])), more = Object.keys(h).filter((k) => k.startsWith("cloud_cover") && Array.isArray(h[k])).map((k) => wx.cloud.map((_, i) => h[k][at.get(wx.t0 + i * 36e5)] ?? null));
+    if (more.length) { wx.more = more; keep(); redrawSky(); }
+  }
   if (wxAsked === place) wxAsked = "";
-  redrawSky();
 }
 // the whole hours around a night: [start, end]
 function hoursOf(n) {
@@ -3701,24 +3711,33 @@ function hoursOf(n) {
   return [n.set ? Math.floor((n.set + off) / h) * h - off : noon + (up ? 6 : 0) * h, n.rise ? Math.ceil((n.rise + off) / h) * h - off : noon + (up ? 18 : 24) * h];
 }
 const hr = (ms) => (HOUR === "numeric" ? hm(ms).replace(":00", "") : hm(ms)); // a whole hour: 9 PM, 21:00
-// cloud cover of a night by the hour, fog counting as full cover: { from, to, dark: [start, end], hours: [{ t, cover, fog }], text }
+// cloud cover of a night by the hour, fog counting as full cover: { from, to, dark: [start, end], hours: [{ t, cover, low, high, split, fog }], text, dew }.
+// With several forecasts cover is their median, low and high are the clearest and the cloudiest one, and split is an hour that is clear in one and cloudy in another
 function skyOver(n, [from, to] = hoursOf(n)) {
   const h = 36e5;
-  const dark = n.dark ? [n.dark, n.dawn || to] : [n.set || from, n.rise || to], out = { from, to, dark, hours: [], text: "" };
+  const dark = n.dark ? [n.dark, n.dawn || to] : [n.set || from, n.rise || to], out = { from, to, dark, hours: [], text: "", dew: "" };
   if (!wxGood(wx)) return out;
   for (let k = Math.max(0, Math.ceil((from - h / 2 - wx.t0) / h)); wx.t0 + k * h < to + h / 2 && k < wx.cloud.length; k++) {
     if (wx.cloud[k] == null) continue;
-    const fog = wx.vis[k] != null && wx.vis[k] < 1500; out.hours.push({ t: wx.t0 + k * h, k, fog, cover: fog ? 100 : wx.cloud[k] });
+    const fog = wx.vis[k] != null && wx.vis[k] < 1500, all = fog ? [100] : [wx.cloud[k], ...(S.compare && wx.more ? wx.more.map((l) => l[k]).filter((x) => x != null) : [])].sort((a, b) => a - b), n = all.length;
+    out.hours.push({ t: wx.t0 + k * h, k, fog, cover: (all[(n - 1) >> 1] + all[n >> 1]) / 2, low: all[0], high: all[n - 1], split: all[0] <= 30 && all[n - 1] > 60 });
   }
   const start = Math.max(dark[0], skyMs()), left = out.hours.filter((x) => x.t > start - h / 2 && x.t < dark[1] + h / 2); // the dark hours still to come
   if (!left.length || left.length < (dark[1] - start) / h - 1) return out;
   let run = [0, 0], a = 0; // the longest clear spell
   left.forEach((x, i) => { if (x.cover > 30) a = i + 1; else if (i + 1 - a > run[1] - run[0]) run = [a, i + 1]; });
-  const first = run[0] === 0, last = run[1] === left.length;
+  const first = run[0] === 0, last = run[1] === left.length, unsure = (l) => l.filter((x) => x.split).length * 2 >= l.length;
   if (first && last) out.text = "Clear";
   else if (run[1] - run[0] >= 3) out.text = first ? "Clear until " + hr(left[run[1] - 1].t) : last ? "Clear from " + hr(left[run[0]].t) : `Clear ${hr(left[run[0]].t)} to ${hr(left[run[1] - 1].t)}`;
-  else out.text = left.filter((x) => x.fog).length * 2 > left.length ? "Fog" : mean(left, (x) => x.cover) > 70 ? "Cloudy" : "Partly cloudy";
+  else out.text = left.filter((x) => x.fog).length * 2 > left.length ? "Fog" : mean(left, (x) => x.cover) > 70 ? "Cloudy" : unsure(left) ? "Forecasts differ" : "Partly cloudy";
+  if (/^Cl/.test(out.text) && unsure(out.text === "Cloudy" ? left : left.slice(...run))) out.text = "Maybe c" + out.text.slice(1); // most of them say so, but not all
+  out.dew = S.dew ? dewOver(left) : "";
   return out;
+}
+// dew settles on lenses when the air is nearly at its dew point and hardly moves, under a sky open enough to cool them; below freezing it is frost
+function dewOver(left) {
+  const wet = left.map((x) => wx.temp[x.k] != null && wx.dew[x.k] != null && wx.temp[x.k] - wx.dew[x.k] <= 2 && !(wx.wind[x.k] > 12) && (x.fog || x.cover <= 70)), a = wet.indexOf(true), b = wet.lastIndexOf(true); if (wet.filter(Boolean).length < 2) return "";
+  return (wx.temp[left[a].k] < 0 ? "Frost " : "Dew ") + (a ? "from " + hr(left[a].t) : b === left.length - 1 ? "all night" : "until " + hr(left[b].t));
 }
 const mean = (list, f) => { const v = list.map(f).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
 const forecastable = (o) => o.to > Date.now() - 864e5 && o.from < Date.now() + 7 * 864e5;
@@ -3732,19 +3751,22 @@ function fillSky(box, n, plan) {
   low.append(el("span", "", [temp != null && `${String(Math.round(temp)).replace("-", "−")} °C`, wind != null && `Wind ${Math.round(wind)} km/h`].filter(Boolean).join(" · ")));
   if (o.hours.length) low.append(credit());
   const q = auroraTonight(n.noon), say2 = !q || Math.abs(magHere().lat) < 39 ? "" : !comes(q) ? "No aurora" : plan !== undefined ? "Aurora possible" : ""; // the row in the list says it
-  if (say2) low.firstChild.append(low.firstChild.textContent ? " · " + say2 : say2);
-  const cv = el("canvas"); box.replaceChildren(top, cv, ...(o.hours.length || say2 ? [low] : [])); drawSky(cv, o, plan);
+  const wet = el("div", "cols"); if (o.dew) wet.append(el("span", "", o.dew), el("span", "", say2)); else if (say2) low.firstChild.append(low.firstChild.textContent ? " · " + say2 : say2);
+  const cv = el("canvas"); box.replaceChildren(top, cv, ...(o.hours.length || say2 ? [low] : []), ...(o.dew ? [wet] : [])); drawSky(cv, o, plan);
 }
 function brush(cv) { const c = cv.getContext("2d"), w = cv.clientWidth, h = cv.clientHeight; cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); c.setTransform(DPR, 0, 0, DPR, 0, 0); return [c, w, h]; }
 // the colour of the sky through the night, lighter while the Moon is up, with the clouds hanging down over it: the longer the bar, the more of the sky
-// they cover. bare: without the hours below
+// they cover, solid where all forecasts expect them and lighter where only some do. bare: without the hours below
 function drawSky(cv, o, plan, bare) {
   const [c, w, h] = brush(cv), H = bare ? h : h - 16, x = (t) => (t - o.from) / (o.to - o.from) * w; if (!w) return;
   const sky = turning(o.from), sun = sky.track(SUN), moon = sky.track(MOON, 3), lit = Math.pow(A.Illumination("Moon", timeAt((o.from + o.to) / 2)).phase_fraction, 1.5), g = c.createLinearGradient(0, 0, w, 0), n = 48;
   for (let i = 0; i <= n; i++) { const k = (o.to - o.from) * i / n / STEP, m = lit * Math.max(0, Math.min(1, sky.alt(moon(k), k) / 20)); g.addColorStop(i / n, `rgb(${skyColor(sky.alt(sun(k), k)).map((v, j) => Math.round(v * 1.35 + m * [34, 40, 44][j]))})`); }
   c.save(); c.beginPath(); if (c.roundRect) c.roundRect(0, 0, w, H, bare ? 5 : 8); else c.rect(0, 0, w, H); c.clip();
-  c.fillStyle = g; c.fillRect(0, 0, w, H); c.fillStyle = "rgba(190,200,220,0.62)";
-  for (const q of o.hours) { const a = Math.max(0, x(q.t - 18e5)), b = Math.min(w, x(q.t + 18e5)); if (b > a) c.fillRect(a + 0.5, 0, b - a - 1, H * q.cover / 100); }
+  c.fillStyle = g; c.fillRect(0, 0, w, H);
+  for (const q of o.hours) {
+    const a = Math.max(0, x(q.t - 18e5)), b = Math.min(w, x(q.t + 18e5)); if (b <= a) continue;
+    c.fillStyle = "rgba(190,200,220,0.62)"; c.fillRect(a + 0.5, 0, b - a - 1, H * q.low / 100); c.fillStyle = "rgba(190,200,220,0.27)"; c.fillRect(a + 0.5, H * q.low / 100, b - a - 1, H * (q.high - q.low) / 100);
+  }
   const now = skyMs(); if (now > o.from && now < o.to) { c.fillStyle = "#f1b45c"; c.fillRect(x(now) - 1, 0, 2, H); }
   if (plan) { // the hours to observe, and the moments planned
     c.fillStyle = "#f1b45c"; c.fillRect(x(plan.from), H - 2, x(plan.to) - x(plan.from), 2);
@@ -3752,7 +3774,7 @@ function drawSky(cv, o, plan, bare) {
   }
   c.restore(); if (bare) return;
   drawHours(c, o, w, h - 2);
-  cv.setAttribute("role", "img"); cv.setAttribute("aria-label", o.hours.length ? "Cloud cover: " + o.hours.map((q) => `${hm(q.t)} ${q.fog ? "fog" : q.cover + "%"}`).join(", ") : "The night by the hour");
+  cv.setAttribute("role", "img"); cv.setAttribute("aria-label", o.hours.length ? "Cloud cover: " + o.hours.map((q) => `${hm(q.t)} ${q.fog ? "fog" : q.high > q.low ? `${q.low} to ${q.high}%` : q.low + "%"}`).join(", ") : "The night by the hour");
 }
 function drawHours(c, o, w, y) {
   c.font = "500 12px " + uiFont; c.fillStyle = "#8e98b0"; c.textBaseline = "alphabetic";
@@ -4187,7 +4209,7 @@ $("tonightBtn").onclick = () => {
 };
 
 /* display */
-const CHECKS = { fLines: "lines", fFigures: "figures", fLabels: "labels", fMilky: "milky", fShapes: "shapes", fLoops: "loops", fChanging: "changing", fSound: "sound" };
+const CHECKS = { fLines: "lines", fFigures: "figures", fLabels: "labels", fMilky: "milky", fShapes: "shapes", fLoops: "loops", fChanging: "changing", fSound: "sound", fCompare: "compare", fDew: "dew" };
 $("setBtn").onclick = () => { for (const [id, k] of Object.entries(CHECKS)) $(id).checked = !!S[k]; openS("viewScrim"); };
 for (const [id, k] of Object.entries(CHECKS)) $(id).onchange = () => { if (k === "sound") return setSound($(id).checked); S[k] = $(id).checked; save(); dirty = true; updateCard(true); if (k === "changing") idle(showNotice); };
 function setSky(k) { S.sky = k; save(); dirty = true; document.querySelectorAll("[data-sky]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.sky === k)); }
