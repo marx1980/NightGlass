@@ -21,6 +21,7 @@ app() {
   printf ';\nconst FIGURES='; cat data/figures.json
   printf ';\nconst WMM='; cat data/wmm.json
   printf ';\nconst CLUSTERS='; cat data/clusters.json
+  printf ';\nconst PICS='; cat data/photos.json
   printf ';\nconst LUNA='; cat data/moon.json
   printf ';\nconst LANDS='; cat data/planets.json
   printf ';\nconst PEOPLES='; cat data/skies.json
