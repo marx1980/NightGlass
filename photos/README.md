@@ -40,10 +40,12 @@ The pictures from the Pan-STARRS1 sky survey are made with `tools/mkps1.py` from
 | [ic4592](ic4592.webp) \* | IC 4592 | Sun Gang | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | [ic4593](ic4593.webp) \* | IC 4593 | [NASA, ESA, and The Hubble Heritage Team (STScI/AURA)](https://www.spacetelescope.org/images/opo0733d/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ic4601](ic4601.webp) \* | IC 4601 | Sun Gang | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [ic4604](ic4604.webp) | IC 4604, IC 4605, IC 4603 | [ESO/Digitized Sky Survey 2. Acknowledgement: Davide De Martin](https://www.eso.org/public/images/eso1248e/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ic4628](ic4628.webp) \* | IC 4628 | [Dylan O'Donnell](http://deography.com/the-prawn-nebula-ic-4628/) | Public domain |
 | [ic4634](ic4634.webp) \* | IC 4634 | [ESA/Hubble & NASA](https://www.spacetelescope.org/images/potw1003a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ic4955](ic4955.webp) \* | IC 4955 | [KPNO/NOIRLab/NSF/AURA/Adam Block, edited by Sun Shuwei](https://noirlab.edu/public/images/noao-ic4955block) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ic5146](ic5146.webp) \* | IC 5146 | [Hewholooks](https://commons.wikimedia.org/wiki/File:CocoonHunterWilson.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [ic5148](ic5148.webp) | IC 5148 | [International Gemini Observatory/NOIRLab/NSF/AURA. Image processing: T.A. Rector (University of Alaska Anchorage/NSF NOIRLab), J. Miller (Gemini Observatory/NSF NOIRLab), M. Rodriguez (Gemini Observatory/NSF NOIRLab), & M. Zamani (NSF NOIRLab)](https://noirlab.edu/public/images/iotw2344a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [leo-cluster](leo-cluster.webp) \* | NGC 3842, NGC 3861, NGC 3816, NGC 3821, NGC 3873 | [Bart Delsaert](https://delsaert.com/) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | [lmc](lmc.webp) \* | ESO056-115, NGC 2070, NGC 2074, NGC 1955, NGC 2014, NGC 1763, NGC 1858, NGC 2069, NGC 2122, NGC 1948, NGC 2103, NGC 1783, IC 2128, NGC 1945, NGC 2052 | ESO/R. Gendler, edited by Sun Shuwei | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [m1](m1.webp) | M1 | [NASA, ESA, J. Hester and A. Loll (Arizona State University)](https://commons.wikimedia.org/wiki/File:Crab_Nebula.jpg) | Public domain |
@@ -124,6 +126,7 @@ The pictures from the Pan-STARRS1 sky survey are made with `tools/mkps1.py` from
 | [m98](m98.webp) \* | M98 | [Clh288](https://commons.wikimedia.org/wiki/File:M-98.jpg) | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/) |
 | [m99](m99.webp) \* | M99 | [Adam Block/Mount Lemmon SkyCenter/University of Arizona](http://www.caelumobservatory.com/gallery/m99.shtml) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | [ngc1023](ngc1023.webp) \* | NGC 1023 | [Fryns Fryns](https://commons.wikimedia.org/wiki/File:Ngc1023_zoom.jpg) | Public domain |
+| [ngc104](ngc104.webp) | NGC 104 | [ESO/M.-R. Cioni/VISTA Magellanic Cloud survey. Acknowledgment: Cambridge Astronomical Survey Unit](https://www.eso.org/public/images/eso1302a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc1042](ngc1042.webp) \* | NGC 1042 | [Adam Block/Mount Lemmon SkyCenter/University of Arizona](http://www.caelumobservatory.com/gallery/n1042.shtml) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | [ngc1052](ngc1052.webp) | NGC 1052 | [Pan-STARRS1 Surveys (STScI)](https://registry.opendata.aws/mast-panstarrs/) | Free use |
 | [ngc1055](ngc1055.webp) \* | NGC 1055 | [Jeffjnet](http://www.iceinspace.com.au/) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
@@ -139,6 +142,7 @@ The pictures from the Pan-STARRS1 sky survey are made with `tools/mkps1.py` from
 | [ngc1332](ngc1332.webp) | NGC 1332 | [Pan-STARRS1 Surveys (STScI)](https://registry.opendata.aws/mast-panstarrs/) | Free use |
 | [ngc1333](ngc1333.webp) \* | NGC 1333 | [AAE-Agrupacio Astronomica d’Eivissa](https://commons.wikimedia.org/wiki/File:NGC_1333.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [ngc134](ngc134.webp) \* | NGC 134 | [ESO](https://www.eso.org/public/images/eso0749a) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [ngc1350](ngc1350.webp) | NGC 1350 | [ESO](https://www.eso.org/public/images/eso0532a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc1360](ngc1360.webp) \* | NGC 1360 | [Adam Block/Mount Lemmon SkyCenter/University of Arizona](http://www.caelumobservatory.com/gallery/n1360.shtml) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | [ngc1365](ngc1365.webp) \* | NGC 1365 | [ESO/IDA/Danish 1.5 m/ R. Gendler, J-E. Ovaldsen, C. Thöne, and C. Feron., edited by Sun Shuwei](http://www.eso.org/public/images/potw1037a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc1367](ngc1367.webp) | NGC 1367 | [Pan-STARRS1 Surveys (STScI)](https://registry.opendata.aws/mast-panstarrs/) | Free use |
@@ -149,7 +153,10 @@ The pictures from the Pan-STARRS1 sky survey are made with `tools/mkps1.py` from
 | [ngc147](ngc147.webp) \* | NGC 147 | [Radek Chromik, edited by Sun Shuwei](https://www.deepskycorner.ch/authors.de.php/rc) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc1499](ngc1499.webp) \* | NGC 1499 | Zhao Jingna | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | [ngc1501](ngc1501.webp) \* | NGC 1501 | [Adam Block/Mount Lemmon SkyCenter/University of Arizona](http://www.caelumobservatory.com/gallery/n1501.shtml) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [ngc1512](ngc1512.webp) | NGC 1512 | [NASA, ESA, Digitized Sky Survey 2 (Acknowledgement: Davide De Martin)](https://esahubble.org/images/heic1712b/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [ngc1514](ngc1514.webp) | NGC 1514 | [International Gemini Observatory/NOIRLab/NSF/AURA. Image Processing: J. Miller & M. Rodriguez (International Gemini Observatory/NSF NOIRLab), T.A. Rector (University of Alaska Anchorage/NSF NOIRLab), D. de Martin & M. Zamani (NSF NOIRLab)](https://noirlab.edu/public/images/noirlab2613a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc1530](ngc1530.webp) \* | NGC 1530 | [Juan Lacruz, edited by Sun Shuwei](https://commons.wikimedia.org/wiki/File:NGC_1530_Barred_spiral_galaxy_in_Camelopardalis.png) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [ngc1532](ngc1532.webp) | NGC 1532, NGC 1531 | [CTIO/NOIRLab/DOE/NSF/AURA. Image processing: R. Colombari, M. Rodriguez, M. Zamani & D. de Martin (NSF NOIRLab)](https://noirlab.edu/public/images/noirlab2321a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc1535](ngc1535.webp) \* | NGC 1535 | [Adam Block/Mount Lemmon SkyCenter/University of Arizona](https://www.caelumobservatory.com/gallery/n1535.shtml) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | [ngc1555](ngc1555.webp) \* | NGC 1555 | [Adam Block/Mount Lemmon SkyCenter/University of Arizona](http://www.caelumobservatory.com/gallery/n1555.shtml) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | [ngc1566](ngc1566.webp) \* | NGC 1566 | [Dark Energy Survey/DOE/FNAL/DECam/CTIO/NOIRLab/NSF/AURA, edited by Sun Shuwei](https://noirlab.edu/public/images/noirlab2208a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
@@ -161,11 +168,15 @@ The pictures from the Pan-STARRS1 sky survey are made with `tools/mkps1.py` from
 | [ngc1792](ngc1792.webp) \* | NGC 1792 | [ESO](http://www.eso.org/gallery/v/ESOPIA/Galaxies/phot-33b-03-fullres.jpg.html) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc1808](ngc1808.webp) \* | NGC 1808 | [Dark Energy Survey/DOE/FNAL/DECam/CTIO/NOIRLab/NSF/AURA](https://commons.wikimedia.org/wiki/File:NGC_1808_(iotw2320b).jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc185](ngc185.webp) \* | NGC 185 | [Thedarksideobservatory, edited by Sun Shuwei](https://commons.wikimedia.org/wiki/File:Galaxy_NGC185_in_Cassiopeia.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [ngc1850](ngc1850.webp) | NGC 1850 | [ESA, NASA and Martino Romaniello (European Southern Observatory, Germany)](https://esahubble.org/images/heic0108a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc1851](ngc1851.webp) \* | NGC 1851 | Yu-Hang Kuo, edited by Sun Shuwei | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [ngc1909](ngc1909.webp) | NGC 1909 | [KPNO/NOIRLab/NSF/AURA/Fred Calvert/Adam Block](https://noirlab.edu/public/images/noao-ic2118calvert/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc1931](ngc1931.webp) \* | NGC 1931 | [Giuseppe Donatiello, edited by Sun Shuwei](https://flickr.com/photos/133259498@N05/49478964436/) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | [ngc1978](ngc1978.webp) \* | NGC 1978 | [ESO](https://www.eso.org/public/images/eso1021a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc2022](ngc2022.webp) \* | NGC 2022 | [ESA/Hubble & NASA, R. Wade](https://www.spacetelescope.org/images/potw1932a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [ngc2100](ngc2100.webp) | NGC 2100 | [ESO](https://www.eso.org/public/images/eso1133a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc2146](ngc2146.webp) | NGC 2146 | [Pan-STARRS1 Surveys (STScI)](https://registry.opendata.aws/mast-panstarrs/) | Free use |
+| [ngc2174](ngc2174.webp) | NGC 2174, NGC 2175 | [NASA, ESA, Digitized Sky Survey (DSS), STScI/AURA, Palomar/Caltech](https://esahubble.org/images/heic1406b/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc2183](ngc2183.webp) \* | NGC 2183, NGC 2182, NGC 2185 | [Rogelio Bernal Andreo](https://commons.wikimedia.org/wiki/File:NGC_2170_widefield.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | [ngc2207](ngc2207.webp) \* | NGC 2207, IC 2163 | [ESO](https://www.eso.org/public/images/ngc2207/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc2210](ngc2210.webp) \* | NGC 2210 | [Legacy Surveys / D.Lang (Perimeter Institute) & Meli thev, edited by Sun Shuwei](https://commons.wikimedia.org/wiki/File:NGC_2210_legacy_dr10.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
@@ -179,6 +190,8 @@ The pictures from the Pan-STARRS1 sky survey are made with `tools/mkps1.py` from
 | [ngc2336](ngc2336.webp) | NGC 2336 | [Pan-STARRS1 Surveys (STScI)](https://registry.opendata.aws/mast-panstarrs/) | Free use |
 | [ngc2346](ngc2346.webp) \* | NGC 2346 | [Adam Block/Mount Lemmon SkyCenter/University of Arizona](http://www.caelumobservatory.com/gallery/n2346.shtml) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | [ngc2366](ngc2366.webp) \* | NGC 2366 | [Juan Lacruz, edited by Sun Shuwei](https://commons.wikimedia.org/wiki/File:NGC_2366_%26_NGC_2363_2024-12-21_J87.png) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [ngc2371](ngc2371.webp) | NGC 2371 | [NASA, ESA, and the Hubble Heritage Team (STScI/AURA)](https://esahubble.org/images/opo0813a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [ngc2392](ngc2392.webp) | NGC 2392 | [NASA, ESA, Andrew Fruchter (STScI), and the ERO team (STScI + ST-ECF)](https://esahubble.org/images/heic9910a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc2403](ngc2403.webp) | NGC 2403 | [Pan-STARRS1 Surveys (STScI)](https://registry.opendata.aws/mast-panstarrs/) | Free use |
 | [ngc2419](ngc2419.webp) \* | NGC 2419 | [Adam Block/Mount Lemmon SkyCenter/University of Arizona](http://www.caelumobservatory.com/gallery/n2419.shtml) | [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/) |
 | [ngc2434](ngc2434.webp) \* | NGC 2434 | [ESO and Digitized Sky Survey 2](https://www.eso.org/public/images/eso1115c/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
@@ -332,6 +345,7 @@ The pictures from the Pan-STARRS1 sky survey are made with `tools/mkps1.py` from
 | [ngc4664](ngc4664.webp) \* | NGC 4664 | [Sloan Digital Sky Survey](https://live-sdss4org-dr14.pantheonsite.io/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc4666](ngc4666.webp) \* | NGC 4666 | [ESO/J. Dietrich, edited by Sun Shuwei](http://www.eso.org/public/images/eso1036a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc4676](ngc4676.webp) \* | NGC 4676 | [Adam Block/Mount Lemmon SkyCenter/University of Arizona](http://www.caelumobservatory.com/gallery/mice.shtml) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [ngc4696](ngc4696.webp) | NGC 4696 | [NASA, ESA, Digitized Sky Survey 2 (Acknowledgement: Davide De Martin)](https://esahubble.org/images/heic1621b/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc4697](ngc4697.webp) \* | NGC 4697 | [Sloan Digital Sky Survey](https://live-sdss4org-dr14.pantheonsite.io/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc4698](ngc4698.webp) | NGC 4698 | [Pan-STARRS1 Surveys (STScI)](https://registry.opendata.aws/mast-panstarrs/) | Free use |
 | [ngc4699](ngc4699.webp) \* | NGC 4699 | [KPNO/NOIRLab/NSF/AURA/Michael Vogel and Robert Mitsch/Adam Block, edited by Sun Shuwei](https://noirlab.edu/public/images/noao-n4699vogel) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
@@ -342,6 +356,7 @@ The pictures from the Pan-STARRS1 sky survey are made with `tools/mkps1.py` from
 | [ngc4762](ngc4762.webp) | NGC 4762 | [Pan-STARRS1 Surveys (STScI)](https://registry.opendata.aws/mast-panstarrs/) | Free use |
 | [ngc4833](ngc4833.webp) \* | NGC 4833 | Tian Mai, edited by Sun Shuwei | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc4856](ngc4856.webp) | NGC 4856 | [Pan-STARRS1 Surveys (STScI)](https://registry.opendata.aws/mast-panstarrs/) | Free use |
+| [ngc488](ngc488.webp) | NGC 488 | [KPNO/NOIRLab/NSF/AURA/Tony Kriz/Adam Block](https://noirlab.edu/public/images/noao-n488kriz/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc4945](ngc4945.webp) \* | NGC 4945 | [ESO](http://www.eso.org/public/images/eso0931a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc4958](ngc4958.webp) | NGC 4958 | [Pan-STARRS1 Surveys (STScI)](https://registry.opendata.aws/mast-panstarrs/) | Free use |
 | [ngc4976](ngc4976.webp) \* | NGC 4976 | [ESO/Dss2, Giuseppe Donatiello, edited by Sun Shuwei](https://flickr.com/photos/133259498@N05/47954397297/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
@@ -360,6 +375,7 @@ The pictures from the Pan-STARRS1 sky survey are made with `tools/mkps1.py` from
 | [ngc5218](ngc5218.webp) \* | NGC 5218 | [Adam Block/Mount Lemmon SkyCenter/University of Arizona](http://www.caelumobservatory.com/gallery/n5216.shtml) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | [ngc5247](ngc5247.webp) | NGC 5247 | [Pan-STARRS1 Surveys (STScI)](https://registry.opendata.aws/mast-panstarrs/) | Free use |
 | [ngc5248](ngc5248.webp) \* | NGC 5248 | [Adam Block/Mount Lemmon SkyCenter/University of Arizona](http://www.caelumobservatory.com/gallery/n5248.shtml) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [ngc5253](ngc5253.webp) | NGC 5253 | [ESA/Hubble & NASA, Acknowledgement: N. Sulzenauer](https://esahubble.org/images/potw1248a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc5286](ngc5286.webp) \* | NGC 5286 | Tian Mai, edited by Sun Shuwei | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc529](ngc529.webp) \* | NGC 529, NGC 536 | [Juan Lacruz, edited by Sun Shuwei](https://commons.wikimedia.org/wiki/File:Hickson_10_J87.png) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc5307](ngc5307.webp) \* | NGC 5307 | [NASA, ESA, the Hubble Heritage (STScI/AURA)-ESA/Hubble](https://www.spacetelescope.org/images/opo0733e/) | Public domain |
@@ -385,10 +401,12 @@ The pictures from the Pan-STARRS1 sky survey are made with `tools/mkps1.py` from
 | [ngc5982](ngc5982.webp) | NGC 5982, NGC 5985, NGC 5981 | [Pan-STARRS1 Surveys (STScI)](https://registry.opendata.aws/mast-panstarrs/) | Free use |
 | [ngc6101](ngc6101.webp) \* | NGC 6101 | Tian Mai, edited by Sun Shuwei | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc613](ngc613.webp) \* | NGC 613 | [Adam Block/Mount Lemmon SkyCenter/University of Arizona](http://www.caelumobservatory.com/gallery/n613.shtml) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| [ngc6188](ngc6188.webp) \* | NGC 6188, NGC 6165 | [Ivan Bok](https://commons.wikimedia.org/wiki/File:The_Rim_Nebula.jpg) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [ngc6164](ngc6164.webp) | NGC 6164, NGC 6165 | [International Gemini Observatory](https://noirlab.edu/public/images/gemini0605a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [ngc6188](ngc6188.webp) \* | NGC 6188 | [Ivan Bok](https://commons.wikimedia.org/wiki/File:The_Rim_Nebula.jpg) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | [ngc6210](ngc6210.webp) \* | NGC 6210 | [ESA/Hubble and NASA](https://www.spacetelescope.org/images/potw1026a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc6235](ngc6235.webp) | NGC 6235 | [Pan-STARRS1 Surveys (STScI)](https://registry.opendata.aws/mast-panstarrs/) | Free use |
 | [ngc6284](ngc6284.webp) | NGC 6284 | [Pan-STARRS1 Surveys (STScI)](https://registry.opendata.aws/mast-panstarrs/) | Free use |
+| [ngc6300](ngc6300.webp) | NGC 6300 | [ESO/C. Snodgrass](https://www.eso.org/public/images/potw1509a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc6302](ngc6302.webp) \* | NGC 6302 | [Adam Block/Mount Lemmon SkyCenter/University of Arizona](http://www.caelumobservatory.com/gallery/n6302.shtml) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | [ngc6309](ngc6309.webp) \* | NGC 6309 | [Fabian RRRR](https://commons.wikimedia.org/wiki/File:NGC6309-HST-R814GB555.png) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | [ngc6337](ngc6337.webp) \* | NGC 6337 | [Meli thev, edited by Sun Shuwei](https://commons.wikimedia.org/wiki/File:NGC_6337_VST.png) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
@@ -441,6 +459,7 @@ The pictures from the Pan-STARRS1 sky survey are made with `tools/mkps1.py` from
 | [ngc6951](ngc6951.webp) \* | NGC 6951 | [Juan Lacruz, edited by Sun Shuwei](https://commons.wikimedia.org/wiki/File:NGC_6952.png) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc6960](ngc6960.webp) \* | NGC 6960, NGC 6992, IC 1340, NGC 6995 | [Jose A Mtanous](https://commons.wikimedia.org/wiki/File:Veil_Nebula_Complex_NGC_6960,_6992,_6995,_6974,_6979,_IC_1340.jpg) | Public domain |
 | [ngc7000](ngc7000.webp) \* | NGC 7000, IC 5070, IC 5068, NGC 6997 | [Adam Block/Steward Observatory/University of Arizona](http://www.caelumobservatory.com/gallery/n7000astrograph.shtml) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [ngc7008](ngc7008.webp) | NGC 7008 | [KPNO/NOIRLab/NSF/AURA/Donn and Aaron Starkey/Adam Block](https://noirlab.edu/public/images/noao-n7008starkey/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc7009](ngc7009.webp) \* | NGC 7009 | [ESO/J. Walsh](https://www.eso.org/public/images/eso1731a/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc7023](ngc7023.webp) \* | NGC 7023 | [NASA](https://www.spacetelescope.org/images/heic0915b/) | Public domain |
 | [ngc7026](ngc7026.webp) \* | NGC 7026 | [Radek Chromik, edited by Sun Shuwei](https://www.deepskycorner.ch/users/rc/ngc7026_chromik.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
@@ -453,6 +472,7 @@ The pictures from the Pan-STARRS1 sky survey are made with `tools/mkps1.py` from
 | [ngc7331](ngc7331.webp) | NGC 7331 | [Pan-STARRS1 Surveys (STScI)](https://registry.opendata.aws/mast-panstarrs/) | Free use |
 | [ngc7354](ngc7354.webp) \* | NGC 7354 | [Adam Block/Mount Lemmon SkyCenter/University of Arizona](http://www.caelumobservatory.com/gallery/n7354.shtml) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | [ngc7380](ngc7380.webp) \* | NGC 7380 | [Cristina Cellini](https://commons.wikimedia.org/wiki/File:Ngc7380_20160815.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [ngc7424](ngc7424.webp) | NGC 7424 | [ESO](https://www.eso.org/public/images/eso0436c/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [ngc7479](ngc7479.webp) | NGC 7479 | [Pan-STARRS1 Surveys (STScI)](https://registry.opendata.aws/mast-panstarrs/) | Free use |
 | [ngc7492](ngc7492.webp) \* | NGC 7492 | [Legacy Surveys / D.Lang (Perimeter Institute) & Meli thev, edited by Sun Shuwei](https://commons.wikimedia.org/wiki/File:NGC_7492_legacy_dr10.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [ngc7497](ngc7497.webp) \* | NGC 7497 | [Joseph D. Schulman](https://commons.wikimedia.org/wiki/File:MB54_and_NGC7497.jpg) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |

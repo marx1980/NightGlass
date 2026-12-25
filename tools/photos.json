@@ -8584,8 +8584,7 @@
 "lic": "CC BY 3.0",
 "url": "https://commons.wikimedia.org/wiki/File:The_Rim_Nebula.jpg",
 "ids": [
-"NGC 6188",
-"NGC 6165"
+"NGC 6188"
 ],
 "r": 26.3
 },
@@ -12918,5 +12917,643 @@
 "M1"
 ],
 "r": 3.2
+},
+{
+"name": "ngc104",
+"file": "obs/eso1302a.jpg",
+"corners": [
+[
+7.1738,
+-72.50644
+],
+[
+4.59505,
+-72.41778
+],
+[
+4.92934,
+-71.64266
+],
+[
+7.40349,
+-71.72768
+]
+],
+"by": "ESO/M.-R. Cioni/VISTA Magellanic Cloud survey. Acknowledgment: Cambridge Astronomical Survey Unit",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1302a/",
+"ids": [
+"NGC 104"
+],
+"r": 15.9
+},
+{
+"name": "ic4604",
+"file": "obs/eso1248e.jpg",
+"corners": [
+[
+250.58642,
+-27.91789
+],
+[
+245.00699,
+-28.04211
+],
+[
+244.98,
+-22.53887
+],
+[
+250.31241,
+-22.42018
+]
+],
+"by": "ESO/Digitized Sky Survey 2. Acknowledgement: Davide De Martin",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1248e/",
+"ids": [
+"IC 4604",
+"IC 4605",
+"IC 4603"
+],
+"r": 45
+},
+{
+"name": "ngc1909",
+"file": "obs/noao-ic2118calvert.jpg",
+"corners": [
+[
+75.8522,
+-5.75285
+],
+[
+77.29608,
+-6.06958
+],
+[
+76.82429,
+-8.20305
+],
+[
+75.3742,
+-7.88494
+]
+],
+"by": "KPNO/NOIRLab/NSF/AURA/Fred Calvert/Adam Block",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noao-ic2118calvert/",
+"ids": [
+"NGC 1909"
+],
+"r": 55
+},
+{
+"name": "ngc2392",
+"file": "obs/heic9910a.jpg",
+"corners": [
+[
+112.28659,
+20.92424
+],
+[
+112.30844,
+20.92005
+],
+[
+112.30399,
+20.8998
+],
+[
+112.28214,
+20.90399
+]
+],
+"by": "NASA, ESA, Andrew Fruchter (STScI), and the ERO team (STScI + ST-ECF)",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://esahubble.org/images/heic9910a/",
+"ids": [
+"NGC 2392"
+],
+"r": 0.43
+},
+{
+"name": "ngc1532",
+"file": "obs/noirlab2321a.jpg",
+"corners": [
+[
+63.18632,
+-32.79085
+],
+[
+63.05043,
+-33.06164
+],
+[
+62.83405,
+-32.98487
+],
+[
+62.97048,
+-32.71431
+]
+],
+"by": "CTIO/NOIRLab/DOE/NSF/AURA. Image processing: R. Colombari, M. Rodriguez, M. Zamani & D. de Martin (NSF NOIRLab)",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noirlab2321a/",
+"ids": [
+"NGC 1532",
+"NGC 1531"
+],
+"r": 5.6
+},
+{
+"name": "ngc1512",
+"file": "obs/heic1712b.jpg",
+"corners": [
+[
+62.57226,
+-44.40477
+],
+[
+59.29949,
+-44.33395
+],
+[
+59.43749,
+-42.27504
+],
+[
+62.60113,
+-42.34352
+]
+],
+"by": "NASA, ESA, Digitized Sky Survey 2 (Acknowledgement: Davide De Martin)",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://esahubble.org/images/heic1712b/",
+"keep": [
+60.9762,
+-43.3489,
+9
+],
+"ids": [
+"NGC 1512"
+],
+"r": 4.2
+},
+{
+"name": "ngc1350",
+"file": "obs/eso0532a.jpg",
+"corners": [
+[
+52.70591,
+-33.68722
+],
+[
+52.74843,
+-33.55626
+],
+[
+52.84441,
+-33.57782
+],
+[
+52.80203,
+-33.70882
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso0532a/",
+"ids": [
+"NGC 1350"
+],
+"r": 3.2
+},
+{
+"name": "ngc7424",
+"file": "obs/eso0436c.jpg",
+"corners": [
+[
+344.39857,
+-41.13065
+],
+[
+344.2554,
+-41.13102
+],
+[
+344.25498,
+-41.01069
+],
+[
+344.39788,
+-41.01032
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso0436c/",
+"ids": [
+"NGC 7424"
+],
+"r": 2.9
+},
+{
+"name": "ic5148",
+"file": "obs/iotw2344a.jpg",
+"corners": [
+[
+329.94044,
+-39.43896
+],
+[
+329.82556,
+-39.41533
+],
+[
+329.85295,
+-39.33594
+],
+[
+329.96772,
+-39.35954
+]
+],
+"by": "International Gemini Observatory/NOIRLab/NSF/AURA. Image processing: T.A. Rector (University of Alaska Anchorage/NSF NOIRLab), J. Miller (Gemini Observatory/NSF NOIRLab), M. Rodriguez (Gemini Observatory/NSF NOIRLab), & M. Zamani (NSF NOIRLab)",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/iotw2344a/",
+"ids": [
+"IC 5148"
+],
+"r": 1.15
+},
+{
+"name": "ngc6300",
+"file": "obs/potw1509a.jpg",
+"corners": [
+[
+259.30262,
+-62.8433
+],
+[
+259.18322,
+-62.84282
+],
+[
+259.18432,
+-62.79066
+],
+[
+259.30351,
+-62.79113
+]
+],
+"by": "ESO/C. Snodgrass",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/potw1509a/",
+"ids": [
+"NGC 6300"
+],
+"r": 1.6
+},
+{
+"name": "ngc5253",
+"file": "obs/potw1248a.jpg",
+"corners": [
+[
+205.01141,
+-31.60835
+],
+[
+204.99334,
+-31.68142
+],
+[
+204.94965,
+-31.67358
+],
+[
+204.96775,
+-31.60052
+]
+],
+"by": "ESA/Hubble & NASA, Acknowledgement: N. Sulzenauer",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://esahubble.org/images/potw1248a/",
+"ids": [
+"NGC 5253"
+],
+"r": 1.1
+},
+{
+"name": "ngc1850",
+"file": "obs/heic0108a.jpg",
+"corners": [
+[
+77.20214,
+-68.78216
+],
+[
+77.14569,
+-68.75953
+],
+[
+77.18904,
+-68.74534
+],
+[
+77.2455,
+-68.76797
+]
+],
+"by": "ESA, NASA and Martino Romaniello (European Southern Observatory, Germany)",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://esahubble.org/images/heic0108a/",
+"ids": [
+"NGC 1850"
+],
+"r": 0.8
+},
+{
+"name": "ngc2100",
+"file": "obs/eso1133a.jpg",
+"corners": [
+[
+85.74784,
+-69.28301
+],
+[
+85.3243,
+-69.28485
+],
+[
+85.32073,
+-69.14052
+],
+[
+85.74147,
+-69.1387
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1133a/",
+"ids": [
+"NGC 2100"
+],
+"r": 1.6
+},
+{
+"name": "ngc488",
+"file": "obs/noao-n488kriz.jpg",
+"corners": [
+[
+20.366981049257262,
+5.138181873659484
+],
+[
+20.35401403190059,
+5.37616236430226
+],
+[
+20.51498718709899,
+5.3848329975651374
+],
+[
+20.527894157234872,
+5.146852926714324
+]
+],
+"by": "KPNO/NOIRLab/NSF/AURA/Tony Kriz/Adam Block",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noao-n488kriz/",
+"ids": [
+"NGC 488"
+],
+"r": 2.6
+},
+{
+"name": "ngc2371",
+"file": "obs/opo0813a.jpg",
+"corners": [
+[
+111.3703,
+29.49865
+],
+[
+111.38835,
+29.5126
+],
+[
+111.41161,
+29.48979
+],
+[
+111.39357,
+29.47585
+]
+],
+"by": "NASA, ESA, and the Hubble Heritage Team (STScI/AURA)",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://esahubble.org/images/opo0813a/",
+"ids": [
+"NGC 2371"
+],
+"r": 0.9
+},
+{
+"name": "ngc7008",
+"file": "obs/noao-n7008starkey.jpg",
+"corners": [
+[
+315.296470005381,
+54.45686112724638
+],
+[
+314.948626444911,
+54.49924136754981
+],
+[
+314.9973931287947,
+54.63550933557319
+],
+[
+315.3463478400348,
+54.592989708371796
+]
+],
+"by": "KPNO/NOIRLab/NSF/AURA/Donn and Aaron Starkey/Adam Block",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noao-n7008starkey/",
+"ids": [
+"NGC 7008"
+],
+"r": 0.9,
+"keep": [
+315.1367,
+54.5432,
+3.5
+]
+},
+{
+"name": "ngc6164",
+"file": "obs/gemini0605a.jpg",
+"corners": [
+[
+248.404,
+-48.06127
+],
+[
+248.54796,
+-48.06883
+],
+[
+248.53737,
+-48.15973
+],
+[
+248.39317,
+-48.15215
+]
+],
+"by": "International Gemini Observatory",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/gemini0605a/",
+"ids": [
+"NGC 6164",
+"NGC 6165"
+],
+"r": 2.9
+},
+{
+"name": "ngc2174",
+"file": "obs/heic1406b.jpg",
+"corners": [
+[
+92.98087,
+20.02784
+],
+[
+91.93883,
+20.04592
+],
+[
+91.95487,
+21.02495
+],
+[
+93.00358,
+21.00674
+]
+],
+"by": "NASA, ESA, Digitized Sky Survey (DSS), STScI/AURA, Palomar/Caltech",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://esahubble.org/images/heic1406b/",
+"ids": [
+"NGC 2174",
+"NGC 2175"
+],
+"r": 17,
+"frame": [
+[
+2318,
+1849
+],
+[
+2501,
+1982
+],
+[
+2369,
+2165
+],
+[
+2186,
+2033
+]
+]
+},
+{
+"name": "ngc4696",
+"file": "obs/heic1621b.jpg",
+"corners": [
+[
+194.31801,
+-42.63741
+],
+[
+190.24625,
+-42.75343
+],
+[
+190.18958,
+-39.94911
+],
+[
+194.09027,
+-39.838
+]
+],
+"by": "NASA, ESA, Digitized Sky Survey 2 (Acknowledgement: Davide De Martin)",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://esahubble.org/images/heic1621b/",
+"keep": [
+192.2052,
+-41.3108,
+14
+],
+"ids": [
+"NGC 4696"
+],
+"r": 2.2
+},
+{
+"name": "ngc1514",
+"file": "obs/noirlab2613a.jpg",
+"corners": [
+[
+62.25336,
+30.79766
+],
+[
+62.36174,
+30.82613
+],
+[
+62.38711,
+30.75472
+],
+[
+62.27881,
+30.72627
+]
+],
+"by": "International Gemini Observatory/NOIRLab/NSF/AURA. Image Processing: J. Miller & M. Rodriguez (International Gemini Observatory/NSF NOIRLab), T.A. Rector (University of Alaska Anchorage/NSF NOIRLab), D. de Martin & M. Zamani (NSF NOIRLab)",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noirlab2613a/",
+"ids": [
+"NGC 1514"
+],
+"r": 1.8
 }
 ]
