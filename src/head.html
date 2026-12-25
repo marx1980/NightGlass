@@ -159,7 +159,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
   border-radius: 10px; padding: 11px 14px; border: 1px solid var(--hair); background: #131a2e; color: var(--ink);
 }
 .btn.primary { background: var(--amber); color: #1a1206; border-color: transparent; }
-.checks { display: flex; flex-wrap: wrap; gap: 14px; }
+.checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
 .checks label { display: flex; align-items: center; gap: 6px; font-size: 15px; cursor: pointer; }
 .checks input { accent-color: var(--amber); width: 18px; height: 18px; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -267,6 +267,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
 .guide[hidden] { display: none; }
 .guide button { flex: none; height: 40px; border: 0; background: none; }
 .guide .close { width: 40px; }
+#guideEar { color: var(--dim); } #guideEar[aria-pressed="true"] { color: inherit; } #guideEar[aria-pressed="false"] .waves, #guideEar[aria-pressed="true"] .mute { display: none; }
 .guide .next { padding: 0 8px 0 14px; font: inherit; color: var(--ink); cursor: pointer; }
 .guide .next[hidden], .guide .icon[hidden] { display: none; }
 /* along a path the buttons stay in one place from step to step */
