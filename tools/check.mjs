@@ -62,8 +62,16 @@ ok(LANDS.length >= 40 && new Set(LANDS.map((f) => f[1])).size === LANDS.length, 
 for (const f of LANDS) ok(S.bodies[f[0]] && f[1] && f[3] && (f[0] === 'Saturn' ? f[4] > 6e4 && f[5] > f[4] && f[5] < 1.5e5 : (f[4] === null || Math.abs(f[4]) <= 180) && Math.abs(f[5]) <= 90 && f[6] >= 0 && f[6] < 1e5), `planets.json: ${f[1]} is out of range`);
 for (const [n, lon, lat] of [['Olympus Mons', -134, 18.7], ['Gale', 137.8, -5.4], ['Caloris Basin', 162, 31.7], ['Sputnik Planitia', 178, 25]]) ok(LANDS.some((f) => f[1] === n && Math.abs(f[4] - lon) < 4 && Math.abs(f[5] - lat) < 4), `planets.json: ${n} is missing or in the wrong place`);
 for (const f of ['mercury', 'mars', 'jupiter', 'saturn', 'pluto']) ok(fs.existsSync(`planets/${f}.webp`) && fs.statSync(`planets/${f}.webp`).size < 6e5, `planets/${f}.webp is missing or too large`);
+const SKIES = JSON.parse(fs.readFileSync('data/skies.json', 'utf8')), hips = new Set(SI.map((r) => r && r[0]).filter(Boolean));
+ok(SKIES.peoples.length === 10 && new Set(SKIES.peoples.map((p) => p[0])).size === 10, 'skies.json: expected ten peoples');
+for (const [id, name, adj, list] of SKIES.peoples) {
+  ok(name && adj && list.length >= 6 && new Set(list.map((c) => c[0])).size === list.length, `skies.json: ${id} has too few constellations, or a key twice`);
+  for (const [key, en, , , , , l] of list) ok(key && en && l && l.split(/[ ,]/).every((h) => hips.has(+h) || SKIES.more[h]), `skies.json: ${id} ${key} has no name, or a star without a place`);
+}
+for (const [h, [ra, dec, mag]] of Object.entries(SKIES.more)) ok(ra >= 0 && ra < 360 && Math.abs(dec) <= 90 && (h < 0 || mag < 9), `skies.json: star ${h} is out of range`);
+for (const [id, en, h] of [['chinese', 'Northern Dipper', 54061], ['maori', 'Matariki', 17702], ['norse', "Aurvandil's Toe", 0], ['navajo', 'First Slender One', 27989]]) ok(SKIES.peoples.some((p) => p[0] === id && p[3].some((c) => c[1] === en && (!h || c[6].split(/[ ,]/).includes(String(h))))), `skies.json: ${en} is missing or has other stars`);
 const html = fs.readFileSync('index.html', 'utf8');
-for (const f of ['src/head.html', 'src/body.html', 'src/app.js', 'data/stars.js', 'data/sinfo.json', 'data/dso.json', 'data/wmm.json', 'data/moon.json', 'data/planets.json', 'data/solar.json']) ok(html.includes(fs.readFileSync(f, 'utf8').trim()), `index.html is out of date with ${f} (run tools/build.sh)`);
+for (const f of ['src/head.html', 'src/body.html', 'src/app.js', 'data/stars.js', 'data/sinfo.json', 'data/dso.json', 'data/wmm.json', 'data/moon.json', 'data/planets.json', 'data/skies.json', 'data/solar.json']) ok(html.includes(fs.readFileSync(f, 'utf8').trim()), `index.html is out of date with ${f} (run tools/build.sh)`);
 ok(!/<script[^>]+src=|<link[^>]+href="https?:/.test(html), 'index.html: loads something from another site, so it would not work offline');
 const sw = fs.readFileSync('sw.js', 'utf8'), kept = new Function(sw.match(/const FILES = \[[\s\S]*?\];/)[0] + '\nreturn FILES;')();
 for (const f of kept) ok(fs.existsSync(f), `sw.js: ${f} doesn't exist, so the offline copy would fail`);
