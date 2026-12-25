@@ -39,7 +39,7 @@ const WMM = JSON.parse(fs.readFileSync('data/wmm.json', 'utf8'));
 const declination = new Function('WMM', 'const D = Math.PI / 180;' + fs.readFileSync('src/app.js', 'utf8').match(/function magField\([\s\S]*?\n\}\nfunction declination\([\s\S]*?\n\}/)[0] + '\nreturn declination;')(WMM);
 if (WMM.epoch === 2025) for (const [la, lo, d] of [[45.8, 16, 5.04], [40.7, -74, -12.46], [-36.9, 174.8, 20.38], [-33.9, 18.4, -26.82], [64.1, -21.9, -10.95]]) ok(Math.abs(declination(la, lo, 2027) - d) < 0.02, `compass correction at ${la}, ${lo}: ${declination(la, lo, 2027).toFixed(2)}° instead of ${d}°`);
 // Algol's eclipses against Sky & Telescope's list; when it drifts away by more than ten minutes, fit ALGOL in src/app.js again
-const algol = new Function('timeAt', 'A', 'SINFO', 'sEq', fs.readFileSync('src/app.js', 'utf8').match(/const ALGOL = \{[\s\S]*?\n\};|const ALGOL = .*/)[0] + '\n' + fs.readFileSync('src/app.js', 'utf8').match(/function algolMid\([\s\S]*?\n\}/)[0] + '\nreturn algolMid;');
+const algol = new Function('timeAt', 'A', 'SINFO', 'sEq', fs.readFileSync('src/app.js', 'utf8').match(/const ALGOL = .*/)[0] + '\n' + fs.readFileSync('src/app.js', 'utf8').match(/function algolMid\([\s\S]*?\n\}/)[0] + '\nreturn algolMid;');
 const lib = {}; new Function('exports', 'module', 'define', 'window', 'self', fs.readFileSync('lib/astronomy.browser.min.js', 'utf8')).call(lib, undefined, undefined, undefined, lib, lib);
 {
   const A = lib.Astronomy, R = Math.PI / 180, unit = SKY.stars.reduce((o, _, k, a) => { if (k % 4 === 0) { const r = a[k] * R, d = a[k + 1] * R; o.push(Math.cos(d) * Math.cos(r), Math.cos(d) * Math.sin(r), Math.sin(d)); } return o; }, []);

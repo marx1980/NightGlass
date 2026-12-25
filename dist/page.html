@@ -558,6 +558,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
       <label><input type="checkbox" id="fFigures"> Figures</label>
       <label><input type="checkbox" id="fLabels"> Labels</label>
       <label><input type="checkbox" id="fMilky"> Milky Way</label>
+      <label><input type="checkbox" id="fShapes"> Familiar shapes</label>
       <label><input type="checkbox" id="fLoops"> Planet loops</label>
       <label><input type="checkbox" id="fChanging"> Changing stars</label>
       <label><input type="checkbox" id="fSound"> Guide by sound</label>
@@ -1650,7 +1651,7 @@ function fromCookie() { // the first start from the Home Screen
 }
 const S = Object.assign({ lines: true, labels: true, milky: true, figures: true, changing: true, red: false, camFov: null, sky: "dark" }, load());
 function load() { try { const s = localStorage.getItem("nightglass"); return s ? JSON.parse(s) : fromCookie(); } catch (e) { return {}; } }
-function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, changing: S.changing, loops: S.loops, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved, noticed: S.noticed, ask: S.ask, hintOff: S.hintOff, plans: S.plans, gear: S.gear, planFrom: S.planFrom, planTo: S.planTo, sound: S.sound })); } catch (e) {} keepCookie(); }
+function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, changing: S.changing, loops: S.loops, shapes: S.shapes, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved, noticed: S.noticed, ask: S.ask, hintOff: S.hintOff, plans: S.plans, gear: S.gear, planFrom: S.planFrom, planTo: S.planTo, sound: S.sound })); } catch (e) {} keepCookie(); }
 function setCity(c) { S.lat = c[3]; S.lon = c[4]; S.place = c[0]; S.country = c[1]; S.tz = usableTz(TZS[c[5]]) || tzFor(c[3], c[4]); }
 if (!(typeof S.lat === "number" && isFinite(S.lat) && typeof S.lon === "number" && isFinite(S.lon))) {
   // first visit: start in the biggest city of the browser's own time zone
@@ -1712,7 +1713,7 @@ function updateSky() {
       dst[i] = -hy; dst[i + 1] = hx; dst[i + 2] = hz; // east, north, up
     }
   };
-  xf(sEq, sH, NS); xf(lEq, lH, NL); xf(cEq, cH, CONS.length); xf(mEq, mH, MES.length); xf(dEq, dH, NDS); xf(fEq, fH, DF.length);
+  xf(sEq, sH, NS); xf(lEq, lH, NL); xf(cEq, cH, CONS.length); xf(mEq, mH, MES.length); xf(dEq, dH, NDS); xf(fEq, fH, DF.length); xf(gEq, gH, shapes.length);
   for (const b of bod) {
     try {
       const e = A.Equator(b.n, t, obs, true, true);
@@ -1797,6 +1798,69 @@ function proj(x, y, z) {
   return P;
 }
 const onScreen = (m) => P.c > (camOn ? 0.1 : -0.2) && P.x > -m && P.x < W + m && P.y > -m && P.y < H + m;
+
+/* ---------- familiar shapes: star patterns with a name of their own ---------- */
+// [name, other names, a fact, lines]. A line goes from star to star, each by its name or by its letter and constellation. Object type "h"
+const SHAPES = [
+  ["Big Dipper", ["Plough", "Plow"], "The two stars at the end of the bowl, Merak and Dubhe, point to the North Star.", "Alkaid Mizar Alioth Megrez Dubhe Merak Phecda Megrez"],
+  ["Little Dipper", [], "The North Star is the end of its handle. Only the two at the far end of the bowl are bright as well.", "Polaris Yildun ε:UMi ζ:UMi Kochab Pherkad η:UMi ζ:UMi"],
+  ["Summer Triangle", [], "In a dark sky the Milky Way runs through it, between Vega and Altair.", "Vega Deneb Altair Vega"],
+  ["Winter Triangle", [], "Three of the ten brightest stars in the sky.", "Betelgeuse Sirius Procyon Betelgeuse"],
+  ["Winter Hexagon", ["Winter Circle"], "Six bright stars from six constellations around Betelgeuse.", "Rigel Aldebaran Capella Pollux Procyon Sirius Rigel"],
+  ["Spring Triangle", [], "Follow the curve of the Big Dipper's handle to Arcturus, then on to Spica.", "Arcturus Spica Regulus Arcturus"],
+  ["Great Diamond", ["Diamond of Virgo"], "Its southern half, below the line from Arcturus to Denebola, is an almost even triangle.", "Cor_Caroli Arcturus Spica Denebola Cor_Caroli"],
+  ["Great Square of Pegasus", ["Square of Pegasus"], "Count the stars inside it: a dozen or more means a dark sky.", "Alpheratz Scheat Markab Algenib Alpheratz"],
+  ["Northern Cross", [], "The Milky Way runs along its long beam, from Deneb to Albireo.", "Deneb Sadr η:Cyg Albireo;Aljanah Sadr δ:Cyg"],
+  ["Orion's Belt", ["Belt of Orion", "Three Kings", "Three Sisters"], "It points to Sirius on one side and to Aldebaran on the other.", "Alnitak Alnilam Mintaka"],
+  ["Sickle", ["Sickle of Leo"], "The lion's head and mane, like a question mark the wrong way round. Regulus is the dot.", "Regulus η:Leo Algieba ζ:Leo μ:Leo ε:Leo"],
+  ["Teapot", [], "The centre of the Milky Way lies just off its spout.", "λ:Sgr φ:Sgr ζ:Sgr ε:Sgr δ:Sgr λ:Sgr;δ:Sgr γ2:Sgr ε:Sgr;φ:Sgr σ:Sgr τ:Sgr ζ:Sgr"],
+  ["Keystone", [], "The Great Hercules Cluster is on its western side, a third of the way down from the top.", "π:Her η:Her ζ:Her ε:Her π:Her"],
+  ["Circlet", ["Circlet of Pisces"], "A faint ring below the Great Square of Pegasus.", "γ:Psc b:Psc θ:Psc ι:Psc 19:Psc λ:Psc κ:Psc γ:Psc"],
+  ["Water Jar", [], "Four stars in a small Y, from which the water of Aquarius flows.", "γ:Aqr ζ1:Aqr η:Aqr;ζ1:Aqr π:Aqr"],
+  ["W of Cassiopeia", [], "Opposite the Big Dipper, with the North Star between them.", "Caph Shedar Navi Ruchbah Segin"],
+  ["Kite", ["Ice Cream Cone"], "Arcturus is where its tail begins.", "Arcturus ε:Boo δ:Boo β:Boo γ:Boo ρ:Boo Arcturus"],
+  ["Fish Hook", ["Maui's Fishhook"], "In Hawaii and New Zealand it is the hook with which Māui pulled islands from the sea.", "Antares τ:Sco ε:Sco μ1:Sco ζ2:Sco η:Sco θ:Sco ι1:Sco κ:Sco λ:Sco υ:Sco"],
+  ["Job's Coffin", [], "Small and faint, but easy to spot in a dark sky.", "α:Del β:Del δ:Del γ2:Del α:Del"],
+  ["Face of the Bull", ["V of Taurus"], "All but Aldebaran belong to the Hyades, a star cluster 150 light-years away.", "ε:Tau δ:Tau γ:Tau θ2:Tau Aldebaran"],
+  ["Dragon's Head", ["Lozenge"], "The faintest of the four is a pair of twin stars in binoculars.", "β:Dra γ:Dra ξ:Dra ν2:Dra β:Dra"],
+  ["Leaps of the Gazelle", ["Three Leaps of the Gazelle"], "Three pairs of stars: the tracks of a gazelle, and also the feet of the Great Bear.", "ι:UMa κ:UMa;λ:UMa μ:UMa;ν:UMa ξ:UMa"],
+  ["Southern Cross", [], "Its long beam points to the south pole of the sky, four and a half lengths on.", "Acrux Gacrux;Mimosa Imai"],
+  ["Southern Pointers", ["The Pointers"], "They point to the Southern Cross.", "Rigil_Kentaurus Hadar"],
+  ["False Cross", [], "Larger and fainter than the Southern Cross, and often taken for it.", "Avior Markeb;Aspidiske Alsephina"],
+  ["Diamond Cross", [], "Between the Southern Cross and the False Cross.", "Miaplacidus θ:Car;υ:Car ω:Car"],
+];
+const starBy = new Map(); for (const [i, n] of Object.entries(NAMES)) for (const k of [n[0].replace(/ /g, "_"), n[1].split(" ")[0] + ":" + n[2]]) if (k && !starBy.has(k)) starBy.set(k, +i); // of two with one name the brighter
+const shapes = SHAPES.map(([name, alts, fact, lines]) => {
+  const l = lines.split(";").map((x) => x.split(" ").map((k) => starBy.get(k))), stars = [...new Set(l.flat())].sort((a, b) => a - b), at = (i) => [sEq[i * 3], sEq[i * 3 + 1], sEq[i * 3 + 2]];
+  let mid = norm(stars.reduce((s, i) => s.map((x, k) => x + at(i)[k]), [0, 0, 0])); for (let k = 2; k < 60; k++) { const f = at(stars.reduce((a, b) => (dot(at(b), mid) < dot(at(a), mid) ? b : a))); mid = norm(mid.map((x, j) => x + (f[j] - x) / k)); }
+  return { name, alts, fact, lines: l, stars, mid, half: Math.max(...stars.map((i) => Math.acos(Math.min(1, dot(at(i), mid))))) / D, wide: Math.max(...stars.map((i) => Math.max(...stars.map((j) => Math.acos(Math.min(1, dot(at(i), at(j))))))) ) / D };
+});
+const gEq = new Float32Array(shapes.length * 3), gH = new Float32Array(shapes.length * 3); shapes.forEach((s, i) => gEq.set(s.mid, i * 3));
+function shapeLines(s, clear) { // adds its lines to the path being drawn; clear: how far they end from the stars
+  for (const l of s.lines) for (let k = 1; k < l.length; k++) {
+    const a = l[k - 1] * 3, b = l[k] * 3, min = camOn ? 0.12 : 0.05; proj(sH[a], sH[a + 1], sH[a + 2]); if (P.c < min) continue; const x = P.x, y = P.y; proj(sH[b], sH[b + 1], sH[b + 2]); if (P.c < min) continue;
+    const dx = P.x - x, dy = P.y - y, L = Math.hypot(dx, dy), g = clear / L; if (L > clear * 2 + 2) { ctx.moveTo(x + dx * g, y + dy * g); ctx.lineTo(P.x - dx * g, P.y - dy * g); }
+  }
+}
+const chosenShape = () => [pinned, goal].filter((o) => o && o.t === "h").map((o) => o.i);
+function drawShapes() {
+  const own = chosenShape(); if (!S.shapes && !own.length) return;
+  ctx.strokeStyle = "rgba(236,160,184,0.7)"; ctx.lineWidth = 1.3; ctx.beginPath(); shapes.forEach((s, i) => { if (S.shapes || own.includes(i)) shapeLines(s, 6); }); ctx.stroke();
+}
+function labelShapes(place) { // in the middle of a wide one, under a small one. The one you are guided to has its name at the top
+  const own = chosenShape();
+  shapes.forEach((s, i) => {
+    if ((!S.shapes && !own.includes(i)) || (goal && goal.t === "h" && goal.i === i)) return; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const k of s.stars) { proj(sH[k * 3], sH[k * 3 + 1], sH[k * 3 + 2]); if (P.c < 0.1) return; x0 = Math.min(x0, P.x); x1 = Math.max(x1, P.x); y0 = Math.min(y0, P.y); y1 = Math.max(y1, P.y); }
+    const big = x1 - x0 > 130 && y1 - y0 > 60; proj(gH[i * 3], gH[i * 3 + 1], gH[i * 3 + 2]); const x = big ? P.x : (x0 + x1) / 2, y = big ? P.y : y1 + 18; if (x1 - x0 + y1 - y0 < 24 || x < 0 || x > W || y < 0 || y > H) return;
+    const w = place(s.name, x, y, "600 12.5px " + uiFont, "#eca8bc", true); if (w) cands.push({ t: "h", i, x, y: y - 4, w: 8, lx: x, ly: y - 4, lw: w / 2 });
+  });
+}
+function describeShape(o) {
+  const s = shapes[o.i], aa = altaz(goalH(o)), cons = [...new Set(s.stars.map((i) => NAMES[i][2]))].map((c) => SKY.full[c] || c), names = s.stars.map((i) => NAMES[i][0]).filter(Boolean);
+  return { key: "h" + o.i, kind: "Star pattern" + (cons.length < 3 ? " · " + cons.join(", ") : ""), name: s.name, alias: s.alts.join(" · "), a: [["Stars", String(s.stars.length)], ["Width", nf(s.wide, s.wide < 10 ? 1 : 0) + "°"], ["Faintest", magTxt(st[s.stars[s.stars.length - 1] * 4 + 2])]],
+    s1l: "Brightest", s1: starName(s.stars[0]), alt: aa.alt, az: aa.az, fact: s.fact, meta: names.length > 1 ? sentence([listing(names)]) : "" };
+}
 
 /* ---------- how dark the sky is here ---------- */
 // star: faintest star drawn at the normal zoom. The rest is for the lists, as magnitudes: eye and bin (binoculars) for planets and clusters,
@@ -2231,6 +2295,7 @@ function draw() {
     ctx.stroke();
   }
 
+  drawShapes();
   const hours = timeBar.open && pinned ? drawPath(pinned) : [], turns = drawLoop();
 
   drawClusters(deep);
@@ -2369,7 +2434,7 @@ function draw() {
       proj(mH[i * 3], mH[i * 3 + 1], mH[i * 3 + 2]); if (!onScreen(0)) continue;
       place(m[1] || m[0], P.x + beside("m", i, 8), P.y + 12, "italic 400 14px " + dispFont, "rgba(175,195,235,0.8)");
     }
-    labelDSO(place, beside); labelClusters(place);
+    labelShapes(place); labelDSO(place, beside); labelClusters(place);
     if (S.lines) for (let i = 0; i < CONS.length; i++) {
       proj(cH[i * 3], cH[i * 3 + 1], cH[i * 3 + 2]); if (!onScreen(0) || P.c < 0.2) continue;
       place(CONS[i][1].toUpperCase(), P.x, P.y, "500 11px " + uiFont, "rgba(150,172,222,0.62)", true);
@@ -2534,7 +2599,7 @@ function drawReticle() {
   }
   if (show && !(goal && goal.t === show.t && goal.i === show.i)) {
     ctx.strokeStyle = "#f1b45c"; ctx.lineWidth = 1.6;
-    ring(show, show.x, show.y, 13);
+    if (show.t === "h") { ctx.lineWidth = 2; ctx.beginPath(); shapeLines(shapes[show.i], 6); ctx.stroke(); } else ring(show, show.x, show.y, 13);
   }
 }
 function findCand(p) { return cands.find((c) => c.t === p.t && c.i === p.i) || null; }
@@ -3183,7 +3248,7 @@ function describeField(o) {
 const SIDEREAL = 1.00273790935; // turns of the sky per day
 const wrapH = (h) => ((h % 24) + 36) % 24 - 12; // hours, −12 to 12
 const observer = () => new A.Observer(S.lat, S.lon, 0);
-const FIXED = { s: sEq, m: mEq, d: dEq, f: fEq, c: cEq };
+const FIXED = { s: sEq, m: mEq, d: dEq, f: fEq, c: cEq, h: gEq };
 const hostOf = (g) => (g.t === "l" ? MOON : g.t === "o" ? landHost(g.i) : g); // a crater rises with its Moon or planet
 // where an object is at a moment, seen from here: right ascension (hours) and declination (degrees) of that date
 function eqAt(g, ms) {
@@ -3260,6 +3325,7 @@ function describe(o) {
         `It covers ${nf(sig(area / 412.53, 2), 1)}% of the whole sky`,
         c.symbol === "Oph" && "The Sun passes through it every December, although it isn't one of the traditional zodiac signs"]) };
   }
+  if (o.t === "h") return describeShape(o);
   if (o.t === "b") return describeBody(o);
   if (o.t === "n") return describeMoon(o);
   if (o.t === "l") return describeLuna(o);
@@ -3732,6 +3798,7 @@ function goalH(g) {
   const v = (a, i) => [a[i * 3], a[i * 3 + 1], a[i * 3 + 2]];
   switch (g.t) {
     case "c": return v(cH, g.i);
+    case "h": return v(gH, g.i);
     case "s": return v(sH, g.i);
     case "m": return v(mH, g.i);
     case "d": return v(dH, g.i);
@@ -3751,6 +3818,7 @@ function goalH(g) {
 function goalName(g) {
   switch (g.t) {
     case "c": return CONS[g.i][1];
+    case "h": return shapes[g.i].name;
     case "s": return starName(g.i);
     case "m": return mesName(MES[g.i]);
     case "d": return DS[g.i][1] || DS[g.i][0];
@@ -3799,9 +3867,10 @@ function drawGuide() {
     }
     ctx.stroke();
   }
+  if (goal.t === "h") { ctx.strokeStyle = GREEN; ctx.lineWidth = (S.red ? 4.2 : 3) * pulse; ctx.shadowColor = glow; ctx.shadowBlur = 6; ctx.beginPath(); shapeLines(shapes[goal.i], 6); ctx.stroke(); }
   proj(h[0], h[1], h[2]);
   if (onScreen(0) && P.c > 0) {
-    if (goal.t !== "c") {
+    if (goal.t !== "c" && goal.t !== "h") {
       ctx.strokeStyle = GREEN; ctx.lineWidth = (S.red ? 3.2 : 2.4) * pulse; ctx.shadowColor = glow; ctx.shadowBlur = 6;
       ring(now, P.x, P.y, S.red ? 19 : 17);
     }
@@ -3834,6 +3903,7 @@ function moonRoom() {
 const nearFov = (i) => { const n = bod[i].n; return Math.min(W, H) * WIKI[n].r * (n === "Saturn" ? RING_OUT : 1) / (bod[i].dist * AU_KM) / D / moonRoom(); };
 // a cluster: its main part fills the room, but not closer in than its stars bear
 const swarmFov = (q) => Math.min(20, Math.max(q.ball ? 0.45 : 0.6, Math.min(W, H) * (/^NGC 8[68][94]$/.test(q.id) ? 38 : q.main) / 60 / moonRoom())); // both halves of the Double Cluster
+const shapeFov = (i) => Math.max(12, Math.min(90, Math.min(W, H) * (shapes[i].half + 1) / moonRoom()));
 const isSwarm = (o) => !!swarm(o) && !swarm(o).hollow;
 const isNear = (o) => !!o && isSwarm(o) ? !trail && V.fov < 2.2 * swarmFov(swarm(o)) && !!findCand(o) : !!o && (o.t === "b" || o.t === "o") && hostOf(o).i > 0 && bod[hostOf(o).i].disc > DISC && !!findCand(hostOf(o));
 function aim(o, fov) { const a = altaz(goalH(o)); return { az: a.az, alt: Math.max(-89, Math.min(89, a.alt - (o.t === "p" && trail ? trail.lift : lift) * fov / Math.min(W, H))) }; }
@@ -3842,7 +3912,7 @@ function turnTo(g, near) {
   if (g.t === "o") { // a place on a planet: the whole planet, or closer in when it is small
     const f = lands[g.i], i = f.k, small = !landAway(g) && !f.ring && !f.belt && f.wide && f.wide / WIKI[f.p].r < 0.1; near = nearFov(i); if (small) near /= 3; else g = landHost(g.i); if (small) lift = 0;
   } else if (g.t === "p") near = trail ? trailFov() : check ? checkFov() : loopFov();
-  else { lift = 0; if (!near) near = g.t === "b" && g.i ? nearFov(g.i) : isSwarm(g) ? swarmFov(swarm(g)) : g.t === "a" ? 75 : 0; }
+  else { lift = 0; if (!near) near = g.t === "b" && g.i ? nearFov(g.i) : isSwarm(g) ? swarmFov(swarm(g)) : g.t === "a" ? 75 : g.t === "h" ? shapeFov(g.i) : 0; }
   const was = Math.max(g.t === "c" ? 55 : 30, Math.min(75, zoomed || V.fov)), mag = g.t === "m" ? MES[g.i][3] : g.t === "d" && DS[g.i][2] !== "BH" ? dMag(DS[g.i]) : 0;
   const shows = g.t === "n" ? 0.5 : g.t === "l" ? (LUNA[g.i][5] > 250 ? 0.6 : 0.3) : g.t === "o" ? near : g.t === "k" && !cometShown(minors[g.i]) ? 25 : mag ? 66 / Math.pow(2, (mag - 3 - skyHere().star) / 1.4) : 90; // see dsoLimit
   const fov = Math.max(near ? 0 : 0.3, Math.min(near || was, shows)), to = aim(g, fov);
@@ -4178,10 +4248,9 @@ const spellGreek = (d) => { const m = /^([α-ω])\d* (.+)$/.exec(d || ""); retur
 const catQuery = (q) => q.replace(/^(?:messier|m)\s*(\d+)$/, "m$1").replace(/^(ngc|ic)\s*(\d+)/, "$1 $2").replace(/^(?:caldwell|c)\s*(\d+)$/, "caldwell $1");
 // everyday names, by what they lead to: a constellation, a star, a planet or a catalogue number; the best known first
 const EVERYDAY = {
-  UMa: ["Big Dipper", "Plough", "Plow", "Big Bear"], UMi: ["Little Dipper"], Cyg: ["Northern Cross"], Sgr: ["Teapot"], Peg: ["Great Square of Pegasus", "Square of Pegasus"], Leo: ["Sickle"], Her: ["Keystone"],
-  Psc: ["Circlet"], Aqr: ["Water Jar"], Boo: ["Kite"], Sco: ["Scorpio", "Fish Hook"], Ori: ["Saucepan"], Del: ["Job's Coffin"], Cas: ["W of Cassiopeia"],
-  Alnilam: ["Orion's Belt", "Belt of Orion", "Three Kings", "Three Sisters"], Polaris: ["North Star", "Pole Star", "Polar Star", "Northern Star"], Sirius: ["Dog Star", "Brightest Star"], Vega: ["Summer Triangle"],
-  Betelgeuse: ["Winter Triangle", "Winter Hexagon", "Beetlejuice"], Arcturus: ["Spring Triangle"], Aldebaran: ["Eye of the Bull"], Antares: ["Heart of the Scorpion"], Algol: ["Demon Star"], "T Coronae Borealis": ["Blaze Star"], Mizar: ["Horse and Rider"], Dubhe: ["Pointers"], Aspidiske: ["False Cross"],
+  UMa: ["Big Bear"], Sco: ["Scorpio"], Ori: ["Saucepan"],
+  Polaris: ["North Star", "Pole Star", "Polar Star", "Northern Star"], Sirius: ["Dog Star", "Brightest Star"],
+  Betelgeuse: ["Beetlejuice"], Aldebaran: ["Eye of the Bull"], Antares: ["Heart of the Scorpion"], Algol: ["Demon Star"], "T Coronae Borealis": ["Blaze Star"], Mizar: ["Horse and Rider"], Dubhe: ["Pointers"],
   Venus: ["Evening Star", "Morning Star"], Mars: ["Red Planet"], Saturn: ["Ringed Planet"], Sun: ["Sol"], Moon: ["Luna"],
   M42: ["Orion's Sword", "Sword of Orion", "Great Orion Nebula"], M45: ["Seven Sisters"], M31: ["Great Andromeda Nebula"], M16: ["Pillars of Creation"], "ESO056-115": ["LMC", "Magellanic Clouds"], "NGC 292": ["SMC"], Cl399: ["Coathanger"], SgrA: ["Milky Way", "Centre of the Milky Way", "Center of the Milky Way"],
 };
@@ -4192,6 +4261,7 @@ function buildFind() {
     const f = ids.filter(Boolean).map(fold); out.push({ name, sub, t, i, n: fold(name), ids: f, k: [fold(name), ...f].join(" "), w: fold(sub), len: name.length + after });
   }, everyday = (key, t, i, name) => (EVERYDAY[key] || []).forEach((x, nth) => add(x, name, t, i, [], nth * 20));
   CONS.forEach((c, i) => { add(c[1], "Constellation · " + MEANING[c[0]], "c", i, [c[0], SKY.full[c[0]], MEANING[c[0]].replace(/^The /, "")]); everyday(c[0], "c", i, c[1]); });
+  shapes.forEach((s, i) => add(s.name, "Star pattern", "h", i, s.alts));
   bod.forEach((b, i) => everyday(b.n, "b", i, b.n));
   bod.forEach((b, i) => add(b.n, b.n === "Sun" || b.n === "Moon" ? "Sky" : b.n === "Pluto" ? "Dwarf planet" : "Planet", "b", i));
   minors.forEach((m, i) => (m.el.comet ? add(m.el[0], "Comet", "k", i, [m.el[0].replace(/^[^/]*\/|.*\(|\)$/g, ""), "Comet " + m.el[0].replace(/^[^/]*\/|.*\(|\)$/g, "")]) : add(m.el[0], "Dwarf planet or asteroid", "k", i)));
@@ -5065,6 +5135,7 @@ function symbol(o) {
   }
   if (o.t === "s") return svg(`<circle r="${Math.max(2.5, 6.5 - st[o.i * 4 + 2] * 0.8)}" fill="rgb(${sCol[o.i]})"/>`);
   if (o.t === "c") return svg('<path d="M-9 5-3-4 3-1 9-7" stroke="#8fa6d8"/><g fill="#ece8dc"><circle cx="-9" cy="5" r="1.8"/><circle cx="-3" cy="-4" r="1.8"/><circle cx="3" cy="-1" r="1.8"/><circle cx="9" cy="-7" r="1.8"/></g>');
+  if (o.t === "h") return svg('<path d="M-10-4-5-5-1-2 0 4 7 5 9-2-1-2" stroke="#eca8bc"/>');
   if (o.t === "n") return svg('<circle r="4" fill="#ece6d6"/>');
   if (o.t === "z") return stationSymbol;
   if (o.t === "a") return svg('<path d="M-9 5C-6 1-3 8 0 4S6 1 9 5" stroke="#7dfab0"/><path d="M-8 0V-6M-4 1V-8M0-1V-9M4-2V-8M8 0V-6" stroke="#7dfab0" opacity="0.5"/>');
@@ -5235,7 +5306,7 @@ function fromKey(key) {
   if (!KEYS) {
     KEYS = new Map();
     const all = (t, n) => { for (let i = 0; i < n; i++) KEYS.set(keyOf({ t, i }), { t, i }); };
-    all("c", CONS.length); all("s", NS); all("m", MES.length); all("d", NDS); all("f", DF.length); all("b", bod.length); all("n", MOONS.length); all("k", minors.length); all("z", 1);
+    all("c", CONS.length); all("h", shapes.length); all("s", NS); all("m", MES.length); all("d", NDS); all("f", DF.length); all("b", bod.length); all("n", MOONS.length); all("k", minors.length); all("z", 1);
   }
   return KEYS.get(key) || null;
 }
@@ -5253,7 +5324,7 @@ function needs(o, dark) {
   if (o.t === "n") return [-6, 5];
   if (o.t === "s") return [st[o.i * 4 + 2] < 1.5 ? -6 : -12, 5];
   if (o.t === "k" && minors[o.i].mag < 8) return [-12, 10];
-  return [o.t === "c" ? -12 : dark, 10];
+  return [o.t === "c" || o.t === "h" ? -12 : dark, 10];
 }
 function favourites() { // { up: in the order of their best moments tonight, not: the others }
   const n = night(true), t0 = wallToUtc(n.noon), { sky, dark, best } = lookout(t0), out = { up: [], not: [] };
@@ -5324,7 +5395,7 @@ const kindOf = (o) => (o.t === "s" ? "Star, " + magTxt(st[o.i * 4 + 2]) : o.t ==
 const SHOWN_KEYS = new Map(SHOWN.map((g) => [g.t + g.i, g]));
 const magOf = (o) => (o.t === "b" ? bod[o.i].mag : o.t === "n" ? MOONS[o.i].mag : o.t === "s" ? st[o.i * 4 + 2] : o.t === "k" ? minors[o.i].mag : o.t === "m" ? MES[o.i][3] : dMag(DS[o.i]));
 function gearFor(o) {
-  const q = skyHere(), g = SHOWN_KEYS.get(o.t + o.i); if (o.t === "z" || o.t === "c") return 0; if (o.t === "f") return 3;
+  const q = skyHere(), g = SHOWN_KEYS.get(o.t + o.i); if (o.t === "z" || o.t === "c" || o.t === "h") return 0; if (o.t === "f") return 3;
   if (g) return Math.max(0, ["eye", "bin", "tel"].indexOf(groupHere(g) || "tel"));
   const soft = softOf(o), mag = magOf(o) + (o.t === "k" && soft ? 1 : 0);
   return o.t !== "n" && mag <= q.star ? 0 : mag <= (soft ? q.binSoft : q.bin) ? 1 : mag <= (soft ? Math.min(12, q.telSoft) : 12) ? 2 : 3;
@@ -5615,7 +5686,7 @@ $("tonightBtn").onclick = () => {
 };
 
 /* display */
-const CHECKS = { fLines: "lines", fFigures: "figures", fLabels: "labels", fMilky: "milky", fLoops: "loops", fChanging: "changing", fSound: "sound" };
+const CHECKS = { fLines: "lines", fFigures: "figures", fLabels: "labels", fMilky: "milky", fShapes: "shapes", fLoops: "loops", fChanging: "changing", fSound: "sound" };
 $("setBtn").onclick = () => { for (const [id, k] of Object.entries(CHECKS)) $(id).checked = !!S[k]; openS("viewScrim"); };
 for (const [id, k] of Object.entries(CHECKS)) $(id).onchange = () => { if (k === "sound") return setSound($(id).checked); S[k] = $(id).checked; save(); dirty = true; updateCard(true); if (k === "changing") idle(showNotice); };
 function setSky(k) { S.sky = k; save(); dirty = true; document.querySelectorAll("[data-sky]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.sky === k)); }
