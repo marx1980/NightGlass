@@ -23,6 +23,7 @@ app() {
   printf ';\nconst CLUSTERS='; cat data/clusters.json
   printf ';\nconst LUNA='; cat data/moon.json
   printf ';\nconst LANDS='; cat data/planets.json
+  printf ';\nconst PEOPLES='; cat data/skies.json
   printf ';\nconst SOLAR='; cat data/solar.json
   echo ';'
   echo '</script>'

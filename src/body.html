@@ -223,6 +223,13 @@
       <label><input type="checkbox" id="fCompare"> Compare forecasts</label>
       <label><input type="checkbox" id="fDew"> Dew warning</label>
     </div>
+    <div class="f">Constellations
+      <select class="wide" id="fPeople" aria-label="Constellations"></select>
+      <div class="seg seg-wide two" id="ownSeg" role="group" aria-label="Names" hidden>
+        <button type="button" data-own="0">English names</button>
+        <button type="button" data-own="1">Original names</button>
+      </div>
+    </div>
     <div class="f"><div class="fhead">Your sky<button type="button" class="all" id="checkBtn">Check</button></div>
       <div class="seg seg-wide four">
         <button type="button" data-sky="city">City</button>
@@ -244,7 +251,7 @@
     <button type="button" class="btn" id="resetCam">Reset compass correction and camera scale</button>
     <h3 class="sub">Data</h3>
     <p class="note" id="dataNote"></p>
-    <p class="note">Constellation figures: Johan Meuris for <a href="https://github.com/Stellarium/stellarium-skycultures" target="_blank" rel="noopener">Stellarium</a>, <a href="http://artlibre.org/licence/lal/en/" target="_blank" rel="noopener">Free Art License</a>. Map of Saturn: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Comets: <a href="https://cobs.si/" target="_blank" rel="noopener">COBS Comet Observation Database</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></p>
+    <p class="note">Constellation figures: Johan Meuris for <a href="https://github.com/Stellarium/stellarium-skycultures" target="_blank" rel="noopener">Stellarium</a>, <a href="http://artlibre.org/licence/lal/en/" target="_blank" rel="noopener">Free Art License</a>. Constellations of other peoples: <a href="https://github.com/Stellarium/stellarium-skycultures" target="_blank" rel="noopener">Stellarium</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA</a>, adapted. Map of Saturn: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Comets: <a href="https://cobs.si/" target="_blank" rel="noopener">COBS Comet Observation Database</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></p>
     <div class="brand">
       <svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="92" cy="92" r="68" fill="#121B36" stroke="#F1B45C" stroke-width="10"></circle><line x1="141" y1="141" x2="196" y2="196" stroke="#F1B45C" stroke-width="18" stroke-linecap="round"></line><polyline points="52,118 72,82 104,66 128,98 116,132" fill="none" stroke="#8FA6D8" stroke-width="3" stroke-linejoin="round"></polyline><circle cx="52" cy="118" r="5" fill="#EEF1F8"></circle><circle cx="72" cy="82" r="4.5" fill="#EEF1F8"></circle><circle cx="128" cy="98" r="5" fill="#EEF1F8"></circle><circle cx="116" cy="132" r="4" fill="#EEF1F8"></circle><path d="M104 50 L108 62 L120 66 L108 70 L104 82 L100 70 L88 66 L100 62 Z" fill="#FFFFFF"></path></svg>
       <div class="brand-name">Night<i>Glass</i></div>

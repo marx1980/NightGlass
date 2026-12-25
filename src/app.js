@@ -150,9 +150,9 @@ function fromCookie() { // the first start from the Home Screen
   const m = IOS && HOME && /(?:^|; )nightglass=([^;]+)/.exec(document.cookie); if (!m) return {};
   try { const { saved, plans } = JSON.parse(decodeURIComponent(m[1])); setCookie("", 0); return { saved, plans }; } catch (e) { return {}; }
 }
-const S = Object.assign({ lines: true, labels: true, milky: true, figures: true, changing: true, compare: true, dew: true, red: false, camFov: null, sky: "dark" }, load());
+const S = Object.assign({ lines: true, labels: true, milky: true, figures: true, changing: true, compare: true, dew: true, people: "western", own: false, red: false, camFov: null, sky: "dark" }, load());
 function load() { try { const s = localStorage.getItem("nightglass"); return s ? JSON.parse(s) : fromCookie(); } catch (e) { return {}; } }
-function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, changing: S.changing, loops: S.loops, shapes: S.shapes, compare: S.compare, dew: S.dew, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved, noticed: S.noticed, ask: S.ask, hintOff: S.hintOff, plans: S.plans, gear: S.gear, planFrom: S.planFrom, planTo: S.planTo, sound: S.sound })); } catch (e) {} keepCookie(); }
+function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, changing: S.changing, loops: S.loops, shapes: S.shapes, people: S.people, own: S.own, compare: S.compare, dew: S.dew, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved, noticed: S.noticed, ask: S.ask, hintOff: S.hintOff, plans: S.plans, gear: S.gear, planFrom: S.planFrom, planTo: S.planTo, sound: S.sound })); } catch (e) {} keepCookie(); }
 function setCity(c) { S.lat = c[3]; S.lon = c[4]; S.place = c[0]; S.country = c[1]; S.tz = usableTz(TZS[c[5]]) || tzFor(c[3], c[4]); }
 if (!(typeof S.lat === "number" && isFinite(S.lat) && typeof S.lon === "number" && isFinite(S.lon))) {
   // first visit: start in the biggest city of the browser's own time zone
@@ -214,7 +214,7 @@ function updateSky() {
       dst[i] = -hy; dst[i + 1] = hx; dst[i + 2] = hz; // east, north, up
     }
   };
-  xf(sEq, sH, NS); xf(lEq, lH, NL); xf(cEq, cH, CONS.length); xf(mEq, mH, MES.length); xf(dEq, dH, NDS); xf(fEq, fH, DF.length); xf(gEq, gH, shapes.length);
+  xf(sEq, sH, NS); xf(lEq, lH, NL); xf(cEq, cH, CONS.length); xf(mEq, mH, MES.length); xf(dEq, dH, NDS); xf(fEq, fH, DF.length); xf(gEq, gH, shapes.length); xf(pEq, pH, pMag.length); xf(wEq, wH, folk.length);
   for (const b of bod) {
     try {
       const e = A.Equator(b.n, t, obs, true, true);
@@ -331,15 +331,19 @@ const SHAPES = [
   ["Diamond Cross", [], "Between the Southern Cross and the False Cross.", "Miaplacidus θ:Car;υ:Car ω:Car"],
 ];
 const starBy = new Map(); for (const [i, n] of Object.entries(NAMES)) for (const k of [n[0].replace(/ /g, "_"), n[1].split(" ")[0] + ":" + n[2]]) if (k && !starBy.has(k)) starBy.set(k, +i); // of two with one name the brighter
+function extent(stars, eq) { // the middle of a pattern, the angle from there to its farthest star, and the largest between two of its stars
+  const at = stars.map((i) => [eq[i * 3], eq[i * 3 + 1], eq[i * 3 + 2]]), far = (m) => at.reduce((a, b) => (dot(b, m) < dot(a, m) ? b : a)), angle = (a, b) => Math.acos(Math.min(1, dot(a, b))) / D;
+  let mid = norm(at.reduce((s, v) => s.map((x, k) => x + v[k]), [0, 0, 0])); for (let k = 2; k < 60; k++) { const f = far(mid); mid = norm(mid.map((x, j) => x + (f[j] - x) / k)); }
+  return { mid, half: angle(far(mid), mid), wide: Math.max(...at.map((a) => angle(far(a), a))) };
+}
 const shapes = SHAPES.map(([name, alts, fact, lines]) => {
-  const l = lines.split(";").map((x) => x.split(" ").map((k) => starBy.get(k))), stars = [...new Set(l.flat())].sort((a, b) => a - b), at = (i) => [sEq[i * 3], sEq[i * 3 + 1], sEq[i * 3 + 2]];
-  let mid = norm(stars.reduce((s, i) => s.map((x, k) => x + at(i)[k]), [0, 0, 0])); for (let k = 2; k < 60; k++) { const f = at(stars.reduce((a, b) => (dot(at(b), mid) < dot(at(a), mid) ? b : a))); mid = norm(mid.map((x, j) => x + (f[j] - x) / k)); }
-  return { name, alts, fact, lines: l, stars, mid, half: Math.max(...stars.map((i) => Math.acos(Math.min(1, dot(at(i), mid))))) / D, wide: Math.max(...stars.map((i) => Math.max(...stars.map((j) => Math.acos(Math.min(1, dot(at(i), at(j))))))) ) / D };
+  const l = lines.split(";").map((x) => x.split(" ").map((k) => starBy.get(k))), stars = [...new Set(l.flat())].sort((a, b) => a - b);
+  return { name, alts, fact, lines: l, stars, ...extent(stars, sEq) };
 });
 const gEq = new Float32Array(shapes.length * 3), gH = new Float32Array(shapes.length * 3); shapes.forEach((s, i) => gEq.set(s.mid, i * 3));
-function shapeLines(s, clear) { // adds its lines to the path being drawn; clear: how far they end from the stars
+function shapeLines(s, clear, h = sH) { // adds its lines to the path being drawn; clear: how far they end from the stars, h: where these are
   for (const l of s.lines) for (let k = 1; k < l.length; k++) {
-    const a = l[k - 1] * 3, b = l[k] * 3, min = camOn ? 0.12 : 0.05; proj(sH[a], sH[a + 1], sH[a + 2]); if (P.c < min) continue; const x = P.x, y = P.y; proj(sH[b], sH[b + 1], sH[b + 2]); if (P.c < min) continue;
+    const a = l[k - 1] * 3, b = l[k] * 3, min = camOn ? 0.12 : 0.05; proj(h[a], h[a + 1], h[a + 2]); if (P.c < min) continue; const x = P.x, y = P.y; proj(h[b], h[b + 1], h[b + 2]); if (P.c < min) continue;
     const dx = P.x - x, dy = P.y - y, L = Math.hypot(dx, dy), g = clear / L; if (L > clear * 2 + 2) { ctx.moveTo(x + dx * g, y + dy * g); ctx.lineTo(P.x - dx * g, P.y - dy * g); }
   }
 }
@@ -361,6 +365,67 @@ function describeShape(o) {
   const s = shapes[o.i], aa = altaz(goalH(o)), cons = [...new Set(s.stars.map((i) => NAMES[i][2]))].map((c) => SKY.full[c] || c), names = s.stars.map((i) => NAMES[i][0]).filter(Boolean);
   return { key: "h" + o.i, kind: "Star pattern" + (cons.length < 3 ? " · " + cons.join(", ") : ""), name: s.name, alias: s.alts.join(" · "), a: [["Stars", String(s.stars.length)], ["Width", nf(s.wide, s.wide < 10 ? 1 : 0) + "°"], ["Faintest", magTxt(st[s.stars[s.stars.length - 1] * 4 + 2])]],
     s1l: "Brightest", s1: starName(s.stars[0]), alt: aa.alt, az: aa.az, fact: s.fact, meta: names.length > 1 ? sentence([listing(names)]) : "" };
+}
+
+/* ---------- constellations of other peoples ---------- */
+// PEOPLES (data/skies.json, made by tools/mkskies.py): [id, name in Display, adjective, constellations], each constellation as [key, English name, own name,
+// how to say it, 1 for a lunar mansion, a fact, lines]. The lines go from star to star by Hipparcos number. Object type "w"
+const FOLK = PEOPLES.peoples, pIdx = new Map(), pStar = [], pMag = [], pVec = [], hipStar = new Map(SINFO.map((r, i) => [r && r[0], i]));
+function folkStar(hip) { // its place in pEq
+  if (pIdx.has(hip)) return pIdx.get(hip); const i = hipStar.has(hip) ? hipStar.get(hip) : -1, m = PEOPLES.more[hip], v = [0, 0, 0]; if (i < 0) eqv(m[0], m[1], v, 0);
+  pIdx.set(hip, pMag.length); pStar.push(i); pMag.push(i < 0 ? m[2] : st[i * 4 + 2]); pVec.push(...(i < 0 ? v : sEq.subarray(i * 3, i * 3 + 3))); return pMag.length - 1;
+}
+const folk = FOLK.flatMap(([id, , adj, list]) => list.map(([key, en, own, say, mansion, fact, lines]) => {
+  const l = lines.split(",").map((x) => x.split(" ").map((h) => folkStar(+h))), stars = [...new Set(l.flat())].sort((a, b) => pMag[a] - pMag[b]);
+  return { id, adj, key, en, own, say, mansion, fact, lines: l, stars, one: stars.length === 1, ...extent(stars, pVec) };
+}));
+const pEq = new Float32Array(pVec), pH = new Float32Array(pVec.length), wEq = new Float32Array(folk.length * 3), wH = new Float32Array(folk.length * 3); folk.forEach((f, i) => wEq.set(f.mid, i * 3));
+let people = []; // those of the people chosen in Display, the brightest and largest first; empty for the Western ones
+const folkOf = new Map(); // which of them a star belongs to
+function setPeople(id) {
+  S.people = FOLK.some((p) => p[0] === id) ? id : "western"; FIND = null; folkOf.clear();
+  people = folk.map((f, i) => i).filter((i) => folk[i].id === S.people).sort((a, b) => pMag[folk[a].stars[0]] - folk[a].wide / 10 - pMag[folk[b].stars[0]] + folk[b].wide / 10);
+  for (const i of [...people].sort((a, b) => folk[b].wide - folk[a].wide)) for (const k of folk[i].stars) if (pStar[k] >= 0) folkOf.set(pStar[k], i); // the smallest one wins
+}
+const folkName = (f) => (S.own && f.own) || f.en, folkNames = (f) => [...new Set([f.en, f.own, f.say])].filter((x) => x && x !== folkName(f));
+const chosenFolk = () => [pinned, goal].filter((o) => o && o.t === "w").map((o) => o.i);
+function traceFolk(i, r = 8) { // its lines, or a circle around a single star
+  const f = folk[i]; if (!f.one) return shapeLines(f, 5, pH); proj(wH[i * 3], wH[i * 3 + 1], wH[i * 3 + 2]); if (P.c > 0.05) { ctx.moveTo(P.x + r, P.y); ctx.arc(P.x, P.y, r, 0, Math.PI * 2); }
+}
+function folkAt(h, max = 9) { // the one nearest to a direction, by its stars and the lines between them; −1 when none is within `max` degrees
+  let best = -1, top = Math.cos(max * D);
+  for (const i of people) for (const l of folk[i].lines) for (let k = 0; k < l.length; k++) {
+    const a = l[k] * 3, b = l[Math.min(k + 1, l.length - 1)] * 3;
+    for (let q = 0; q < 1; q += 0.25) { const x = pH[a] + (pH[b] - pH[a]) * q, y = pH[a + 1] + (pH[b + 1] - pH[a + 1]) * q, z = pH[a + 2] + (pH[b + 2] - pH[a + 2]) * q, c = (x * h[0] + y * h[1] + z * h[2]) / Math.hypot(x, y, z); if (c > top) { top = c; best = i; } }
+  }
+  return best;
+}
+function drawFolk() {
+  const own = chosenFolk().filter((i) => !S.lines || !people.includes(i)), all = S.lines ? people : []; if (!all.length && !own.length) return;
+  ctx.strokeStyle = "rgba(130,160,225,0.5)"; ctx.lineWidth = 1.1; ctx.beginPath(); for (const i of [...all, ...own]) traceFolk(i); ctx.stroke();
+  const aim = all.length && !pinned ? folkAt(F) : -1; if (aim >= 0) { ctx.strokeStyle = "rgba(160,188,245,0.85)"; ctx.lineWidth = 1.5; ctx.beginPath(); traceFolk(aim); ctx.stroke(); }
+}
+function labelFolk(place) { // under it or above it, or in the middle of a wide one. Small and faint ones get their name closer in
+  const own = chosenFolk(), deep = 2.2 + Math.max(0, Math.log2(70 / V.fov)) * 2.4;
+  for (const i of [...own, ...(S.lines ? people.filter((k) => !own.includes(k)) : [])]) {
+    const f = folk[i]; if (goal && goal.t === "w" && goal.i === i) continue; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, behind = false;
+    for (const k of f.stars) { proj(pH[k * 3], pH[k * 3 + 1], pH[k * 3 + 2]); if (P.c < 0.1) { behind = true; break; } x0 = Math.min(x0, P.x); x1 = Math.max(x1, P.x); y0 = Math.min(y0, P.y); y1 = Math.max(y1, P.y); }
+    if (behind || (!own.includes(i) && pMag[f.stars[0]] > deep && x1 - x0 + y1 - y0 < 90)) continue;
+    const mid = (x0 + x1) / 2, gap = f.one ? 22 : 18; proj(wH[i * 3], wH[i * 3 + 1], wH[i * 3 + 2]); const spots = [[mid, y1 + gap], [mid, y0 - gap + 9]]; if (x1 - x0 > 130 && y1 - y0 > 60) spots.unshift([P.x, P.y]);
+    for (const [x, y] of spots) {
+      if (x < 0 || x > W || y < 0 || y > H) continue;
+      const w = place(folkName(f), x, y, "600 12.5px " + uiFont, "rgba(166,190,240,0.95)", true); if (w) { cands.push({ t: "w", i, x, y: y - 4, w: 8, lx: x, ly: y - 4, lw: w / 2 }); break; }
+    }
+  }
+}
+function describeFolk(i, hint = "") {
+  const f = folk[i], aa = altaz(goalH({ t: "w", i })), known = f.stars.filter((k) => pStar[k] >= 0), real = f.stars.filter((k) => pMag[k] < 99), names = known.map((k) => NAMES[pStar[k]]).filter((n) => n && n[0]).map((n) => n[0]);
+  const west = [...new Set(real.map((k) => { try { return A.Constellation(((Math.atan2(pEq[k * 3 + 1], pEq[k * 3]) / D / 15) + 24) % 24, Math.asin(pEq[k * 3 + 2]) / D).symbol; } catch (e) { return ""; } }))].filter(Boolean).map((c) => SKY.full[c] || c);
+  const star = f.one && known.length ? pStar[known[0]] : -1, wide = ["Width", nf(f.wide, f.wide < 10 ? 1 : 0) + "°"];
+  return { key: "w" + i, kind: f.adj + (f.mansion ? " · Lunar mansion" : f.one ? " star" : " constellation"), name: folkName(f), alias: folkNames(f).join(" · "),
+    a: star >= 0 ? [["Star", starName(star)], ["Distance", fmtLy((SINFO[star] || [])[1])], ["Western", west[0] || "—"]] : [["Stars", String(real.length || "None")], wide, real.length ? ["Faintest", magTxt(pMag[real[real.length - 1]])] : ["Needs", "Dark sky"]],
+    s1l: star >= 0 ? "Brightness" : real.length ? "Brightest" : "Made of", s1: star >= 0 ? magTxt(magNow(star)) : !real.length ? "Dark clouds" : names.length && pMag[known[0]] === pMag[real[0]] ? starName(pStar[known[0]]) : magTxt(pMag[real[0]]), alt: aa.alt, az: aa.az,
+    fact: [hint, f.fact].filter(Boolean).join(" "), meta: star >= 0 || !real.length ? "" : "Western: " + listing(west) + "." };
 }
 
 /* ---------- how dark the sky is here ---------- */
@@ -480,7 +545,7 @@ async function keepFigures() {
   try { for (const g of fig.list) if (!g.asked) await (await fetch(g.url)).blob(); } catch (e) { fig.kept = false; }
 }
 function drawFigures() {
-  if (!S.figures || V.fov < 8) return;
+  if (!S.figures || people.length || V.fov < 8) return;
   if (!fig.cv) { startFigures(); setTimeout(keepFigures, 8000); }
   const gl = fig.gl; if (!gl) return;
   const q = Math.min(DPR, 2), w = Math.round(W * q), h = Math.round(H * q), c = fig.cv, aim = conSymAt(F), aims = [aim && figOf(aim.symbol), goal && goal.t === "c" && figOf(CONS[goal.i][0])], axes = [R, U, F].map(eqjOf);
@@ -779,7 +844,7 @@ function draw() {
   drawFigures();
 
   // constellation lines
-  if (S.lines) {
+  if (S.lines && !people.length) {
     ctx.strokeStyle = "rgba(130,160,225,0.34)"; ctx.lineWidth = 1;
     ctx.beginPath();
     for (let i = 0; i < NL; i += 2) {
@@ -796,7 +861,7 @@ function draw() {
     ctx.stroke();
   }
 
-  drawShapes();
+  drawFolk(); drawShapes();
   const hours = timeBar.open && pinned ? drawPath(pinned) : [], turns = drawLoop();
 
   drawClusters(deep);
@@ -935,8 +1000,8 @@ function draw() {
       proj(mH[i * 3], mH[i * 3 + 1], mH[i * 3 + 2]); if (!onScreen(0)) continue;
       place(m[1] || m[0], P.x + beside("m", i, 8), P.y + 12, "italic 400 14px " + dispFont, "rgba(175,195,235,0.8)");
     }
-    labelShapes(place); labelDSO(place, beside); labelClusters(place);
-    if (S.lines) for (let i = 0; i < CONS.length; i++) {
+    labelFolk(place); labelShapes(place); labelDSO(place, beside); labelClusters(place);
+    if (S.lines && !people.length) for (let i = 0; i < CONS.length; i++) {
       proj(cH[i * 3], cH[i * 3 + 1], cH[i * 3 + 2]); if (!onScreen(0) || P.c < 0.2) continue;
       place(CONS[i][1].toUpperCase(), P.x, P.y, "500 11px " + uiFont, "rgba(150,172,222,0.62)", true);
     }
@@ -1086,7 +1151,7 @@ function drawReticle() {
   }
   target = best;
   if (trail && byHand()) return; // the circle on the map is the view of the binoculars, not of the phone
-  const show = pinned ? findCand(pinned) : target;
+  const show = pinned && (pinned.t === "w" || pinned.t === "h") ? pinned : pinned ? findCand(pinned) : target; // a pattern is marked even where its name finds no room
   ctx.strokeStyle = target && !pinned ? "rgba(241,180,92,0.95)" : "rgba(233,237,246,0.55)";
   ctx.lineWidth = 1.4;
   const g = 22;
@@ -1100,7 +1165,7 @@ function drawReticle() {
   }
   if (show && !(goal && goal.t === show.t && goal.i === show.i)) {
     ctx.strokeStyle = "#f1b45c"; ctx.lineWidth = 1.6;
-    if (show.t === "h") { ctx.lineWidth = 2; ctx.beginPath(); shapeLines(shapes[show.i], 6); ctx.stroke(); } else ring(show, show.x, show.y, 13);
+    if (show.t === "h") { ctx.lineWidth = 2; ctx.beginPath(); shapeLines(shapes[show.i], 6); ctx.stroke(); } else if (show.t === "w") { ctx.lineWidth = 2; ctx.beginPath(); traceFolk(show.i, 13); ctx.stroke(); } else ring(show, show.x, show.y, 13);
   }
 }
 function findCand(p) { return cands.find((c) => c.t === p.t && c.i === p.i) || null; }
@@ -1749,7 +1814,7 @@ function describeField(o) {
 const SIDEREAL = 1.00273790935; // turns of the sky per day
 const wrapH = (h) => ((h % 24) + 36) % 24 - 12; // hours, −12 to 12
 const observer = () => new A.Observer(S.lat, S.lon, 0);
-const FIXED = { s: sEq, m: mEq, d: dEq, f: fEq, c: cEq, h: gEq };
+const FIXED = { s: sEq, m: mEq, d: dEq, f: fEq, c: cEq, h: gEq, w: wEq };
 const hostOf = (g) => (g.t === "l" ? MOON : g.t === "o" ? landHost(g.i) : g); // a crater rises with its Moon or planet
 // where an object is at a moment, seen from here: right ascension (hours) and declination (degrees) of that date
 function eqAt(g, ms) {
@@ -1815,10 +1880,12 @@ function describe(o) {
     const cv3 = o && [cH[o.i * 3], cH[o.i * 3 + 1], cH[o.i * 3 + 2]];
     const aa = altaz(o ? cv3 : F), c = o ? { symbol: CONS[o.i][0], name: CONS[o.i][1] } : conSymAt(F), ci = c && CINFO[c.symbol];
     if (!o && c) c.name = SKY.full[c.symbol] || c.name;
+    const f = o ? -1 : folkAt(F);
     const hint = aa.alt < 0 ? (o ? "Its centre is below the horizon." : "The crosshair is below the horizon.") : sunAlt > -0.8 ? "The Sun is up, so stars aren't visible right now. Tap the clock and slide to the night." : sunAlt > -6 ? "It's twilight, so only the brightest stars are visible." : "";
+    if (f >= 0) return describeFolk(f, hint);
     if (!ci) return { key: "c?", kind: "Sky", name: "—", alias: "", a: [], s1l: "Brightness", s1: "—", alt: aa.alt, az: aa.az, fact: hint, meta: "" };
     const [area, raC, dmin, dmax, count, bi, rank] = ci, bn = bi >= 0 ? starName(bi) : "—";
-    return { key: "c" + c.symbol, kind: "Constellation" + (ZODIAC.has(c.symbol) ? " · Zodiac" : ""), name: c.name, alias: MEANING[c.symbol] || "",
+    return { key: "c" + c.symbol, kind: (people.length ? "Western constellation" : "Constellation") + (ZODIAC.has(c.symbol) ? " · Zodiac" : ""), name: c.name, alias: MEANING[c.symbol] || "",
       a: [["Area", nf(area, 0) + " sq°"], ["Size rank", ord(rank) + " of 88"], ["Visible stars", nf(count, 0)]],
       s1l: "Brightest", s1: bn, alt: aa.alt, az: aa.az,
       fact: (hint ? hint + " " : "") + `Best seen in the evening in ${bestMonth(raC)}. ` + conVis(dmin, dmax),
@@ -1827,6 +1894,7 @@ function describe(o) {
         c.symbol === "Oph" && "The Sun passes through it every December, although it isn't one of the traditional zodiac signs"]) };
   }
   if (o.t === "h") return describeShape(o);
+  if (o.t === "w") return describeFolk(o.i);
   if (o.t === "b") return describeBody(o);
   if (o.t === "n") return describeMoon(o);
   if (o.t === "l") return describeLuna(o);
@@ -1840,7 +1908,7 @@ function describe(o) {
   if (o.t === "s") {
     const i = o.i, n = NAMES[i], h = [sH[i * 3], sH[i * 3 + 1], sH[i * 3 + 2]], aa = altaz(h), inf = SINFO[i] || [];
     const [hip, ly, sp, T, L, R, M, kc, vname, vmin, vmax, wf = 0] = inf;
-    const con = (n && SKY.full[n[2]]) || conAt(h) || "", name = starName(i);
+    const con = (folkOf.has(i) && folkName(folk[folkOf.get(i)])) || (n && SKY.full[n[2]]) || conAt(h) || "", name = starName(i);
     const desig = n && n[0] && n[1] ? n[1] : "";
     const spec = sp ? sp.replace(/\+?\.{2,}$/, "").replace(/([0-9.])(Iab|Ia|Ib|III|II|IV|V|I)/, "$1 $2") : "";
     const far = ly > 1500, est = (s) => (s === "—" ? s : "≈" + s);
@@ -2300,6 +2368,7 @@ function goalH(g) {
   switch (g.t) {
     case "c": return v(cH, g.i);
     case "h": return v(gH, g.i);
+    case "w": return v(wH, g.i);
     case "s": return v(sH, g.i);
     case "m": return v(mH, g.i);
     case "d": return v(dH, g.i);
@@ -2320,6 +2389,7 @@ function goalName(g) {
   switch (g.t) {
     case "c": return CONS[g.i][1];
     case "h": return shapes[g.i].name;
+    case "w": return folkName(folk[g.i]);
     case "s": return starName(g.i);
     case "m": return mesName(MES[g.i]);
     case "d": return DS[g.i][1] || DS[g.i][0];
@@ -2369,9 +2439,10 @@ function drawGuide() {
     ctx.stroke();
   }
   if (goal.t === "h") { ctx.strokeStyle = GREEN; ctx.lineWidth = (S.red ? 4.2 : 3) * pulse; ctx.shadowColor = glow; ctx.shadowBlur = 6; ctx.beginPath(); shapeLines(shapes[goal.i], 6); ctx.stroke(); }
+  if (goal.t === "w") { ctx.strokeStyle = GREEN; ctx.lineWidth = (S.red ? 4.2 : 3) * pulse; ctx.shadowColor = glow; ctx.shadowBlur = 6; ctx.beginPath(); traceFolk(goal.i, S.red ? 19 : 17); ctx.stroke(); }
   proj(h[0], h[1], h[2]);
   if (onScreen(0) && P.c > 0) {
-    if (goal.t !== "c" && goal.t !== "h") {
+    if (goal.t !== "c" && goal.t !== "h" && goal.t !== "w") {
       ctx.strokeStyle = GREEN; ctx.lineWidth = (S.red ? 3.2 : 2.4) * pulse; ctx.shadowColor = glow; ctx.shadowBlur = 6;
       ring(now, P.x, P.y, S.red ? 19 : 17);
     }
@@ -2404,7 +2475,7 @@ function moonRoom() {
 const nearFov = (i) => { const n = bod[i].n; return Math.min(W, H) * WIKI[n].r * (n === "Saturn" ? RING_OUT : 1) / (bod[i].dist * AU_KM) / D / moonRoom(); };
 // a cluster: its main part fills the room, but not closer in than its stars bear
 const swarmFov = (q) => Math.min(20, Math.max(q.ball ? 0.45 : 0.6, Math.min(W, H) * (/^NGC 8[68][94]$/.test(q.id) ? 38 : q.main) / 60 / moonRoom())); // both halves of the Double Cluster
-const shapeFov = (i) => Math.max(12, Math.min(90, Math.min(W, H) * (shapes[i].half + 1) / moonRoom()));
+const shapeFov = (s) => Math.max(s.one ? 40 : 12, Math.min(90, Math.min(W, H) * (s.half + 1) / moonRoom()));
 const isSwarm = (o) => !!swarm(o) && !swarm(o).hollow;
 const isNear = (o) => !!o && isSwarm(o) ? !trail && V.fov < 2.2 * swarmFov(swarm(o)) && !!findCand(o) : !!o && (o.t === "b" || o.t === "o") && hostOf(o).i > 0 && bod[hostOf(o).i].disc > DISC && !!findCand(hostOf(o));
 function aim(o, fov) { const a = altaz(goalH(o)); return { az: a.az, alt: Math.max(-89, Math.min(89, a.alt - (o.t === "p" && trail ? trail.lift : lift) * fov / Math.min(W, H))) }; }
@@ -2413,7 +2484,7 @@ function turnTo(g, near) {
   if (g.t === "o") { // a place on a planet: the whole planet, or closer in when it is small
     const f = lands[g.i], i = f.k, small = !landAway(g) && !f.ring && !f.belt && f.wide && f.wide / WIKI[f.p].r < 0.1; near = nearFov(i); if (small) near /= 3; else g = landHost(g.i); if (small) lift = 0;
   } else if (g.t === "p") near = trail ? trailFov() : check ? checkFov() : loopFov();
-  else { lift = 0; if (!near) near = g.t === "b" && g.i ? nearFov(g.i) : isSwarm(g) ? swarmFov(swarm(g)) : g.t === "a" ? 75 : g.t === "h" ? shapeFov(g.i) : 0; }
+  else { lift = 0; if (!near) near = g.t === "b" && g.i ? nearFov(g.i) : isSwarm(g) ? swarmFov(swarm(g)) : g.t === "a" ? 75 : g.t === "h" ? shapeFov(shapes[g.i]) : g.t === "w" ? shapeFov(folk[g.i]) : 0; }
   const was = Math.max(g.t === "c" ? 55 : 30, Math.min(75, zoomed || V.fov)), mag = g.t === "m" ? MES[g.i][3] : g.t === "d" && DS[g.i][2] !== "BH" ? dMag(DS[g.i]) : 0;
   const shows = g.t === "n" ? 0.5 : g.t === "l" ? (LUNA[g.i][5] > 250 ? 0.6 : 0.3) : g.t === "o" ? near : g.t === "k" && !cometShown(minors[g.i]) ? 25 : mag ? 66 / Math.pow(2, (mag - 3 - skyHere().star) / 1.4) : 90; // see dsoLimit
   const fov = Math.max(near ? 0 : 0.3, Math.min(near || was, shows)), to = aim(g, fov);
@@ -2757,9 +2828,9 @@ const EVERYDAY = {
 };
 function buildFind() {
   // ids: other names that count as an exact match ("M1", "NGC 1952", "Alpha Centauri")
-  const out = [], add = (name, sub, t, i, ids = [], after = 0) => {
+  const out = [], add = (name, sub, t, i, ids = [], after = 0, last = 0) => {
     if (!name) return;
-    const f = ids.filter(Boolean).map(fold); out.push({ name, sub, t, i, n: fold(name), ids: f, k: [fold(name), ...f].join(" "), w: fold(sub), len: name.length + after });
+    const f = ids.filter(Boolean).map(fold); out.push({ name, sub, t, i, last, n: fold(name), ids: f, k: [fold(name), ...f].join(" "), w: fold(sub), len: name.length + after });
   }, everyday = (key, t, i, name) => (EVERYDAY[key] || []).forEach((x, nth) => add(x, name, t, i, [], nth * 20));
   CONS.forEach((c, i) => { add(c[1], "Constellation · " + MEANING[c[0]], "c", i, [c[0], SKY.full[c[0]], MEANING[c[0]].replace(/^The /, "")]); everyday(c[0], "c", i, c[1]); });
   shapes.forEach((s, i) => add(s.name, "Star pattern", "h", i, s.alts));
@@ -2779,6 +2850,7 @@ function buildFind() {
   DS.forEach((o, i) => add(o[1] || o[0], "Deep-sky · " + (DTYPE[o[2]] || o[2]), "d", i, [o[0], o[14] && "Caldwell " + o[14], o[2] === "BH" && "black hole galactic centre center milky way supermassive"]));
   DF.forEach((o, i) => add(o.name, "Deep field", "f", i));
   moonside(false); // many small craters share their names with stars
+  folk.forEach((f, i) => add(folkName(f), f.adj + (f.mansion ? " lunar mansion" : f.one ? " star" : " constellation"), "w", i, [...folkNames(f), folkName(f).replace(/^The /, ""), f.en.replace(/^The /, "")], 0, f.id === S.people ? 0 : 2.6)); // those of the other peoples come after what the map shows
   return out;
 }
 // typing mistakes between q and the beginning of s: letters missing, added, wrong or swapped. Returns [mistakes, letters of s left over]
@@ -2802,15 +2874,15 @@ function findMatches(q) {
   // rank: 0 the name, 1 its beginning, 1.5 a word in it, 2 the beginning of one, 3 all the words in any order, 4 letters within a word. Names with typing mistakes come between
   for (const e of FIND) {
     const s = e.n === qn || e.ids.includes(qn) ? 0 : e.n.startsWith(qn) ? 1 : (" " + e.k + " ").includes(" " + qn + " ") ? 1.5 : (" " + e.k).includes(" " + qn) ? 2 : words.every((w) => (" " + e.k + " " + e.w).includes(" " + w)) ? 3 : e.k.includes(qn) ? 4 : -1;
-    if (s >= 0) hits.push([s, s && s !== 3 ? e.len : 0, e]);
+    if (s >= 0) hits.push([s + e.last, s && s !== 3 ? e.len : 0, e]);
   }
-  if (qn.length > 2 && !/\d/.test(qn) && !hits.some((h) => h[0] < 3)) {
+  if (qn.length > 2 && !/\d/.test(qn) && !hits.some((h) => h[0] - h[2].last < 3)) {
     let most = qn.length < 6 ? 1 : qn.length < 10 ? 2 : 3; const near = [];
     for (const e of FIND) for (const id of [e.n, ...e.ids]) for (let k = 0; k >= 0; k = id.indexOf(" ", k) + 1 || -1) {
       const s = id.slice(k, k + qn.length + most); if (/\d/.test(s) || s.length < qn.length - most) continue;
       const [d, rest] = typos(qn, s); if (d <= most) { most = d; near.push([d, rest + id.length - k - s.length, e]); }
     }
-    for (const [d, rest, e] of near) if (d === most) hits.push([d === 1 && !rest ? 2.5 : 3.5, rest, e]);
+    for (const [d, rest, e] of near) if (d === most) hits.push([(d === 1 && !rest ? 2.5 : 3.5) + e.last, rest, e]);
   }
   hits.sort((a, b) => a[0] - b[0] || a[1] - b[1]); // otherwise in list order, stars brightest first
   const seen = new Set(); return hits.filter(([, , e]) => !seen.has(e.t + e.i) && seen.add(e.t + e.i)).slice(0, 10).map((h) => h[2]);
@@ -3636,6 +3708,7 @@ function symbol(o) {
   }
   if (o.t === "s") return svg(`<circle r="${Math.max(2.5, 6.5 - st[o.i * 4 + 2] * 0.8)}" fill="rgb(${sCol[o.i]})"/>`);
   if (o.t === "c") return svg('<path d="M-9 5-3-4 3-1 9-7" stroke="#8fa6d8"/><g fill="#ece8dc"><circle cx="-9" cy="5" r="1.8"/><circle cx="-3" cy="-4" r="1.8"/><circle cx="3" cy="-1" r="1.8"/><circle cx="9" cy="-7" r="1.8"/></g>');
+  if (o.t === "w") return svg('<path d="M-9 5-3-4 3-1 9-7" stroke="#a6bef0"/><g fill="#ece8dc"><circle cx="-9" cy="5" r="1.8"/><circle cx="-3" cy="-4" r="1.8"/><circle cx="3" cy="-1" r="1.8"/><circle cx="9" cy="-7" r="1.8"/></g>');
   if (o.t === "h") return svg('<path d="M-10-4-5-5-1-2 0 4 7 5 9-2-1-2" stroke="#eca8bc"/>');
   if (o.t === "n") return svg('<circle r="4" fill="#ece6d6"/>');
   if (o.t === "z") return stationSymbol;
@@ -3823,13 +3896,13 @@ const objRow = (o, stops) => listRow(symbol(o), goalName(o), cap([o.lead, o.when
   stopAt(stops, { t: o.t, i: o.i, first: o.first, best: o.best == null ? null : o.best, go: () => { closeS("tonightScrim"); setGoal({ t: o.t, i: o.i }); } }));
 
 /* favourites: kept on the phone under names that survive a rebuild of the catalogues, such as "m:M31" or "s:32349" (a star's Hipparcos number) */
-const keyOf = (o) => o.t + ":" + (o.t === "s" ? SINFO[o.i][0] : o.t === "m" ? MES[o.i][0] : o.t === "d" ? DS[o.i][0] : goalName(o));
+const keyOf = (o) => o.t + ":" + (o.t === "s" ? SINFO[o.i][0] : o.t === "m" ? MES[o.i][0] : o.t === "d" ? DS[o.i][0] : o.t === "w" ? folk[o.i].id + ":" + folk[o.i].key : goalName(o));
 let KEYS = null;
 function fromKey(key) {
   if (!KEYS) {
     KEYS = new Map();
     const all = (t, n) => { for (let i = 0; i < n; i++) KEYS.set(keyOf({ t, i }), { t, i }); };
-    all("c", CONS.length); all("h", shapes.length); all("s", NS); all("m", MES.length); all("d", NDS); all("f", DF.length); all("b", bod.length); all("n", MOONS.length); all("k", minors.length); all("z", 1);
+    all("c", CONS.length); all("h", shapes.length); all("w", folk.length); all("s", NS); all("m", MES.length); all("d", NDS); all("f", DF.length); all("b", bod.length); all("n", MOONS.length); all("k", minors.length); all("z", 1);
   }
   return KEYS.get(key) || null;
 }
@@ -3847,7 +3920,7 @@ function needs(o, dark) {
   if (o.t === "n") return [-6, 5];
   if (o.t === "s") return [st[o.i * 4 + 2] < 1.5 ? -6 : -12, 5];
   if (o.t === "k" && minors[o.i].mag < 8) return [-12, 10];
-  return [o.t === "c" || o.t === "h" ? -12 : dark, 10];
+  return [o.t === "c" || o.t === "h" || o.t === "w" ? -12 : dark, 10];
 }
 function favourites() { // { up: in the order of their best moments tonight, not: the others }
   const n = night(true), t0 = wallToUtc(n.noon), { sky, dark, best } = lookout(t0), out = { up: [], not: [] };
@@ -3918,7 +3991,7 @@ const kindOf = (o) => (o.t === "s" ? "Star, " + magTxt(st[o.i * 4 + 2]) : o.t ==
 const SHOWN_KEYS = new Map(SHOWN.map((g) => [g.t + g.i, g]));
 const magOf = (o) => (o.t === "b" ? bod[o.i].mag : o.t === "n" ? MOONS[o.i].mag : o.t === "s" ? st[o.i * 4 + 2] : o.t === "k" ? minors[o.i].mag : o.t === "m" ? MES[o.i][3] : dMag(DS[o.i]));
 function gearFor(o) {
-  const q = skyHere(), g = SHOWN_KEYS.get(o.t + o.i); if (o.t === "z" || o.t === "c" || o.t === "h") return 0; if (o.t === "f") return 3;
+  const q = skyHere(), g = SHOWN_KEYS.get(o.t + o.i); if (o.t === "z" || o.t === "c" || o.t === "h" || o.t === "w") return 0; if (o.t === "f") return 3;
   if (g) return Math.max(0, ["eye", "bin", "tel"].indexOf(groupHere(g) || "tel"));
   const soft = softOf(o), mag = magOf(o) + (o.t === "k" && soft ? 1 : 0);
   return o.t !== "n" && mag <= q.star ? 0 : mag <= (soft ? q.binSoft : q.bin) ? 1 : mag <= (soft ? Math.min(12, q.telSoft) : 12) ? 2 : 3;
@@ -4210,11 +4283,18 @@ $("tonightBtn").onclick = () => {
 
 /* display */
 const CHECKS = { fLines: "lines", fFigures: "figures", fLabels: "labels", fMilky: "milky", fShapes: "shapes", fLoops: "loops", fChanging: "changing", fSound: "sound", fCompare: "compare", fDew: "dew" };
-$("setBtn").onclick = () => { for (const [id, k] of Object.entries(CHECKS)) $(id).checked = !!S[k]; openS("viewScrim"); };
+const peopleRows = () => { $("fFigures").disabled = people.length > 0; $("ownSeg").hidden = !people.some((i) => folk[i].own && folk[i].own !== folk[i].en); document.querySelectorAll("[data-own]").forEach((b) => b.setAttribute("aria-pressed", !!S.own === (b.dataset.own === "1"))); };
+for (const [id, name] of [["western", "Western"], ...FOLK]) $("fPeople").add(new Option(name, id));
+$("fPeople").onchange = () => {
+  setPeople($("fPeople").value); const gone = (o) => !!o && (o.t === "c" || (o.t === "w" && folk[o.i].id !== S.people)); if (gone(goal)) $("guideStop").click(); if (gone(pinned)) pinned = null;
+  save(); peopleRows(); dirty = true; updateCard(true);
+};
+document.querySelectorAll("[data-own]").forEach((b) => (b.onclick = () => { S.own = b.dataset.own === "1"; FIND = null; save(); peopleRows(); dirty = true; updateCard(true); }));
+$("setBtn").onclick = () => { $("fPeople").value = S.people; peopleRows(); for (const [id, k] of Object.entries(CHECKS)) $(id).checked = !!S[k]; openS("viewScrim"); };
 for (const [id, k] of Object.entries(CHECKS)) $(id).onchange = () => { if (k === "sound") return setSound($(id).checked); S[k] = $(id).checked; save(); dirty = true; updateCard(true); if (k === "changing") idle(showNotice); };
 function setSky(k) { S.sky = k; save(); dirty = true; document.querySelectorAll("[data-sky]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.sky === k)); }
 document.querySelectorAll("[data-sky]").forEach((x) => (x.onclick = () => setSky(x.dataset.sky)));
-setSky(S.sky);
+setSky(S.sky); setPeople(S.people);
 
 let toastT = null;
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 5200); }
