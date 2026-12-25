@@ -104,6 +104,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
 .statwrap .stats { border-top: 0; padding-top: 0; }
 .seg-wide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-transform: none; letter-spacing: 0; }
 .seg-wide.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.seg-wide.two { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 2px; }
 .seg-wide button { padding: 9px 0; font-size: 14px; }
 /* name only: a small label that still says what is in the crosshair */
 .card.name { width: fit-content; max-width: 100%; padding: 8px 8px 8px 14px; gap: 0; border-radius: 14px; }
@@ -163,6 +164,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
 .btn.primary { background: var(--amber); color: #1a1206; border-color: transparent; }
 .checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
 .checks label { display: flex; align-items: center; gap: 6px; font-size: 15px; cursor: pointer; }
+.checks label:has(:disabled) { opacity: .4; cursor: default; }
 .checks input { accent-color: var(--amber); width: 18px; height: 18px; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .sheet { touch-action: pan-y; overscroll-behavior: contain; }
@@ -242,7 +244,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
 .eve .moon { flex: none; } .eve .moon svg { width: 13px; height: 13px; margin-right: 5px; vertical-align: -2px; }
 .eve canvas { display: block; width: 100%; height: 16px; margin-top: 3px; }
 .planset { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
-.planset select { height: 40px; min-width: 0; padding: 0 4px 0 8px; box-sizing: border-box; font: 500 15px var(--ui); color: var(--ink); background: #131a2e; border: 1px solid var(--hair); border-radius: 10px; }
+.planset select, select.wide { height: 40px; min-width: 0; padding: 0 4px 0 8px; box-sizing: border-box; font: 500 15px var(--ui); color: var(--ink); background: #131a2e; border: 1px solid var(--hair); border-radius: 10px; }
 .duo { display: flex; align-items: center; gap: 10px; }
 .duo .icon { width: 36px; height: 36px; position: relative; }
 .duo .icon::after { content: ""; position: absolute; inset: -6px; }
