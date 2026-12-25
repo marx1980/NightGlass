@@ -16,6 +16,8 @@ Choose a planet and it fills the screen, turned, tilted and lit as it is at that
 
 Choose a star cluster, or zoom in on it, and it shows its stars as binoculars or a small telescope would: about 5,400 stars in 115 clusters, such as the Pleiades, the Beehive and the Double Cluster, placed, sized and coloured as they are. The deeper you zoom and the darker your sky, the fainter the stars that appear. Light too faint to split into stars is a soft glow, as are the balls of globular clusters.
 
+Zoom in on a nebula, a galaxy or a globular cluster and its symbol turns into a photo, at its true place, size and angle. There are 477 photos of 634 objects, from amateurs, observatories and a sky survey; choose an object and the magnifier on its card goes to the photo and back. The card names the author and the licence. Photos show colours and faint outer parts that no eye sees through a telescope. Real photos under Display switches them off.
+
 Comets are on the map with their tail pointing away from the Sun, as in the sky. The app knows the orbits of those that get bright enough for a small telescope within about a year. They are in Find, and under Tonight when they are up and bright enough for your sky. How bright a comet gets is always an estimate.
 
 The bar at the top of Tonight shows the cloud cover hour by hour, with the clear hours of the night in words, the temperature and the wind. The longer a grey bar, the more of the sky is covered; fog counts as full cover. The forecast reaches a week ahead: change the date and Tonight shows that night.
@@ -52,7 +54,7 @@ Constellations under Display changes whose constellations the map shows: the Wes
 
 Check, next to Your sky, finds out how dark it is where you stand. It rings a star near a bright one and asks whether you see it, then goes on to a fainter one or tries another like it; after two to six stars it sets City, Suburb, Country or Dark. Give your eyes ten minutes in the dark first. It works once it is dark and no bright Moon is up; at other times it says from when.
 
-Once opened, it also works without a connection; only the photos need one, the cloud forecast is kept for a day, and the Space Station's orbit has to be refreshed online at least once a week. The page checks for a newer version each time it opens online.
+Once opened, it also works without a connection; the photos of the Messier objects are kept for that too, and any other photo on the map once it has been seen. Only the pictures behind the photo button need a connection, the cloud forecast is kept for a day, and the Space Station's orbit has to be refreshed online at least once a week. The page checks for a newer version each time it opens online.
 
 ## Layout
 
@@ -63,6 +65,7 @@ Once opened, it also works without a connection; only the photos need one, the c
 - `figures/`: drawings of the constellations by Johan Meuris for Stellarium (Free Art License, see `figures/README.md`); loaded when figures are shown
 - `moon/`: brightness and slopes of the Moon's near side; loaded the first time the Moon is seen close up
 - `planets/`: maps of Mercury, Mars, Jupiter, Saturn and Pluto; loaded the first time one is seen close up
+- `photos/`: photos of nebulae, galaxies and clusters for the map, each loaded when it comes into view; authors and licences in `photos/README.md`
 - `fonts/`: Barlow Semi Condensed and Instrument Serif (SIL Open Font License)
 - `sw.js`: keeps a copy of the page on the phone for offline use
 - `tools/build.sh`: rebuilds `index.html` and `dist/page.html`
@@ -74,6 +77,7 @@ Once opened, it also works without a connection; only the photos need one, the c
 - `tools/mkmilky.py`: rebuilds `data/milky.js` (the glow of the Milky Way) from d3-celestial's `mw.json`
 - `tools/mkfigures.py`: copies the drawings to `figures/` and writes `data/figures.json`, which pins each of them to three stars
 - `tools/mkmoon.py`: rebuilds `moon/` and `data/moon.json` (names on the Moon) from NASA's and USGS's maps
+- `tools/mkphotos.py`: rebuilds `photos/` and `data/photos.json` from the originals listed in `tools/photos.json`; `tools/mkps1.py` makes those that come from the Pan-STARRS1 survey
 - `tools/mkplanets.py`: rebuilds `planets/` from USGS's and NASA's maps
 - `tools/mkskies.py`: rebuilds `data/skies.json` (the constellations of other peoples) from Stellarium's sky cultures and its own tables
 - `tools/mkwmm.mjs`: packs the World Magnetic Model into `data/wmm.json`
@@ -89,7 +93,7 @@ Once opened, it also works without a connection; only the photos need one, the c
 - Star distances, spectral types and luminosities: HYG Database v4.1 (CC BY-SA 4.0), built on Hipparcos parallaxes
 - Stars inside clusters: AT-HYG v3.2 (CC BY-SA 4.0), built on Tycho-2 and Gaia. A star is taken as a member if it moves with the cluster and is as far away; stars down to about magnitude 9 that only stand in front are shown too
 - Star sizes and masses: estimated from luminosity and temperature, typically within about 30% for nearby stars and rougher for distant supergiants
-- Messier objects: messier-api (MIT), based on SEDS values
+- Messier objects: messier-api (MIT), based on SEDS values; the positions of galaxies, globular clusters and planetary nebulae corrected from OpenNGC where they were more than 0.4′ off
 - About 3,000 NGC and IC objects: OpenNGC (CC BY-SA 4.0). Distances come from Wikipedia's Caldwell catalogue and globular cluster list where available, otherwise from redshift (Hubble's law, H₀ = 70 km/s/Mpc) for galaxies
 - Hubble and Webb deep fields: Wikipedia
 - Constellation areas: computed from the IAU boundaries
@@ -99,6 +103,7 @@ Once opened, it also works without a connection; only the photos need one, the c
 - Sizes, masses, rotation, orbits, moon counts and discovery dates of Solar System bodies: Wikipedia, refreshed yearly; moon counts quarterly (see `UPDATING.md`)
 - Galaxy icons: shape by Hubble type (OpenNGC; Messier types from Wikipedia), turned to the real position angle and squashed by the real axis ratio
 - Sagittarius A* (the Milky Way's central black hole): J2000 position and Wikipedia facts
+- Photos on the map: authors and licences of all 477 are in [photos/README.md](photos/README.md). 322 come from [Stellarium](https://github.com/Stellarium/stellarium/tree/master/nebulae/default), which gives the place of each; where the stars on a photo match the catalogue, they set it to within a few arcseconds. 153 are made from images of the [Pan-STARRS1 survey](https://registry.opendata.aws/mast-panstarrs/) (STScI), and M1 and M51 come from Wikimedia Commons
 - Object photos: fetched from Wikipedia when you tap the photo button on the card (needs a connection; author and licence are on the linked article)
 - Events: computed with astronomy-engine; the times when the Moon hides a star are within 12 seconds of the British Astronomical Association's for Regulus on 29 March 2026; meteor showers from the International Meteor Organization's 2027 calendar
 - Algol: times fitted to [Sky & Telescope's list](https://skyandtelescope.org/observing/celestial-objects-to-watch/the-minima-of-algol/), good to about ten minutes; T Coronae Borealis: values from [Wikipedia](https://en.wikipedia.org/wiki/T_Coronae_Borealis)

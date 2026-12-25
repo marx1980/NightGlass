@@ -150,9 +150,9 @@ function fromCookie() { // the first start from the Home Screen
   const m = IOS && HOME && /(?:^|; )nightglass=([^;]+)/.exec(document.cookie); if (!m) return {};
   try { const { saved, plans } = JSON.parse(decodeURIComponent(m[1])); setCookie("", 0); return { saved, plans }; } catch (e) { return {}; }
 }
-const S = Object.assign({ lines: true, labels: true, milky: true, figures: true, changing: true, compare: true, dew: true, people: "western", own: false, red: false, camFov: null, sky: "dark" }, load());
+const S = Object.assign({ lines: true, labels: true, milky: true, figures: true, photos: true, changing: true, compare: true, dew: true, people: "western", own: false, red: false, camFov: null, sky: "dark" }, load());
 function load() { try { const s = localStorage.getItem("nightglass"); return s ? JSON.parse(s) : fromCookie(); } catch (e) { return {}; } }
-function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, changing: S.changing, loops: S.loops, shapes: S.shapes, people: S.people, own: S.own, compare: S.compare, dew: S.dew, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved, noticed: S.noticed, ask: S.ask, hintOff: S.hintOff, plans: S.plans, gear: S.gear, planFrom: S.planFrom, planTo: S.planTo, sound: S.sound })); } catch (e) {} keepCookie(); }
+function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, photos: S.photos, changing: S.changing, loops: S.loops, shapes: S.shapes, people: S.people, own: S.own, compare: S.compare, dew: S.dew, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved, noticed: S.noticed, ask: S.ask, hintOff: S.hintOff, plans: S.plans, gear: S.gear, planFrom: S.planFrom, planTo: S.planTo, sound: S.sound })); } catch (e) {} keepCookie(); }
 function setCity(c) { S.lat = c[3]; S.lon = c[4]; S.place = c[0]; S.country = c[1]; S.tz = usableTz(TZS[c[5]]) || tzFor(c[3], c[4]); }
 if (!(typeof S.lat === "number" && isFinite(S.lat) && typeof S.lon === "number" && isFinite(S.lon))) {
   // first visit: start in the biggest city of the browser's own time zone
@@ -650,7 +650,7 @@ async function loadLuna() {
   } catch (e) { setTimeout(() => { luna.asked = false; dirty = true; }, 3e4); } // no connection: ask again later
 }
 // like the figures, they are fetched in the background for use without a connection
-setTimeout(async () => { if (navigator.serviceWorker && navigator.serviceWorker.controller) try { for (const n of [...LUNA_FILES.map(lunaUrl), ...ORB_FILES]) await (await fetch(n)).blob(); } catch (e) { /* the next visit */ } }, 15000);
+setTimeout(async () => { if (navigator.serviceWorker && navigator.serviceWorker.controller) try { for (const n of [...LUNA_FILES.map(lunaUrl), ...ORB_FILES, ...(S.photos ? photos.filter((p) => p.best).map(photoUrl) : [])]) await (await fetch(n)).blob(); } catch (e) { /* the next visit */ } }, 15000);
 // the Moon at (x, y) with radius r, both in pixels. False as long as there are no pictures
 function drawLuna(x, y, r, shadow) {
   if (r < LUNA_PX) return false; if (!luna.cv) startLuna(); if (!luna.gl) return false; if (!luna.ready) { loadLuna(); return false; }
@@ -841,6 +841,7 @@ function draw() {
   const limMag = starLimit(), dsoLim = dsoLimit(), deep = deepLimit();
 
   drawMilky();
+  drawPhotos();
   drawFigures();
 
   // constellation lines
@@ -869,10 +870,10 @@ function draw() {
   // deep-sky objects
   ctx.lineWidth = 1;
   for (let i = 0; i < MES.length; i++) {
-    const m = MES[i], q = SWARMS.get("m" + i); if (m[3] > dsoLim || (q && q.px)) continue;
-    proj(mH[i * 3], mH[i * 3 + 1], mH[i * 3 + 2]); if (!onScreen(20)) continue;
+    const m = MES[i], q = SWARMS.get("m" + i), big = photoPx("m" + i); if ((m[3] > dsoLim && !big) || (q && q.px)) continue;
+    proj(mH[i * 3], mH[i * 3 + 1], mH[i * 3 + 2]); if (!onScreen(Math.max(20, big))) continue;
     const x = P.x, y = P.y;
-    if (m[2] === "s" || m[2] === "e" || m[2] === "i") {
+    if (big) { /* its photo shows */ } else if (m[2] === "s" || m[2] === "e" || m[2] === "i") {
       const g = MGAL[m[0]], rM = g ? g[1] * sc * D / 120 : 0;
       drawGalaxy(x, y, g ? g[0] : m[2], Math.max(rM, galR(m[3])), g && g[3] >= 0 ? paAngle(m[4], m[5], g[3], x, y) : -0.5, g && g[1] ? g[2] / g[1] : 0.6);
     } else {
@@ -996,11 +997,11 @@ function draw() {
       place(n[0], P.x + beside("s", i, 7), P.y - 5, "500 12.5px " + uiFont, "rgba(225,232,245,0.82)");
     }
     for (let i = 0; i < MES.length; i++) {
-      const m = MES[i]; if (SWARMS.has("m" + i) && SWARMS.get("m" + i).px) continue; if (m[3] > dsoLim || (m[3] > 6.5 && V.fov > 40)) continue;
+      const m = MES[i]; if (nearPx({ t: "m", i })) continue; if (m[3] > dsoLim || (m[3] > 6.5 && V.fov > 40)) continue;
       proj(mH[i * 3], mH[i * 3 + 1], mH[i * 3 + 2]); if (!onScreen(0)) continue;
       place(m[1] || m[0], P.x + beside("m", i, 8), P.y + 12, "italic 400 14px " + dispFont, "rgba(175,195,235,0.8)");
     }
-    labelFolk(place); labelShapes(place); labelDSO(place, beside); labelClusters(place);
+    labelFolk(place); labelShapes(place); labelDSO(place, beside); labelClusters(place); labelPhotos(place);
     if (S.lines && !people.length) for (let i = 0; i < CONS.length; i++) {
       proj(cH[i * 3], cH[i * 3 + 1], cH[i * 3 + 2]); if (!onScreen(0) || P.c < 0.2) continue;
       place(CONS[i][1].toUpperCase(), P.x, P.y, "500 11px " + uiFont, "rgba(150,172,222,0.62)", true);
@@ -1089,7 +1090,7 @@ function drawGround(sky) {
       ctx.moveTo(p[0][0], p[0][1]); ctx.lineTo(p[1][0], p[1][1]); ctx.lineTo(p[2][0], p[2][1]); ctx.lineTo(p[3][0], p[3][1]); ctx.closePath();
     }
   }
-  ctx.fillStyle = `rgba(12,17,14,${(loopSeen() ? 0.4 : 0.8) * Math.max(0, Math.min(1, (V.fov - 1) / 3))})`; // clear in a close-up, so that what is below the horizon can be seen too; thin over a planet's path
+  ctx.fillStyle = `rgba(12,17,14,${(loopSeen() ? 0.4 : hasNear(pinned || goal) && isNear(pinned || goal) ? 0.25 : 0.8) * Math.max(0, Math.min(1, (V.fov - 1) / 3))})`; // clear in a close-up, so that what is below the horizon can be seen too; thin over a planet's path
   if (!camOn) ctx.fill("nonzero"); // in camera view the real ground is visible
   // horizon line
   ctx.beginPath(); let pen = false;
@@ -1127,17 +1128,17 @@ function drawGround(sky) {
 
 let target = null, pinned = null;
 const DISC = 30; // a disc of more than this many pixels is no longer a point
-const swarm = (o) => (o && SWARMS.has(o.t + o.i) ? SWARMS.get(o.t + o.i) : null), swarmPx = (o) => { const q = swarm(o); return q ? q.px : 0; };
-const ringR = (o, r) => (o.t === "b" ? Math.max(r, bod[o.i].px + 6) : o.t === "l" ? Math.max(5, lunaR(o.i)) + 3 : o.t === "o" ? Math.max(5, landR(o.i)) + 3 : Math.max(r, swarmPx(o) ? swarmPx(o) + 5 : 0));
-function ring(o, x, y, r) { // around the object, or around the name of a sea; not over the stars of a cluster
-  if (landAway(o) || swarmPx(o) > 45 || (swarmPx(o) && isNear(o))) return; const c = (o.t === "l" ? LUNA[o.i][2] !== "Crater" : o.t === "o" && !landSpot(lands[o.i])) && findCand(o); ctx.beginPath();
+const swarm = (o) => (o && SWARMS.has(o.t + o.i) ? SWARMS.get(o.t + o.i) : null), nearPx = (o) => { const q = swarm(o); return Math.max(q ? q.px : 0, photoPx(o.t + o.i)); }; // the radius of a cluster or a photo on the screen, 0 as long as it is only a sign
+const ringR = (o, r) => (o.t === "b" ? Math.max(r, bod[o.i].px + 6) : o.t === "l" ? Math.max(5, lunaR(o.i)) + 3 : o.t === "o" ? Math.max(5, landR(o.i)) + 3 : Math.max(r, nearPx(o) ? nearPx(o) + 5 : 0));
+function ring(o, x, y, r) { // around the object, or around the name of a sea; not over the stars of a cluster or a photo
+  if (landAway(o) || nearPx(o) > 45 || (nearPx(o) && isNear(o))) return; const c = (o.t === "l" ? LUNA[o.i][2] !== "Crater" : o.t === "o" && !landSpot(lands[o.i])) && findCand(o); ctx.beginPath();
   if (o.t === "o" && !c) { const b = bod[lands[o.i].k]; proj(b.h[0], b.h[1], b.h[2]); const q = ringR(o, r); ctx.ellipse(x, y, Math.max(8, q * Math.min(1, landAt(o.i).face * 1.15)), q, Math.atan2(y - P.y, x - P.x), 0, Math.PI * 2); } // it looks narrow near the edge
   else if (c) { const mid = c.lx || c.x; ctx.arc(mid - c.lw, c.ly - 1, 12, Math.PI / 2, Math.PI * 1.5); ctx.arc(mid + c.lw, c.ly - 1, 12, -Math.PI / 2, Math.PI / 2); ctx.closePath(); } else ctx.arc(x, y, ringR(o, r), 0, Math.PI * 2);
   ctx.stroke();
 }
 // how far a point on the screen is from an object: a large disc counts everywhere, but what is on it comes first; on the Moon a name counts like what it names
 function awayFrom(c, x, y) {
-  const d = Math.hypot(c.x - x, c.y - y), r = c.t === "b" ? bod[c.i].px : c.t === "m" || c.t === "d" ? Math.min(swarmPx(c), Math.min(W, H) * 0.5) : 0; if (r > DISC) return 18 + Math.max(0, d - r);
+  const d = Math.hypot(c.x - x, c.y - y), r = c.t === "b" ? bod[c.i].px : c.t === "m" || c.t === "d" ? Math.min(nearPx(c), Math.min(W, H) * 0.5) : 0; if (r > DISC) return 18 + Math.max(0, d - r);
   return c.t === "l" || c.t === "o" ? Math.min(Math.max(0, d - c.r * 0.7) + c.r * 0.02, 0.5 + Math.hypot(Math.max(0, Math.abs((c.lx || c.x) - x) - c.lw), Math.max(0, Math.abs(c.ly - y) - 7))) : d;
 }
 const bodyAt = (b, r) => { proj(b.h[0], b.h[1], b.h[2]); return P.c > 0 && Math.hypot(P.x - cx, P.y - cy) < r; };
@@ -1155,8 +1156,8 @@ function drawReticle() {
   ctx.strokeStyle = target && !pinned ? "rgba(241,180,92,0.95)" : "rgba(233,237,246,0.55)";
   ctx.lineWidth = 1.4;
   const g = 22;
-  const near = swarm(pinned || goal);
-  if (!bod.some((b) => b.px > g && bodyAt(b, b.px)) && !(near && near.px && isNear(near) && !camOn)) { // not across the face of a planet or the Moon, or a cluster
+  const near = pinned || goal;
+  if (!bod.some((b) => b.px > g && bodyAt(b, b.px)) && !(near && nearPx(near) && isNear(near) && !camOn)) { // not across the face of a planet or the Moon, a cluster or a photo
     for (let q = 0; q < 4; q++) {
       const a = q * Math.PI / 2 + Math.PI / 4;
       ctx.beginPath(); ctx.arc(cx, cy, g, a - 0.45, a + 0.45); ctx.stroke();
@@ -1715,8 +1716,9 @@ function drawClusters(deep) {
     if (dot(q.at, f) < 0.2) continue; const stars0 = swarmStars(q), c = dot(q.at, f), k = 2 / Math.max(1 + c, 1e-4), x = cx + dot(q.at, r) * k * sc, y = cy - dot(q.at, u) * k * sc, room = R1 * 2.5; if (x < -room || y < -room || x > W + room || y > H + room) continue;
     const stars = stars0.length && stars0[0][3] < deep ? stars0 : [], come = Math.min(1, (R1 - 9) / 14); if (!stars.length && !q.ball) continue;
     if (!q.hollow) { q.px = R1; q.x = x; q.y = y; cands.push({ t: q.t, i: q.i, x, y, w: 5 }); }
-    if (q.haze) { // its light per square arcminute says how much of a glow there is
-      const faint = q.haze + 2.5 * Math.log10(Math.PI * q.main * q.main), a = come * dim * (q.ball ? Math.max(0.35, Math.min(1, (16 - faint) / 4)) : Math.max(0, Math.min(0.3, (14.5 - faint) / 8)));
+    const shot = photoFade(q.t + q.i); // its photo takes the place of the glow
+    if (q.haze && shot < 1) { // its light per square arcminute says how much of a glow there is
+      const faint = q.haze + 2.5 * Math.log10(Math.PI * q.main * q.main), a = (1 - shot) * come * dim * (q.ball ? Math.max(0.35, Math.min(1, (16 - faint) / 4)) : Math.max(0, Math.min(0.3, (14.5 - faint) / 8)));
       const g = ctx.createRadialGradient(x, y, 0, x, y, R1), glow = q.ball ? "255,240,216" : "206,216,240";
       for (const [at, v] of q.ball ? [[0, 0.95], [0.05, 0.8], [0.12, 0.5], [0.25, 0.24], [0.45, 0.1], [0.7, 0.03], [1, 0]] : [[0, 1], [0.3, 0.72], [0.65, 0.25], [1, 0]]) g.addColorStop(at, `rgba(${glow},${(v * a).toFixed(3)})`);
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R1, 0, Math.PI * 2); ctx.fill();
@@ -1735,15 +1737,67 @@ function labelClusters(place) { // the card has the name of the one chosen
     place(m[1] || m[0], q.x, low > H - 40 || q.px > H / 3 ? q.y + 30 : low, "italic 400 14px " + dispFont, "rgba(175,195,235,0.85)", true);
   }
 }
+/* ---------- real photos ---------- */
+// PICS (data/photos.json): [name, right ascension and declination of its middle, width in arcminutes, width and height in pixels, radius of the main object in
+// arcminutes, author, licence, page, what it shows]. They lie north up on black, which 'lighten' leaves out. fade: how much of it shows now, 0 to 1
+const PHOTO_KEEP = 40, photoOf = new Map(), photoUrl = (p) => "photos/" + p.name + ".webp";
+const photos = PICS.map(([name, ra, dec, w, pw, ph, r, by, lic, page, ids]) => {
+  const a = ra * D, d = dec * D;
+  return { name, w, h: w * ph / pw, grain: w / pw, r, by, lic, page, ids, best: ids.some((id) => /^M\d+$/.test(id)), im: null, asked: false, since: 0, seen: 0, fade: 0, mid: false,
+    at: [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)], east: [-Math.sin(a), Math.cos(a), 0], north: [-Math.sin(d) * Math.cos(a), -Math.sin(d) * Math.sin(a), Math.cos(d)] };
+}).sort((a, b) => b.w - a.w);
+{
+  const size = (id, m) => (m ? parseFloat((MINFO[id] || [])[7]) : 0) / 2, key = new Map();
+  MES.forEach((m, i) => key.set(m[0], ["m" + i, size(m[0], true)])); DS.forEach((o, i) => key.set(o[0], ["d" + i, (o[5] || 0) / 2]));
+  for (const p of photos) p.ids.forEach((id, k) => { const q = key.get(id); if (q) photoOf.set(q[0], { p, r: k ? q[1] || p.w / 16 : p.r }); }); // r: the radius of this object in arcminutes
+}
+const photoFade = (key) => { const q = photoOf.get(key); return q ? q.p.fade : 0; };
+function photoPx(key) { // the radius of an object on the screen, 0 as long as its photo doesn't show or it is only a dot on it
+  const q = photoOf.get(key), r = q && q.p.fade > 0.5 ? q.r / 60 * D * sc : 0; return r < 7 ? 0 : r;
+}
+function loadPhoto(p) {
+  if (p.im || p.asked) return; p.asked = true; const im = new Image(); im.src = photoUrl(p);
+  im.decode().then(() => {
+    p.im = im; p.since = performance.now(); p.asked = false; dirty = true;
+    const have = photos.filter((q) => q.im); if (have.length > PHOTO_KEEP) have.sort((a, b) => a.seen - b.seen).slice(0, have.length - PHOTO_KEEP).forEach((q) => { if (!q.fade) q.im = null; });
+  }).catch(() => setTimeout(() => { p.asked = false; dirty = true; }, 3e4)); // no connection: ask again later
+}
+function drawPhotos() {
+  const now = performance.now(), [r, u, f] = [R, U, F].map(eqjOf), px = D / 60 * sc; // px: pixels per arcminute
+  const pt = (v) => { const k = 2 / Math.max(1 + dot(v, f), 1e-4) * sc; return [cx + dot(v, r) * k, cy - dot(v, u) * k]; };
+  for (const p of photos) {
+    const was = p.fade; p.fade = 0; p.mid = false; if (!S.photos || camOn || dot(p.at, f) < 0.2) continue;
+    const size = Math.max(p.r, Math.max(p.w, p.h) * 0.15) * px; if (size < 8) continue; // too small to be more than a dot
+    const [x, y] = pt(p.at), room = Math.hypot(p.w, p.h) / 2 * px * 1.1; if (x < -room || y < -room || x > W + room || y > H + room) continue;
+    if (!p.im) { loadPhoto(p); continue; }
+    const come = still.matches ? 1 : Math.min(1, (now - p.since) / 300); if (come < 1) dirty = true;
+    p.seen = now; p.mid = Math.acos(Math.min(1, dot(p.at, f))) / D * 60 < Math.min(p.w, p.h) * 0.35;
+    const finer = photos.reduce((m, q) => (q.mid && q.grain < p.grain / 2 ? Math.max(m, q.fade) : m), 0); // photos are drawn from large to small, so this is from the last time
+    p.fade = come * Math.min(1, (size - 8) / 14) * (1 - finer * Math.max(0, Math.min(1, (p.grain * px - 1.5) / 2.5))); // a blurred one gives way to a sharp one in the middle of the screen
+    if (p.fade !== was) dirty = true; if (!p.fade) continue;
+    const a = p.w / 120 * D, b = p.h / 120 * D, step = (e, k) => pt(norm([0, 1, 2].map((j) => p.at[j] + e[j] * k))), [e1, e2, n1, n2] = [step(p.east, a), step(p.east, -a), step(p.north, b), step(p.north, -b)];
+    ctx.save(); ctx.globalCompositeOperation = "lighten"; ctx.globalAlpha = p.fade * (S.red ? 0.7 : 1); ctx.imageSmoothingQuality = p.w * px * DPR < p.im.naturalWidth * 0.6 ? "high" : "low";
+    ctx.transform((e2[0] - e1[0]) / 2, (e2[1] - e1[1]) / 2, (n2[0] - n1[0]) / 2, (n2[1] - n1[1]) / 2, (e1[0] + e2[0]) / 2, (e1[1] + e2[1]) / 2);
+    ctx.drawImage(p.im, -1, -1, 2, 2); ctx.restore();
+  }
+}
+function labelPhotos(place) { // below what they show, like the clusters
+  const shown = goal || pinned;
+  for (const c of cands) {
+    if ((c.t !== "m" && c.t !== "d") || (swarm(c) && swarm(c).px) || (shown && shown.t === c.t && shown.i === c.i)) continue; const px = photoPx(c.t + c.i); if (!px) continue;
+    const m = c.t === "m" ? MES[c.i] : DS[c.i], low = c.y + px + 16; place(m[1] || m[0], c.x, low > H - 40 || px > H / 3 ? c.y + 30 : low, "italic 400 14px " + dispFont, "rgba(175,195,235,0.85)", true);
+  }
+}
 function drawDSO() {
   const lim = dsoLimit(), pxArc = sc * D / 60;
   ctx.lineWidth = 1;
   for (let i = 0; i < NDS; i++) {
-    const o = DS[i], m = dMag(o), bh = o[2] === "BH", q = SWARMS.get("d" + i); if ((m > lim && !bh) || (q && q.px)) continue;
-    proj(dH[i * 3], dH[i * 3 + 1], dH[i * 3 + 2]); if (!onScreen(30)) continue;
+    const o = DS[i], m = dMag(o), bh = o[2] === "BH", q = SWARMS.get("d" + i), big = photoPx("d" + i); if ((m > lim && !bh && !big) || (q && q.px)) continue;
+    proj(dH[i * 3], dH[i * 3 + 1], dH[i * 3 + 2]); if (!onScreen(Math.max(30, big))) continue;
     const x = P.x, y = P.y, gal = o[2] !== "GCl" && o[2][0] === "G";
     const rMaj = o[5] * pxArc / 2, rMin = (o[6] || o[5]) * pxArc / 2;
     if (bh) { drawBH(x, y, 8); cands.push({ t: "d", i, x, y, w: 12 }); continue; }
+    if (big) { cands.push({ t: "d", i, x, y, w: gal ? 6 : Math.max(0, 5 - m * 0.4) }); continue; }
     if (gal) {
       const kind = o[2] === "GPair" ? "p" : o[2] === "GGroup" || o[2] === "GTrpl" ? "t" : galKind(o[12]);
       const ang = o[7] >= 0 ? paAngle(o[3], o[4], o[7], x, y) : -0.5;
@@ -1775,7 +1829,7 @@ function labelDSO(place, beside) {
   const lim = dsoLimit();
   for (let i = 0; i < NDS; i++) {
     const o = DS[i], m = dMag(o), bh = o[2] === "BH";
-    if (SWARMS.has("d" + i) && SWARMS.get("d" + i).px) continue; if (bh ? V.fov > 60 : (m > lim || !(o[1] ? m <= lim - 1.5 || V.fov < 15 : V.fov < 5))) continue;
+    if (nearPx({ t: "d", i })) continue; if (bh ? V.fov > 60 : (m > lim || !(o[1] ? m <= lim - 1.5 || V.fov < 15 : V.fov < 5))) continue;
     proj(dH[i * 3], dH[i * 3 + 1], dH[i * 3 + 2]); if (!onScreen(0)) continue;
     place(o[1] || o[0], P.x + beside("d", i, 8), P.y + 12, "italic 400 13px " + dispFont, bh ? "rgba(255,196,130,0.95)" : "rgba(160,182,228,0.75)");
   }
@@ -1936,9 +1990,9 @@ function updateCard(force) {
   // throttled; cardDirty stays set until the card really matches the view, so the last frame of a drag is never lost
   const now = performance.now(); if (!force && now - cardT < 180) return; cardT = now; cardDirty = false;
   const o = pinned || target, d = describe(o), guided = !!(o && goal && goal.t === o.t && goal.i === o.i), fav = isSaved(o), pass = d.pass != null ? d.pass : passTxt(o);
-  const up = !!o && (isSwarm(o) || ((o.t === "b" || o.t === "o") && hostOf(o).i > 0)), near = up && isNear(o), zoom = near || (up && (guided || byHand() || !!findCand(isSwarm(o) ? o : hostOf(o))));
+  const up = !!o && (hasNear(o) || ((o.t === "b" || o.t === "o") && hostOf(o).i > 0)), near = up && isNear(o), shot = o && photoPx(o.t + o.i) ? photoOf.get(o.t + o.i).p : null, zoom = near || (up && (guided || byHand() || !!findCand(hasNear(o) ? o : hostOf(o))));
   const altS = d.alt == null ? "—" : altTxt(d.alt), azS = d.az == null ? "—" : dirTxt(d.az);
-  const k = JSON.stringify([d.key, d.kind, d.name, d.alias, d.a, d.s1l, d.s1, altS, azS, pass, d.fact, d.meta, guided, fav, !o, near, zoom, S.loops && !trail]);
+  const k = JSON.stringify([d.key, d.kind, d.name, d.alias, d.a, d.s1l, d.s1, altS, azS, pass, d.fact, d.meta, guided, fav, !o, near, zoom, S.loops && !trail, shot && shot.name]);
   if (k === lastKey) return; lastKey = k;
   $("kind").textContent = d.kind; $("name").textContent = d.name;
   $("alias").textContent = d.alias; $("alias").hidden = !d.alias;
@@ -1950,11 +2004,18 @@ function updateCard(force) {
   $("pass").textContent = pass; $("pass").hidden = !pass;
   $("fact").textContent = d.fact; $("fact").hidden = !d.fact;
   $("meta").textContent = d.meta; $("meta").hidden = !d.meta;
+  $("credit").hidden = !shot; if (shot) creditPhoto(shot);
   $("goBtn").hidden = !o || guided || zoom;
   $("nearBtn").hidden = !zoom; $("nearBtn").classList.toggle("in", near); $("nearBtn").title = near ? "Back to the sky" : "Close-up"; $("nearBtn").setAttribute("aria-label", $("nearBtn").title);
   $("favBtn").hidden = !o || o.t === "l" || o.t === "o" || o.t === "r" || o.t === "a"; $("favBtn").setAttribute("aria-pressed", fav);
   $("photoBtn").hidden = !photoTitles(o); $("loopBtn").hidden = !moves(o); $("loopBtn").setAttribute("aria-pressed", !!S.loops && !near && !trail);
   if (d.key !== lastObj) { lastObj = d.key; $("cardText").scrollTop = 0; }
+}
+
+function creditPhoto(p) {
+  const link = (txt, href) => { const a = document.createElement("a"); a.textContent = txt; a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; };
+  const deed = /^CC0/.test(p.lic) ? "publicdomain/zero/1.0/" : /^CC BY/.test(p.lic) ? "licenses/" + p.lic.slice(3).toLowerCase().replace(/ (\d)/, "/$1").replace(" ", "/") + "/" : "";
+  $("credit").replaceChildren("Photo: ", p.page ? link(p.by, p.page) : p.by, ", ", deed ? link(p.lic, "https://creativecommons.org/" + deed) : p.lic);
 }
 
 /* ---------- clock & place ---------- */
@@ -2476,15 +2537,17 @@ const nearFov = (i) => { const n = bod[i].n; return Math.min(W, H) * WIKI[n].r *
 // a cluster: its main part fills the room, but not closer in than its stars bear
 const swarmFov = (q) => Math.min(20, Math.max(q.ball ? 0.45 : 0.6, Math.min(W, H) * (/^NGC 8[68][94]$/.test(q.id) ? 38 : q.main) / 60 / moonRoom())); // both halves of the Double Cluster
 const shapeFov = (s) => Math.max(s.one ? 40 : 12, Math.min(90, Math.min(W, H) * (s.half + 1) / moonRoom()));
-const isSwarm = (o) => !!swarm(o) && !swarm(o).hollow;
-const isNear = (o) => !!o && isSwarm(o) ? !trail && V.fov < 2.2 * swarmFov(swarm(o)) && !!findCand(o) : !!o && (o.t === "b" || o.t === "o") && hostOf(o).i > 0 && bod[hostOf(o).i].disc > DISC && !!findCand(hostOf(o));
+// what has a photo: the object fills the room, but not closer in than the photo is sharp
+const photoFov = (q) => Math.min(40, Math.max(0.04, Math.min(W, H) * Math.max(q.r * 1.08 / moonRoom(), q.p.grain / 2) / 60));
+const hasNear = (o) => !!o && ((S.photos && photoOf.has(o.t + o.i)) || (!!swarm(o) && !swarm(o).hollow)), objFov = (o) => (S.photos && photoOf.has(o.t + o.i) ? photoFov(photoOf.get(o.t + o.i)) : swarmFov(swarm(o)));
+const isNear = (o) => hasNear(o) ? !trail && V.fov < 2.2 * objFov(o) && !!findCand(o) : !!o && (o.t === "b" || o.t === "o") && hostOf(o).i > 0 && bod[hostOf(o).i].disc > DISC && !!findCand(hostOf(o));
 function aim(o, fov) { const a = altaz(goalH(o)); return { az: a.az, alt: Math.max(-89, Math.min(89, a.alt - (o.t === "p" && trail ? trail.lift : lift) * fov / Math.min(W, H))) }; }
 function turnTo(g, near) {
   const h = goalH(g); if (!h || !byHand()) return;
   if (g.t === "o") { // a place on a planet: the whole planet, or closer in when it is small
     const f = lands[g.i], i = f.k, small = !landAway(g) && !f.ring && !f.belt && f.wide && f.wide / WIKI[f.p].r < 0.1; near = nearFov(i); if (small) near /= 3; else g = landHost(g.i); if (small) lift = 0;
   } else if (g.t === "p") near = trail ? trailFov() : check ? checkFov() : loopFov();
-  else { lift = 0; if (!near) near = g.t === "b" && g.i ? nearFov(g.i) : isSwarm(g) ? swarmFov(swarm(g)) : g.t === "a" ? 75 : g.t === "h" ? shapeFov(shapes[g.i]) : g.t === "w" ? shapeFov(folk[g.i]) : 0; }
+  else { lift = 0; if (!near) near = g.t === "b" && g.i ? nearFov(g.i) : hasNear(g) ? objFov(g) : g.t === "a" ? 75 : g.t === "h" ? shapeFov(shapes[g.i]) : g.t === "w" ? shapeFov(folk[g.i]) : 0; }
   const was = Math.max(g.t === "c" ? 55 : 30, Math.min(75, zoomed || V.fov)), mag = g.t === "m" ? MES[g.i][3] : g.t === "d" && DS[g.i][2] !== "BH" ? dMag(DS[g.i]) : 0;
   const shows = g.t === "n" ? 0.5 : g.t === "l" ? (LUNA[g.i][5] > 250 ? 0.6 : 0.3) : g.t === "o" ? near : g.t === "k" && !cometShown(minors[g.i]) ? 25 : mag ? 66 / Math.pow(2, (mag - 3 - skyHere().star) / 1.4) : 90; // see dsoLimit
   const fov = Math.max(near ? 0 : 0.3, Math.min(near || was, shows)), to = aim(g, fov);
@@ -2506,7 +2569,7 @@ $("guideStop").onclick = () => { endCheck(); goal = walk = null; endTrail(); dir
 // the button on the card: up close, and back to the sky. From Point mode it goes to Drag mode for the close-up and back again
 let fromPoint = false;
 $("nearBtn").onclick = () => {
-  const o = pinned || target; if (!o) return; const b = isSwarm(o) ? { t: o.t, i: o.i } : hostOf(o);
+  const o = pinned || target; if (!o) return; const b = hasNear(o) ? { t: o.t, i: o.i } : hostOf(o);
   if (isNear(o)) { if (fromPoint) { const cam = fromPoint === "cam"; return enterPoint().then(() => { if (cam && V.mode === "point") startCam(); }); } pinned = b; turnTo(b, 60); }
   else { const p = !byHand() && (camOn ? "cam" : true); if (p) setMode("drag"); fromPoint = p; setGoal({ t: o.t, i: o.i }); }
   dirty = true; updateCard(true);
@@ -4282,7 +4345,7 @@ $("tonightBtn").onclick = () => {
 };
 
 /* display */
-const CHECKS = { fLines: "lines", fFigures: "figures", fLabels: "labels", fMilky: "milky", fShapes: "shapes", fLoops: "loops", fChanging: "changing", fSound: "sound", fCompare: "compare", fDew: "dew" };
+const CHECKS = { fLines: "lines", fFigures: "figures", fLabels: "labels", fMilky: "milky", fPhotos: "photos", fShapes: "shapes", fLoops: "loops", fChanging: "changing", fSound: "sound", fCompare: "compare", fDew: "dew" };
 const peopleRows = () => { $("fFigures").disabled = people.length > 0; $("ownSeg").hidden = !people.some((i) => folk[i].own && folk[i].own !== folk[i].en); document.querySelectorAll("[data-own]").forEach((b) => b.setAttribute("aria-pressed", !!S.own === (b.dataset.own === "1"))); };
 for (const [id, name] of [["western", "Western"], ...FOLK]) $("fPeople").add(new Option(name, id));
 $("fPeople").onchange = () => {

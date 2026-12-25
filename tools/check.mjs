@@ -57,6 +57,15 @@ const CL = JSON.parse(fs.readFileSync('data/clusters.json', 'utf8')), known = ne
 ok(Object.keys(CL).length >= 100, 'clusters.json: clusters are missing');
 for (const [id, [main, all, haze, txt]] of Object.entries(CL)) ok(known.has(id) && main > 0 && main < 300 && all > 0 && all < 500 && haze >= 0 && haze < 12 && txt.length % 6 === 0 && /^[\w-]*$/.test(txt), `clusters.json: ${id} is out of range`);
 for (const id of ['M44', 'M45', 'M7', 'NGC 869']) ok(CL[id] && CL[id][3].length > 180, `clusters.json: ${id} has too few stars`);
+// photos on the map: [file, right ascension, declination, width in arcminutes, pixels across, pixels down, radius of the main object in arcminutes, author, licence, page, what it shows]
+const PICS = JSON.parse(fs.readFileSync('data/photos.json', 'utf8')), shown = PICS.flatMap((p) => p[10]), files = fs.readdirSync('photos').filter((f) => /webp$/.test(f)), credits = fs.readFileSync('photos/README.md', 'utf8');
+ok(PICS.length >= 400 && files.length === PICS.length, 'photos.json: photos are missing, or a file in photos/ is not listed'); ok(new Set(shown).size === shown.length, 'photos.json: an object has two photos');
+const spot = new Map([...SKY.messier.map((m) => [m[0], m[4], m[5]]), ...D.dso.map((o) => [o[0], o[3], o[4]])].map(([id, ra, dec]) => [id, [ra, dec]]));
+for (const [n, ra, dec, w, px, py, r, by, lic, url, ids] of PICS) {
+  ok(files.includes(n + '.webp') && fs.statSync(`photos/${n}.webp`).size < 3e5, `photos/${n}.webp is missing or too large`); ok(credits.includes(`(${n}.webp)`), `photos/README.md: ${n} has no credit`);
+  ok(ra >= 0 && ra < 360 && Math.abs(dec) <= 90 && w > 0.2 && w < 800 && px > 40 && px <= 1101 && py > 40 && py <= 1101 && r > 0 && r < 400 && by && lic && (!url || /^https?:/.test(url)), `photos.json: ${n} is out of range`);
+  for (const id of ids) { const s = spot.get(id); ok(s, `photos.json: ${id} is in no catalogue`); if (s) ok(Math.abs(((s[0] - ra + 540) % 360) - 180) * Math.cos(dec * Math.PI / 180) * 60 < w / 2 + 1 && Math.abs(s[1] - dec) * 60 < (w * py) / px / 2 + 1, `photos.json: ${id} is not on ${n}`); }
+}
 const LANDS = JSON.parse(fs.readFileSync('data/planets.json', 'utf8'));
 ok(LANDS.length >= 40 && new Set(LANDS.map((f) => f[1])).size === LANDS.length, 'planets.json: names are missing or listed twice');
 for (const f of LANDS) ok(S.bodies[f[0]] && f[1] && f[3] && (f[0] === 'Saturn' ? f[4] > 6e4 && f[5] > f[4] && f[5] < 1.5e5 : (f[4] === null || Math.abs(f[4]) <= 180) && Math.abs(f[5]) <= 90 && f[6] >= 0 && f[6] < 1e5), `planets.json: ${f[1]} is out of range`);
@@ -71,7 +80,7 @@ for (const [id, name, adj, list] of SKIES.peoples) {
 for (const [h, [ra, dec, mag]] of Object.entries(SKIES.more)) ok(ra >= 0 && ra < 360 && Math.abs(dec) <= 90 && (h < 0 || mag < 9), `skies.json: star ${h} is out of range`);
 for (const [id, en, h] of [['chinese', 'Northern Dipper', 54061], ['maori', 'Matariki', 17702], ['norse', "Aurvandil's Toe", 0], ['navajo', 'First Slender One', 27989]]) ok(SKIES.peoples.some((p) => p[0] === id && p[3].some((c) => c[1] === en && (!h || c[6].split(/[ ,]/).includes(String(h))))), `skies.json: ${en} is missing or has other stars`);
 const html = fs.readFileSync('index.html', 'utf8');
-for (const f of ['src/head.html', 'src/body.html', 'src/app.js', 'data/stars.js', 'data/sinfo.json', 'data/dso.json', 'data/wmm.json', 'data/moon.json', 'data/planets.json', 'data/skies.json', 'data/solar.json']) ok(html.includes(fs.readFileSync(f, 'utf8').trim()), `index.html is out of date with ${f} (run tools/build.sh)`);
+for (const f of ['src/head.html', 'src/body.html', 'src/app.js', 'data/stars.js', 'data/sinfo.json', 'data/dso.json', 'data/wmm.json', 'data/moon.json', 'data/planets.json', 'data/photos.json', 'data/skies.json', 'data/solar.json']) ok(html.includes(fs.readFileSync(f, 'utf8').trim()), `index.html is out of date with ${f} (run tools/build.sh)`);
 ok(!/<script[^>]+src=|<link[^>]+href="https?:/.test(html), 'index.html: loads something from another site, so it would not work offline');
 const sw = fs.readFileSync('sw.js', 'utf8'), kept = new Function(sw.match(/const FILES = \[[\s\S]*?\];/)[0] + '\nreturn FILES;')();
 for (const f of kept) ok(fs.existsSync(f), `sw.js: ${f} doesn't exist, so the offline copy would fail`);
