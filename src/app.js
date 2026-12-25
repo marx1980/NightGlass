@@ -152,7 +152,7 @@ function fromCookie() { // the first start from the Home Screen
 }
 const S = Object.assign({ lines: true, labels: true, milky: true, figures: true, changing: true, red: false, camFov: null, sky: "dark" }, load());
 function load() { try { const s = localStorage.getItem("nightglass"); return s ? JSON.parse(s) : fromCookie(); } catch (e) { return {}; } }
-function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, changing: S.changing, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved, noticed: S.noticed, ask: S.ask, hintOff: S.hintOff, plans: S.plans, gear: S.gear, planFrom: S.planFrom, planTo: S.planTo, sound: S.sound })); } catch (e) {} keepCookie(); }
+function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, changing: S.changing, loops: S.loops, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved, noticed: S.noticed, ask: S.ask, hintOff: S.hintOff, plans: S.plans, gear: S.gear, planFrom: S.planFrom, planTo: S.planTo, sound: S.sound })); } catch (e) {} keepCookie(); }
 function setCity(c) { S.lat = c[3]; S.lon = c[4]; S.place = c[0]; S.country = c[1]; S.tz = usableTz(TZS[c[5]]) || tzFor(c[3], c[4]); }
 if (!(typeof S.lat === "number" && isFinite(S.lat) && typeof S.lon === "number" && isFinite(S.lon))) {
   // first visit: start in the biggest city of the browser's own time zone
@@ -733,7 +733,7 @@ function draw() {
     ctx.stroke();
   }
 
-  const hours = timeBar.open && pinned ? drawPath(pinned) : [];
+  const hours = timeBar.open && pinned ? drawPath(pinned) : [], turns = drawLoop();
 
   drawClusters(deep);
 
@@ -847,6 +847,7 @@ function draw() {
       const b = bod[k]; proj(b.h[0], b.h[1], b.h[2]); if (!onScreen(0) || (k && b.px >= 75)) continue; // it carries the names of its seas and craters then
       place(b.n, P.x + beside("b", k, Math.max(10, b.px + 5)), P.y + 4, "600 13px " + uiFont, b.n === "Pluto" ? "rgba(214,195,174,0.9)" : "#f3c98a");
     }
+    if (turns) labelLoop(place, turns);
     const discs = hidden; if (V.fov < 4) for (const m of MOONS) {
       if (!m.h || (m.mag > 12 && V.fov > 2)) continue; hidden = m.far ? discs : discs.filter((d) => bod[d[3]].n !== m.p);
       proj(m.h[0], m.h[1], m.h[2]); if (!onScreen(0)) continue;
@@ -959,7 +960,7 @@ function drawGround(sky) {
       ctx.moveTo(p[0][0], p[0][1]); ctx.lineTo(p[1][0], p[1][1]); ctx.lineTo(p[2][0], p[2][1]); ctx.lineTo(p[3][0], p[3][1]); ctx.closePath();
     }
   }
-  ctx.fillStyle = `rgba(12,17,14,${0.8 * Math.max(0, Math.min(1, (V.fov - 1) / 3))})`; // clear in a close-up, so that what is below the horizon can be seen too
+  ctx.fillStyle = `rgba(12,17,14,${(loopSeen() ? 0.4 : 0.8) * Math.max(0, Math.min(1, (V.fov - 1) / 3))})`; // clear in a close-up, so that what is below the horizon can be seen too; thin over a planet's path
   if (!camOn) ctx.fill("nonzero"); // in camera view the real ground is visible
   // horizon line
   ctx.beginPath(); let pen = false;
@@ -1804,7 +1805,7 @@ function updateCard(force) {
   const o = pinned || target, d = describe(o), guided = !!(o && goal && goal.t === o.t && goal.i === o.i), fav = isSaved(o), pass = d.pass != null ? d.pass : passTxt(o);
   const up = !!o && (isSwarm(o) || ((o.t === "b" || o.t === "o") && hostOf(o).i > 0)), near = up && isNear(o), zoom = near || (up && (guided || byHand() || !!findCand(isSwarm(o) ? o : hostOf(o))));
   const altS = d.alt == null ? "—" : altTxt(d.alt), azS = d.az == null ? "—" : dirTxt(d.az);
-  const k = JSON.stringify([d.key, d.kind, d.name, d.alias, d.a, d.s1l, d.s1, altS, azS, pass, d.fact, d.meta, guided, fav, !o, near, zoom]);
+  const k = JSON.stringify([d.key, d.kind, d.name, d.alias, d.a, d.s1l, d.s1, altS, azS, pass, d.fact, d.meta, guided, fav, !o, near, zoom, S.loops && !trail]);
   if (k === lastKey) return; lastKey = k;
   $("kind").textContent = d.kind; $("name").textContent = d.name;
   $("alias").textContent = d.alias; $("alias").hidden = !d.alias;
@@ -1819,7 +1820,7 @@ function updateCard(force) {
   $("goBtn").hidden = !o || guided || zoom;
   $("nearBtn").hidden = !zoom; $("nearBtn").classList.toggle("in", near); $("nearBtn").title = near ? "Back to the sky" : "Close-up"; $("nearBtn").setAttribute("aria-label", $("nearBtn").title);
   $("favBtn").hidden = !o || o.t === "l" || o.t === "o" || o.t === "r" || o.t === "a"; $("favBtn").setAttribute("aria-pressed", fav);
-  $("photoBtn").hidden = !photoTitles(o);
+  $("photoBtn").hidden = !photoTitles(o); $("loopBtn").hidden = !moves(o); $("loopBtn").setAttribute("aria-pressed", !!S.loops && !near && !trail);
   if (d.key !== lastObj) { lastObj = d.key; $("cardText").scrollTop = 0; }
 }
 
@@ -2244,7 +2245,7 @@ function goalH(g) {
     case "k": return minors[g.i].h;
     case "r": return radiants[g.i].h;
     case "a": return dirOf(auroraAlt(auroraTonight()), magHere().az);
-    case "p": return trail ? trailH() : check && checkH();
+    case "p": return trail ? trailH() : check ? checkH() : loopH();
     case "z": { const p = goalPass(); return p && !passOn(p) ? dirOf(p.start.alt, p.start.az) : station.h; }
   }
   return null;
@@ -2342,7 +2343,7 @@ function turnTo(g, near) {
   const h = goalH(g); if (!h || !byHand()) return;
   if (g.t === "o") { // a place on a planet: the whole planet, or closer in when it is small
     const f = lands[g.i], i = f.k, small = !landAway(g) && !f.ring && !f.belt && f.wide && f.wide / WIKI[f.p].r < 0.1; near = nearFov(i); if (small) near /= 3; else g = landHost(g.i); if (small) lift = 0;
-  } else if (g.t === "p") near = trail ? trailFov() : checkFov();
+  } else if (g.t === "p") near = trail ? trailFov() : check ? checkFov() : loopFov();
   else { lift = 0; if (!near) near = g.t === "b" && g.i ? nearFov(g.i) : isSwarm(g) ? swarmFov(swarm(g)) : g.t === "a" ? 75 : 0; }
   const was = Math.max(g.t === "c" ? 55 : 30, Math.min(75, zoomed || V.fov)), mag = g.t === "m" ? MES[g.i][3] : g.t === "d" && DS[g.i][2] !== "BH" ? dMag(DS[g.i]) : 0;
   const shows = g.t === "n" ? 0.5 : g.t === "l" ? (LUNA[g.i][5] > 250 ? 0.6 : 0.3) : g.t === "o" ? near : g.t === "k" && !cometShown(minors[g.i]) ? 25 : mag ? 66 / Math.pow(2, (mag - 3 - skyHere().star) / 1.4) : 90; // see dsoLimit
@@ -2557,6 +2558,61 @@ function drawHop(col) { // the way from the bright star to the one asked about
   const L = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / L, uy = (b.y - a.y) / L; if (L < 40) return;
   ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.7; ctx.setLineDash([2, 6]); ctx.beginPath(); ctx.moveTo(a.x + ux * 9, a.y + uy * 9); ctx.lineTo(b.x - ux * 22, b.y - uy * 22); ctx.stroke(); ctx.restore();
 }
+
+/* ---------- a planet's loop: its way among the stars over months. Around the time when Earth overtakes it, it turns back for a while ---------- */
+// from how many days before the displayed one to how many after, and the days from point to point
+const LOOP = { Mercury: [-20, 100, 1], Venus: [-30, 150, 2], Mars: [-60, 300, 2], comet: [-60, 120, 1], far: [-90, 400, 3] };
+const moves = (o) => !!o && ((o.t === "b" && o.i > 1) || (o.t === "k" && !!minors[o.i].h));
+const loopOf = () => { const o = pinned || goal; return S.loops && !trail && !check && moves(o) ? o : null; }, loopSeen = () => { const o = loopOf(); return o && !(o.t === "b" && WIKI[bod[o.i].n].r / (bod[o.i].dist * AU_KM) * sc > DISC) ? o : null; }; // not in a close-up
+let loopNow = { key: "" };
+function loopPath(o) { // { pts: [{ v, at, back }], months, turns, mid, wide }: directions among the stars (equatorial, J2000)
+  const day = Math.floor(skyMs() / 864e5), key = [o.t, o.i, day].join(); if (loopNow.key === key) return loopNow;
+  const DAY = 864e5, el = o.t === "k" && minors[o.i].el, [a, b, step] = LOOP[el ? el.comet && "comet" : bod[o.i].n] || LOOP.far, t0 = (day + 0.5) * DAY, e = 23.4393 * D;
+  const at = (ms) => { const t = timeAt(ms); if (el) return norm(minorGeo(el, t)[1]); const v = A.GeoVector(bod[o.i].n, t, true); return norm([v.x, v.y, v.z]); };
+  const lon = (v) => Math.atan2(v[1] * Math.cos(e) + v[2] * Math.sin(e), v[0]) / D, goes = (ms) => wrap180(lon(at(ms + DAY / 4)) - lon(at(ms - DAY / 4))), pts = [], turns = [], months = [];
+  for (let d = a; d <= b; d += step) pts.push({ v: at(t0 + d * DAY), at: t0 + d * DAY });
+  pts.forEach((p, k) => { const [q, r] = [pts[Math.max(0, k - 1)], pts[Math.min(pts.length - 1, k + 1)]]; p.back = wrap180(lon(r.v) - lon(q.v)) < 0; });
+  if (!(el && el.comet)) for (let k = 2; k < pts.length - 1; k++) if (pts[k].back !== pts[k - 1].back) {
+    let x = pts[k - 2].at, y = pts[k + 1].at; const from = goes(x) < 0; if (from === goes(y) < 0) continue; while (y - x > DAY / 20) { const m = (x + y) / 2; if (goes(m) < 0 === from) x = m; else y = m; } turns.push({ v: at(x), at: x });
+  }
+  for (let w = new Date(utcToWall(pts[0].at)), y = w.getUTCFullYear(), m = w.getUTCMonth() + 1; ; m++) {
+    const wall = Date.UTC(y, m, 1), ms = wallToUtc(wall); if (ms > pts[pts.length - 1].at) break;
+    months.push({ v: at(ms), at: ms, txt: new Date(wall).toLocaleDateString([], { timeZone: "UTC", month: "short", ...(new Date(wall).getUTCMonth() ? {} : { year: "numeric" }) }) });
+  }
+  // what the map zooms to: the displayed day and the next turning back, with six weeks on either side. The smallest circle around that:
+  // from the middle towards the farthest point, in ever smaller steps
+  const now = skyMs(), wk = 42 * DAY, i = pts.findIndex((p) => p.back && p.at > now), end = i < 0 ? 0 : (pts.find((p, k) => k > i && !p.back) || pts[pts.length - 1]).at, begin = i < 0 ? 0 : (pts.slice(0, i).reverse().find((p) => !p.back) || pts[0]).at;
+  const seen = pts.filter((p) => Math.abs(p.at - now) < (i < 0 ? wk : 2 * DAY * step) || (i >= 0 && p.at > begin - wk && p.at < end + wk));
+  let mid = norm(seen.reduce((s, p) => s.map((x, i) => x + p.v[i]), [0, 0, 0])), wide = 0;
+  for (let k = 2; k < 60; k++) { const f = seen.reduce((q, p) => (dot(p.v, mid) < dot(q.v, mid) ? p : q)); mid = norm(mid.map((x, i) => x + (f.v[i] - x) / k)); }
+  for (const p of seen) wide = Math.max(wide, apart(p.v, mid)); if (wide > 50) mid = at(skyMs()); // too long for one view: around the planet
+  return (loopNow = { key, pts, turns, months, mid, wide });
+}
+const loopH = () => { const o = loopOf(); return o && horOf(...loopPath(o).mid); };
+const loopFov = () => Math.max(3, Math.min(100, Math.min(W, H) * loopPath(loopOf()).wide / moonRoom()));
+function drawLoop() {
+  const o = loopSeen(); if (!o) return null;
+  const q = loopPath(o), now = skyMs(), min = camOn ? 0.12 : 0.05, at = (v) => { const h = horOf(v[0], v[1], v[2]); proj(h[0], h[1], h[2]); return P.c > min ? { x: P.x, y: P.y } : null; }, line = q.pts.map((p) => at(p.v)), col = o.t === "b" ? bod[o.i].c : minors[o.i].el.comet ? "#a8eedc" : "#c4b2f0";
+  ctx.save(); ctx.strokeStyle = ctx.fillStyle = col; ctx.lineCap = "round";
+  for (let k = 1; k < line.length; k++) { // past days faint, the way back heavier
+    const a = line[k - 1], b = line[k], p = q.pts[k]; if (!a || !b) continue;
+    ctx.globalAlpha = p.at <= now ? 0.35 : p.back ? 0.95 : 0.65; ctx.lineWidth = p.back ? 2.6 : 1.5; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  const spots = [...q.turns.map((t) => ({ ...t, turn: true })), ...q.months].map((m) => ({ ...m, p: at(m.v) })).filter((m) => m.p);
+  for (const m of spots) { ctx.globalAlpha = m.at < now ? 0.5 : 1; ctx.beginPath(); ctx.arc(m.p.x, m.p.y, m.turn ? 4 : 2.2, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore(); return { line: line.filter(Boolean), spots };
+}
+function labelLoop(place, { line, spots }) { // the dates stand where they don't cover the path; months only as many as fit
+  const done = [], ring = goal && goalH(goal); let own = null; if (ring) { proj(ring[0], ring[1], ring[2]); own = { x: P.x, y: P.y }; }
+  for (const { p, turn, at, txt } of spots) {
+    if (p.x < 0 || p.x > W || p.y < 0 || p.y > H || (!turn && done.some((d) => Math.hypot(d.x - p.x, d.y - p.y) < 30))) continue;
+    const s = turn ? "Turns " + fmtTime(at, { day: "numeric", month: "short" }) : txt; ctx.font = (turn ? "600 13px " : "500 12px ") + uiFont;
+    const w = ctx.measureText(s).width, spot = [[9, 4], [-9 - w, 4], [-w / 2, -9], [-w / 2, 19], [7, -8], [7, 16], [-7 - w, -8], [-7 - w, 16], ...(turn ? [[24, 4], [-24 - w, 4], [-w / 2, -26], [-w / 2, 36]] : [])].map(([x, y]) => [p.x + x, p.y + y]).filter(([x]) => x > 6 && x + w < W - 6);
+    const covers = ([x, y]) => line.filter((q) => q.x > x - 3 && q.x < x + w + 3 && q.y > y - 12 && q.y < y + 4).length + (own && own.x > x - 24 && own.x < x + w + 24 && own.y > y - 34 && own.y < y + 27 ? 40 : 0);
+    for (const [c, x, y] of spot.map((q) => [covers(q), ...q]).sort((a, b) => a[0] - b[0])) if ((!c || turn) && place(s, x, y, ctx.font, turn ? "#ffffff" : "rgba(233,237,246,0.85)")) { done.push(p); break; }
+  }
+}
+$("loopBtn").onclick = () => { const o = pinned || target; if (!moves(o)) return; const on = !loopSeen(); endTrail(); S.loops = on; save(); pinned = { t: o.t, i: o.i }; dirty = true; updateCard(true); if (loopOf()) turnTo({ t: "p", i: -1 }); };
 
 /* ---------- photo: fetched from Wikipedia when the photo button is tapped ---------- */
 const MINOR_WIKI = { Ceres: "Ceres (dwarf planet)", Vesta: "4 Vesta", Pallas: "2 Pallas", Juno: "3 Juno", Hygiea: "10 Hygiea", Eris: "Eris (dwarf planet)",
@@ -4061,9 +4117,9 @@ $("tonightBtn").onclick = () => {
 };
 
 /* display */
-const CHECKS = { fLines: "lines", fFigures: "figures", fLabels: "labels", fMilky: "milky", fChanging: "changing", fSound: "sound" };
+const CHECKS = { fLines: "lines", fFigures: "figures", fLabels: "labels", fMilky: "milky", fLoops: "loops", fChanging: "changing", fSound: "sound" };
 $("setBtn").onclick = () => { for (const [id, k] of Object.entries(CHECKS)) $(id).checked = !!S[k]; openS("viewScrim"); };
-for (const [id, k] of Object.entries(CHECKS)) $(id).onchange = () => { if (k === "sound") return setSound($(id).checked); S[k] = $(id).checked; save(); dirty = true; if (k === "changing") idle(showNotice); };
+for (const [id, k] of Object.entries(CHECKS)) $(id).onchange = () => { if (k === "sound") return setSound($(id).checked); S[k] = $(id).checked; save(); dirty = true; updateCard(true); if (k === "changing") idle(showNotice); };
 function setSky(k) { S.sky = k; save(); dirty = true; document.querySelectorAll("[data-sky]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.sky === k)); }
 document.querySelectorAll("[data-sky]").forEach((x) => (x.onclick = () => setSky(x.dataset.sky)));
 setSky(S.sky);
