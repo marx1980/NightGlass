@@ -1763,7 +1763,7 @@ function loadPhoto(p) {
   }).catch(() => setTimeout(() => { p.asked = false; dirty = true; }, 3e4)); // no connection: ask again later
 }
 function drawPhotos() {
-  const now = performance.now(), [r, u, f] = [R, U, F].map(eqjOf), px = D / 60 * sc; // px: pixels per arcminute
+  const now = performance.now(), [r, u, f] = [R, U, F].map(eqjOf), px = D / 60 * sc, sel = goal || pinned, own = sel && photoOf.get(sel.t + sel.i); // px: pixels per arcminute
   const pt = (v) => { const k = 2 / Math.max(1 + dot(v, f), 1e-4) * sc; return [cx + dot(v, r) * k, cy - dot(v, u) * k]; };
   for (const p of photos) {
     const was = p.fade; p.fade = 0; p.mid = false; if (!S.photos || camOn || dot(p.at, f) < 0.2) continue;
@@ -1771,9 +1771,9 @@ function drawPhotos() {
     const [x, y] = pt(p.at), room = Math.hypot(p.w, p.h) / 2 * px * 1.1; if (x < -room || y < -room || x > W + room || y > H + room) continue;
     if (!p.im) { loadPhoto(p); continue; }
     const come = still.matches ? 1 : Math.min(1, (now - p.since) / 300); if (come < 1) dirty = true;
-    p.seen = now; p.mid = Math.acos(Math.min(1, dot(p.at, f))) / D * 60 < Math.min(p.w, p.h) * 0.35;
+    p.seen = now; p.mid = !!own && own.p === p || Math.acos(Math.min(1, dot(p.at, f))) / D * 60 < Math.min(p.w, p.h) * 0.35;
     const finer = photos.reduce((m, q) => (q.mid && q.grain < p.grain / 2 ? Math.max(m, q.fade) : m), 0); // photos are drawn from large to small, so this is from the last time
-    p.fade = come * Math.min(1, (size - 8) / 14) * (1 - finer * Math.max(0, Math.min(1, (p.grain * px - 1.5) / 2.5))); // a blurred one gives way to a sharp one in the middle of the screen
+    p.fade = come * Math.min(1, (size - 8) / 14) * (1 - finer * Math.max(0, Math.min(1, (p.grain * px - 1) / 1.5))); // a blurred one gives way to a sharp one that is chosen or in the middle of the screen
     if (p.fade !== was) dirty = true; if (!p.fade) continue;
     const a = p.w / 120 * D, b = p.h / 120 * D, step = (e, k) => pt(norm([0, 1, 2].map((j) => p.at[j] + e[j] * k))), [e1, e2, n1, n2] = [step(p.east, a), step(p.east, -a), step(p.north, b), step(p.north, -b)];
     ctx.save(); ctx.globalCompositeOperation = "lighten"; ctx.globalAlpha = p.fade * (S.red ? 0.7 : 1); ctx.imageSmoothingQuality = p.w * px * DPR < p.im.naturalWidth * 0.6 ? "high" : "low";

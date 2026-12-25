@@ -6,19 +6,20 @@
 Reads tools/photos.json. One entry per picture:
   name     file name in photos/, without .webp
   file     the original in the given folder, or the tiles that make it up. stellarium/… are the pictures of Stellarium's nebulae/default folder
-           (github.com/Stellarium/stellarium), commons/… those of the page in "url", ps1/… come from tools/mkps1.py
+           (github.com/Stellarium/stellarium), commons/… and obs/… those of the page in "url", ps1/… come from tools/mkps1.py
   corners  [right ascension, declination] of its lower left, lower right, upper right and upper left corner. They come from Stellarium's
-           textures.json or from matching the stars on the picture with the AT-HYG catalogue. One list for each tile
+           textures.json, from the observatory's page or from matching the stars on the picture with the AT-HYG catalogue. One list for each tile
   sky      instead of the corners, for ps1/…: see tools/mkps1.py
   ids      what it shows, the main object first; r: the radius of that in arcminutes
   by, edit, lic, url   its author, who edited it before, its licence and its page
   black    optional: brightness of the empty sky, taken away; keep: optional [right ascension, declination, radius in arcminutes], the part to use
+  frame    optional: corners [column, row] of a white frame drawn on the original, to be filled with what is beside it
 Writes photos/*.webp, photos/README.md and data/photos.json: [name, right ascension, declination, width′, pixels across, pixels down, r, author, licence, page, ids]
 """
 import json, math, os, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -69,6 +70,16 @@ def original(path):
     return im.convert("RGB")
 
 
+def unframed(im, frame):
+    line = Image.new("L", im.size)
+    ImageDraw.Draw(line).line([tuple(p) for p in [*frame, *frame[:2]]], fill=255, width=16)
+    box = [f(v) + s for f, s in ((min, -40), (max, 40)) for v in zip(*frame)]
+    a, seen = np.asarray(im.crop(box), np.float32), (np.asarray(line.crop(box)) == 0).astype(np.float32)[..., None]
+    blur = lambda v: nd.gaussian_filter(v, (6, 6, 0))
+    im.paste(Image.fromarray((a * seen + (1 - seen) * blur(a * seen) / np.maximum(blur(seen), 1e-6)).astype(np.uint8)), box[:2])
+    return im
+
+
 def feather(d):  # 0 at the edge, 1 from there on
     d = np.clip(d, 0, 1)
     return d * d * (3 - 2 * d)
@@ -104,6 +115,8 @@ def make(job):
     e, folder = job
     files = e["file"] if isinstance(e["file"], list) else [e["file"]]
     ims = [original(os.path.join(folder, f)) for f in files]
+    if e.get("frame"):
+        ims = [unframed(ims[0], e["frame"])]
     if e.get("sky"):
         r = e["sky"][2] / 60
         corners = [[sky(x, y, *e["sky"][:2]) for x, y in ((r, -r), (-r, -r), (-r, r), (r, r))]]
