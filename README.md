@@ -44,7 +44,7 @@ The loop button on the card of a planet, dwarf planet, asteroid or comet draws i
 
 Tap the clock for the time bar: a tape of hours in the colours of the sky. Pull it to watch the sky turn, or tap an hour to go there. The path of the object you tapped is drawn across the map, with the hours along it. The calendar button next to the tape opens the exact date and time.
 
-Under Display you can say how dark your sky is: City, Suburb, Country or Dark. The map then leaves out stars too faint to see there, and Tonight and Events follow. The glow of the Milky Way shows under Country and Dark. The Milky Way and the constellation figures can be switched off there too.
+Under Display you can say how dark your sky is: City, Suburb, Country or Dark. The map then leaves out stars too faint to see there, and Tonight and Events follow. The glow of the Milky Way shows under Country and Dark. The Milky Way and the constellation figures can be switched off there too. Familiar shapes draws 26 patterns that are not constellations themselves, such as the Big Dipper, the Summer Triangle, Orion's Belt and the Teapot. Tap a name for its card; Find leads to each of them, also while they are switched off.
 
 Check, next to Your sky, finds out how dark it is where you stand. It rings a star near a bright one and asks whether you see it, then goes on to a fainter one or tries another like it; after two to six stars it sets City, Suburb, Country or Dark. Give your eyes ten minutes in the dark first. It works once it is dark and no bright Moon is up; at other times it says from when.
 
