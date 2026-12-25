@@ -25,7 +25,8 @@ const FACTS = {
   Deneb: "Tail of Cygnus and a Summer Triangle corner. A supergiant so far away it outshines Vega by thousands of times.",
   Regulus: "Heart of Leo, at the bottom of the backwards question mark that forms the lion's head.",
   Polaris: "The North Star. It stays almost fixed while the rest of the sky turns around it, so it marks north.",
-  Algol: "The Demon Star. It visibly dims every 2.87 days when a companion star passes in front of it.",
+  Algol: "The Demon Star. Every 69 hours a dimmer star passes in front of it and takes two thirds of its light for a while.",
+  "T Coronae Borealis": "Flares up about every 80 years, last in 1946, and is due again. For a few days it is then as bright as Alphecca.",
   Mizar: "In the Big Dipper's handle. Good eyes see its fainter neighbour Alcor right beside it.",
   Albireo: "Base of the Northern Cross. A small telescope shows a gold star and a blue one side by side.",
   Mira: "A pulsating giant that swings from easy naked-eye brightness to invisible over about 11 months.",
@@ -149,9 +150,9 @@ function fromCookie() { // the first start from the Home Screen
   const m = IOS && HOME && /(?:^|; )nightglass=([^;]+)/.exec(document.cookie); if (!m) return {};
   try { const { saved, plans } = JSON.parse(decodeURIComponent(m[1])); setCookie("", 0); return { saved, plans }; } catch (e) { return {}; }
 }
-const S = Object.assign({ lines: true, labels: true, milky: true, figures: true, red: false, camFov: null, sky: "dark" }, load());
+const S = Object.assign({ lines: true, labels: true, milky: true, figures: true, changing: true, red: false, camFov: null, sky: "dark" }, load());
 function load() { try { const s = localStorage.getItem("nightglass"); return s ? JSON.parse(s) : fromCookie(); } catch (e) { return {}; } }
-function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved, noticed: S.noticed, ask: S.ask, hintOff: S.hintOff, plans: S.plans, gear: S.gear, planFrom: S.planFrom, planTo: S.planTo, sound: S.sound })); } catch (e) {} keepCookie(); }
+function save() { try { localStorage.setItem("nightglass", JSON.stringify({ lat: S.lat, lon: S.lon, place: S.place, country: S.country, tz: S.tz, lines: S.lines, labels: S.labels, milky: S.milky, figures: S.figures, changing: S.changing, red: S.red, camFov: S.camFov, cardMode: S.cardMode, sky: S.sky, saved: S.saved, noticed: S.noticed, ask: S.ask, hintOff: S.hintOff, plans: S.plans, gear: S.gear, planFrom: S.planFrom, planTo: S.planTo, sound: S.sound })); } catch (e) {} keepCookie(); }
 function setCity(c) { S.lat = c[3]; S.lon = c[4]; S.place = c[0]; S.country = c[1]; S.tz = usableTz(TZS[c[5]]) || tzFor(c[3], c[4]); }
 if (!(typeof S.lat === "number" && isFinite(S.lat) && typeof S.lon === "number" && isFinite(S.lon))) {
   // first visit: start in the biggest city of the browser's own time zone
@@ -172,6 +173,8 @@ function eqv(ra, dec, out, i) {
   const r = ra * D, d = dec * D, c = Math.cos(d);
   out[i] = c * Math.cos(r); out[i + 1] = c * Math.sin(r); out[i + 2] = Math.sin(d);
 }
+// a nova is too faint for the star catalogue until it flares up, so this one is added at the end
+SKY.names[SKY.stars.length / 4] = ["T Coronae Borealis", "T CrB", "CrB"]; SKY.stars.push(239.8757, 25.9202, 10, 1.4); SINFO.push([78322, 2990, "M3III", 3500, 583, 69, 0.93, 2, "T", 10.2, 2]);
 const st = SKY.stars, NS = st.length / 4;
 const sEq = new Float32Array(NS * 3), sH = new Float32Array(NS * 3);
 const sCol = new Array(NS);
@@ -224,9 +227,39 @@ function updateSky() {
   }
   moonPhase = A.MoonPhase(t); updateUmbra(t); updateLuna(t);
   sunAlt = bod[0].alt; updateStation(skyDate.getTime());
-  updateMoonsMinor(t); updateRadiants(t); setNorth();
+  updateMoonsMinor(t); updateRadiants(t); algolMag = algolAt(skyDate.getTime()); setNorth();
   keepLock(); dirty = true;
 }
+
+/* ---------- stars that change ---------- */
+// Algol is two stars that circle each other. Every 69 hours the dimmer one covers most of the brighter for some ten hours. mid: a moment of mid-eclipse as
+// seen from the Sun (Julian day); it and the period are fitted to Sky & Telescope's list and drift by minutes over the years (UPDATING.md).
+// curve: brightness by hours from mid-eclipse; dim: from when to when it looks clearly fainter, in hours either side
+const ALGOL = { i: SINFO.findIndex((r) => r[0] === 14576), mid: 2459582.4986, days: 2.86735046, curve: [[0, 3.39], [0.5, 3.33], [1, 3.16], [1.5, 2.93], [2, 2.71], [3, 2.38], [4, 2.19], [5, 2.12]], dim: 1.6 };
+let algolMag = 2.12; // at the displayed moment
+// the mid-eclipse nearest to a moment, or `n` later: its light arrives up to 5 minutes earlier here than at the Sun, or later, by the Earth's place on its orbit
+function algolMid(ms, n = 0) {
+  const jd = ms / 864e5 + 2440587.5, k = ALGOL.i * 3, late = (x) => { const e = A.HelioVector("Earth", timeAt(x)); return (e.x * sEq[k] + e.y * sEq[k + 1] + e.z * sEq[k + 2]) / 173.1446; };
+  const mid = (ALGOL.mid + (Math.round((jd + late(ms) - ALGOL.mid) / ALGOL.days) + n) * ALGOL.days - 2440587.5) * 864e5; return mid - late(mid) * 864e5;
+}
+function algolFact() {
+  const ms = skyMs(), at = [0, 1].map((n) => algolMid(ms, n)).find((x) => x + ALGOL.dim * 36e5 > ms), on = at - ALGOL.dim * 36e5 < ms, day = noonBefore(at) !== noonBefore(ms);
+  return `${FACTS.Algol} ${on ? "It is dim now, faintest" : "Faintest next"} ${day ? "on " + fmtTime(at, { weekday: "long" }) + " " : ""}at ${hm(at)}.`;
+}
+function algolAt(ms) {
+  const h = Math.abs(ms - algolMid(ms)) / 36e5, c = ALGOL.curve, k = c.findIndex((q) => q[0] > h); if (k < 0) return c[c.length - 1][1];
+  const [a, b] = [c[k - 1], c[k]]; return a[1] + (b[1] - a[1]) * (h - a[0]) / (b[0] - a[0]);
+}
+// the eclipses in a span of time whose middle can be seen from here: in the dark and high enough to compare it with the stars around
+function algolDips(from, to) {
+  const out = [], g = { t: "s", i: ALGOL.i }; if (!S.changing) return out;
+  for (let n = 0, at; (at = algolMid(from, n)) < to; n++) {
+    const start = at - ALGOL.dim * 36e5, end = at + ALGOL.dim * 36e5; if (end <= from) continue;
+    const h = altAzAt(g, at); if (h.alt > 15 && altAzAt(SUN, at).alt < -12) out.push({ g, at, start, end, ...h });
+  }
+  return out;
+}
+const magNow = (i) => (i === ALGOL.i && S.changing ? algolMag : st[i * 4 + 2]);
 
 /* ---------- camera ---------- */
 const V = { mode: "drag", az: 180, alt: 35, fov: 70 };
@@ -726,8 +759,8 @@ function draw() {
   drawDSO();
 
   // stars
-  const drawStar = (i) => {
-    const mag = st[i * 4 + 2], j = i * 3;
+  const drawStar = (i, chosen) => {
+    const mag = magNow(i), j = i * 3; if (mag > limMag && !chosen) return;
     proj(sH[j], sH[j + 1], sH[j + 2]);
     if (!onScreen(6)) return;
     const r = Math.max(starSize(mag, deep), Math.max(0.7, 0.74 * Math.pow(Math.max(0.2, 5.8 - mag), 0.92)) * zf);
@@ -744,7 +777,7 @@ function draw() {
     if (mag < 4.8 || NAMES[i]) cands.push({ t: "s", i, x: P.x, y: P.y, w: (6 - mag) * 4 });
   };
   for (let i = 0; i < NS && st[i * 4 + 2] <= limMag; i++) drawStar(i); // sorted by magnitude
-  for (const o of [pinned, goal, ...(trail ? trail.stops : [])]) if (o && o.t === "s" && st[o.i * 4 + 2] > limMag) drawStar(o.i); // a star someone searched for always shows, and those of a path
+  for (const o of [pinned, goal, ...(trail ? trail.stops : [])]) if (o && o.t === "s" && st[o.i * 4 + 2] > limMag) drawStar(o.i, true); // a star someone searched for always shows, and those of a path
 
   // sun, moon, planets (true size once zoomed in far enough)
   for (const k of BACK_TO_FRONT) {
@@ -1747,8 +1780,8 @@ function describe(o) {
     const far = ly > 1500, est = (s) => (s === "—" ? s : "≈" + s);
     return { key: "s" + i, kind: (kc >= 0 ? KINDS[kc] : "Star") + (con ? " · " + con : ""), name, alias: [desig, spec].filter(Boolean).join(" · "),
       a: [["Distance", (far ? "≈" : "") + fmtLy(ly)], ["Size", R ? (wf & 1 ? fmtSize(R) : est(fmtSize(R))) : "—"], ["Mass", M ? (wf & 2 ? fmtMass(M) : est(fmtMass(M))) : "—"]],
-      s1l: "Brightness", s1: magTxt(st[i * 4 + 2]), alt: aa.alt, az: aa.az,
-      fact: (n && FACTS[n[0]]) || (st[i * 4 + 2] < 2 ? "One of the brightest stars in the sky." : ""),
+      s1l: "Brightness", s1: magTxt(magNow(i)), alt: aa.alt, az: aa.az,
+      fact: (i === ALGOL.i && S.changing ? algolFact() : n && FACTS[n[0]]) || (st[i * 4 + 2] < 2 ? "One of the brightest stars in the sky." : ""),
       meta: sentence([T && `Its surface is about ${nf(sig(T - 273, 2), 0)} °C, which looks ${colorWord(T)}`, L && cap(powerTxt(L)),
         vname && vmin != null && vmin - vmax > 0.1 && "Its brightness varies",
         far && "Distance, size and mass are rough this far out"]) };
@@ -2533,7 +2566,7 @@ const EVERYDAY = {
   UMa: ["Big Dipper", "Plough", "Plow", "Big Bear"], UMi: ["Little Dipper"], Cyg: ["Northern Cross"], Sgr: ["Teapot"], Peg: ["Great Square of Pegasus", "Square of Pegasus"], Leo: ["Sickle"], Her: ["Keystone"],
   Psc: ["Circlet"], Aqr: ["Water Jar"], Boo: ["Kite"], Sco: ["Scorpio", "Fish Hook"], Ori: ["Saucepan"], Del: ["Job's Coffin"], Cas: ["W of Cassiopeia"],
   Alnilam: ["Orion's Belt", "Belt of Orion", "Three Kings", "Three Sisters"], Polaris: ["North Star", "Pole Star", "Polar Star", "Northern Star"], Sirius: ["Dog Star", "Brightest Star"], Vega: ["Summer Triangle"],
-  Betelgeuse: ["Winter Triangle", "Winter Hexagon", "Beetlejuice"], Arcturus: ["Spring Triangle"], Aldebaran: ["Eye of the Bull"], Antares: ["Heart of the Scorpion"], Algol: ["Demon Star"], Mizar: ["Horse and Rider"], Dubhe: ["Pointers"], Aspidiske: ["False Cross"],
+  Betelgeuse: ["Winter Triangle", "Winter Hexagon", "Beetlejuice"], Arcturus: ["Spring Triangle"], Aldebaran: ["Eye of the Bull"], Antares: ["Heart of the Scorpion"], Algol: ["Demon Star"], "T Coronae Borealis": ["Blaze Star"], Mizar: ["Horse and Rider"], Dubhe: ["Pointers"], Aspidiske: ["False Cross"],
   Venus: ["Evening Star", "Morning Star"], Mars: ["Red Planet"], Saturn: ["Ringed Planet"], Sun: ["Sol"], Moon: ["Luna"],
   M42: ["Orion's Sword", "Sword of Orion", "Great Orion Nebula"], M45: ["Seven Sisters"], M31: ["Great Andromeda Nebula"], M16: ["Pillars of Creation"], "ESO056-115": ["LMC", "Magellanic Clouds"], "NGC 292": ["SMC"], Cl399: ["Coathanger"], SgrA: ["Milky Way", "Centre of the Milky Way", "Center of the Milky Way"],
 };
@@ -2935,6 +2968,7 @@ function tonight() {
   });
   minors.forEach((m, i) => { if (m.h && !m.el.comet && m.mag <= skyHere().bin) add({ t: "k", i }, "bin", dark, 15, { order: m.mag - 50 }); });
   for (const g of SHOWN) { const to = groupHere(g); if (to) add(g, to, dark, to === "eye" ? 10 : 20); }
+  for (const q of algolDips(from, sky.t(144))) out.eye.push({ ...q.g, order: -98, lead: "Dims to a third", when: `${hm(q.start)} to ${hm(q.end)}`, best: q.at, alt: q.alt, az: q.az, first: Math.max(from, q.start), now: T === null && Math.abs(q.at - skyMs()) < 6e5 });
   // a famous object low in the haze ranks below a lesser one high up
   const rank = (o) => (o.order != null ? o.order : o.rank * (o.group === "eye" ? 0.3 : 1) + Math.max(0, 50 - o.alt) * 0.3);
   // the best of them, in the order in which they can be seen: first what is up now
@@ -3384,6 +3418,8 @@ function events(from = skyMs(), span = 366) { // `span` in days
     const r = showerFrom(i, from - DAY, nightOf); if (!r || r.v < 3) return;
     add({ at: r.at, g: { t: "r", i }, title: name.slice(0, -1) + " meteors", sub: ["up to " + rateTxt(r.v), r.glare > 0.5 ? "bright Moon" : r.glare > 0.15 ? "some moonlight" : "no moonlight"] });
   });
+  // Algol, for the coming month only: it dims every third day
+  for (const q of algolDips(from, Math.min(to, from + 30 * DAY))) add({ at: q.at, start: q.start, end: q.end, g: q.g, pic: "dim", often: true, title: "Algol dims", sub: ["to a third of its light", upTxt(q.g, q.at)] });
   // the aurora, as far as the forecast reaches
   for (let d = 0; kpNow && d < 5; d++) { const x = from + d * DAY, q = auroraOn(noonBefore(x), nightOf(x), from); if (comes(q)) add({ at: q.at, g: { t: "a", i: 0 }, kp: q.kp, title: "Aurora", sub: [auroraWay(q), "Kp " + nf(q.kp, 1)] }); }
   // comets: the night on which one is brightest while it can be seen in the dark, if binoculars show it then
@@ -3430,6 +3466,7 @@ function eventSymbol(e) {
   if (e.pic === "solar") return svg('<circle r="8.5" fill="#ffd36b"/><circle cx="4" cy="-3" r="7.6" fill="#0c1222"/>');
   if (e.pic === "lunar") return svg('<circle r="8.5" fill="#c4603f"/><path d="M-6-6A8.5 8.5 0 0 0-6 6 12 12 0 0 1-6-6z" fill="#ece8dc"/>');
   if (e.pic === "cover") return svg('<circle cx="-1.5" cy="1" r="8" fill="#ece8dc"/><circle cx="8.6" cy="-5.6" r="2.2" fill="#fff"/>');
+  if (e.pic === "dim") return svg(`<circle cx="1.5" r="7" fill="rgb(${sCol[e.g.i]})"/><circle cx="-3.5" cy="1.5" r="6.2" fill="#a8763c"/>`);
   if (e.pair && e.g.t === "m") return svg('<circle cx="-5" cy="3.5" r="6" fill="#ece8dc"/><g fill="#cfdcff"><circle cx="4" cy="-6" r="1.4"/><circle cx="7.4" cy="-7.6" r="1.1"/><circle cx="6.6" cy="-4" r="1.5"/><circle cx="9.6" cy="-4.6" r="1.1"/><circle cx="6" cy="-1" r="1.1"/></g>');
   if (e.pair) return svg(e.pair.map((g, i) => { if (g.t === "s") return `<circle cx="7" cy="-4.5" r="2.6" fill="rgb(${sCol[g.i]})"/>`; const b = bod[g.i], r = b.n === "Moon" ? 6 : b.r; return `<circle cx="${i ? 6 : -4}" cy="${i ? -4 : 3}" r="${r}" fill="${b.c}"/>`; }).join(""));
   return symbol(e.g);
@@ -3876,7 +3913,7 @@ const openEvent = (e) => {
   closeS("tonightScrim"); setWall(utcToWall(e.look || e.at));
   const apart = e.pair ? Math.acos(Math.max(-1, Math.min(1, dot(goalH(e.pair[0]), goalH(e.pair[1]))))) / D : 0;
   if ((e.pic && e.start) || e.pair) openTimeBar(true); // pull it to watch them move; and the card doesn't cover one of a pair
-  setGoal({ t: e.g.t, i: e.g.i }, e.pic === "solar" || e.pic === "cover" ? 2 : apart ? Math.max(6, Math.min(30, apart * 3.5)) : 0);
+  setGoal({ t: e.g.t, i: e.g.i }, e.pic === "solar" || e.pic === "cover" ? 2 : e.pic === "dim" ? 30 : apart ? Math.max(6, Math.min(30, apart * 3.5)) : 0);
 };
 const CAL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h5M4 9.5h16M8 3v4M16 3v4M17 14v6M14 17h6"/></svg>';
 // iCalendar (RFC 5545). The reminder comes at 18:00 before the night of the event, or an hour before it when that is too late; for an eclipse
@@ -3903,11 +3940,12 @@ S.noticed = Array.isArray(S.noticed) ? S.noticed.filter((k) => typeof k === "str
 let noticeKey = "";
 function showNotice() {
   if (goal) return; // its place is taken
-  const now = Date.now(), box = $("notice"), key = [Math.floor(now / 36e5), S.lat, S.lon, S.sky].join(); if (key === noticeKey) return; noticeKey = key; box.hidden = true;
+  const now = Date.now(), box = $("notice"), key = [Math.floor(now / 36e5), S.lat, S.lon, S.sky, S.changing].join(); if (key === noticeKey) return; noticeKey = key; box.hidden = true;
   const night = noonBefore(now), days = (e) => Math.round((noonBefore(e.at) - night) / 864e5), day = (e) => Math.round((utcToWall(e.at) - utcToWall(now)) / 864e5 + (utcToWall(now) % 864e5 - utcToWall(e.at) % 864e5) / 864e5);
   const id = (e) => new Date(utcToWall(e.at)).toISOString().slice(0, 10) + (days(e) < 1 || day(e) < 1 ? " today " : " ") + e.title, hour = (ms) => new Date(utcToWall(ms)).getUTCHours();
-  let e; try { e = events(now, 8).list.find((x) => (x.end || x.at) > now && days(x) <= (x.pic === "solar" || x.pic === "lunar" ? 7 : 1) && !(x.kp < 5) && !S.noticed.includes(id(x))); } catch (x) { return; } if (!e) return;
-  const x = e.start || e.at, when = (day(e) === 0 && hour(x) >= 18) || (days(e) === 0 && hour(now) >= 12 && hour(x) < 8) ? "Tonight" : day(e) === 0 ? "Today" : day(e) === 1 ? "Tomorrow" : fmtTime(e.at, { weekday: "short", day: "numeric", month: "short" });
+  // something that comes round every few days makes way for the rest
+  let e; try { const l = events(now, 8).list.filter((x) => (x.end || x.at) > now && days(x) <= (x.pic === "solar" || x.pic === "lunar" ? 7 : 1) && !(x.kp < 5) && !S.noticed.includes(id(x))); e = l.find((x) => !x.often) || l[0]; } catch (x) { return; } if (!e) return;
+  const x = (!e.often && e.start) || e.at, when = (day(e) === 0 && hour(x) >= 18) || (days(e) === 0 && hour(now) >= 12 && hour(x) < 8) ? "Tonight" : day(e) === 0 ? "Today" : day(e) === 1 ? "Tomorrow" : fmtTime(e.at, { weekday: "short", day: "numeric", month: "short" });
   const done = () => { S.noticed.push(id(e)); save(); box.hidden = true; }, li = listRow(eventSymbol(e), e.title, `${when} ${hm(x)} · ${e.sub.filter(Boolean)[0]}`, "", "", () => { done(); openEvent(e); });
   const b = el("button", "icon close"); b.type = "button"; b.setAttribute("aria-label", "Close"); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'; b.onclick = done;
   box.replaceChildren(li.firstChild, b); box.hidden = false;
@@ -3918,7 +3956,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) idle
 
 const PHASE = ["New moon", "First quarter", "Full moon", "Last quarter"];
 function fillEvents() {
-  const key = [S.lat, S.lon, S.tz, S.sky, Math.floor(skyMs() / 36e5)].join(); if (key === eventsKey) return; eventsKey = key;
+  const key = [S.lat, S.lon, S.tz, S.sky, S.changing, Math.floor(skyMs() / 36e5)].join(); if (key === eventsKey) return; eventsKey = key;
   const box = $("eventList"), r = events(), wall = (ms) => new Date(utcToWall(ms)), month = (ms) => { const w = wall(ms); return w.getUTCFullYear() * 12 + w.getUTCMonth(); };
   const day = (ms, o) => wall(ms).toLocaleDateString([], { timeZone: "UTC", ...o }), now = month(skyMs());
   const row = (e, date) => {
@@ -3961,9 +3999,9 @@ $("tonightBtn").onclick = () => {
 };
 
 /* display */
-const CHECKS = { fLines: "lines", fFigures: "figures", fLabels: "labels", fMilky: "milky", fSound: "sound" };
+const CHECKS = { fLines: "lines", fFigures: "figures", fLabels: "labels", fMilky: "milky", fChanging: "changing", fSound: "sound" };
 $("setBtn").onclick = () => { for (const [id, k] of Object.entries(CHECKS)) $(id).checked = !!S[k]; openS("viewScrim"); };
-for (const [id, k] of Object.entries(CHECKS)) $(id).onchange = () => { if (k === "sound") return setSound($(id).checked); S[k] = $(id).checked; save(); dirty = true; };
+for (const [id, k] of Object.entries(CHECKS)) $(id).onchange = () => { if (k === "sound") return setSound($(id).checked); S[k] = $(id).checked; save(); dirty = true; if (k === "changing") idle(showNotice); };
 function setSky(k) { S.sky = k; save(); dirty = true; document.querySelectorAll("[data-sky]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.sky === k)); }
 document.querySelectorAll("[data-sky]").forEach((x) => (x.onclick = () => setSky(x.dataset.sky)));
 setSky(S.sky);
