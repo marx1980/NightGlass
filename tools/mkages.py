@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# Writes ages/stars.json: how the stars move through space, for the sky of the past and the future, from the AT-HYG star catalogue (CC BY-SA 4.0).
+# Writes ages/motion.json: how the stars move through space, for the sky of the past and the future, from the AT-HYG star catalogue (CC BY-SA 4.0).
 # usage: python3 tools/mkages.py <clone of github.com/astronexus/ATHYG-Database>   (run from the repo root; needs numpy)
 #
 # own:  one row for each star of data/stars.js, in the same order, and one for T Coronae Borealis, which the app adds: [movement east and north in milliarcseconds a year, speed away from us in km/s
-#       (null: not measured), distance in light-years where data/sinfo.json has none or one that Gaia has corrected by more than 15%]
+#       (null: not measured), distance in light-years for a star without one in data/sinfo.json (run tools/mkdist.py first) and for a pair that travels together]
 # more: stars too faint for the map today that come close enough to be seen at some time within SPAN years:
 #       [Hipparcos number or name, right ascension, declination, magnitude, colour, distance, movement east, north, speed, spectral type]
 import csv, gzip, io, json, sys
@@ -48,8 +48,7 @@ def main(folder):
     pm = np.array([[a["pm_ra"][k], a["pm_dec"][k], a["rv"][k]] if k >= 0 else [np.nan] * 3 for k in row]); new = np.array([a["dist"][k] if k >= 0 else np.nan for k in row])
     for i, r in enumerate(info):
         if r[0] in PAIR: pm[i] = PAIR[r[0]]
-    # bright stars are too bright for Gaia, so Hipparcos knows their distance better
-    fix = np.isfinite(new) & (~np.isfinite(ly) | ((st[:, 2] >= 3.6) & (abs(np.log(new / np.where(ly > 0, ly, 1))) > 0.15))); far = np.where(fix, new, ly)
+    fix = np.isfinite(new) & ~np.isfinite(ly); far = np.where(fix, new, ly)
     # close pairs that travel together keep together: they get the movement and the distance of the brighter one, weighed by their light
     u = unit(st[:, 0], st[:, 1]); near = np.triu(u @ u.T, 1) > np.cos(1.5 / 60 * D); pairs = 0
     for i, j in zip(*np.where(near)):
@@ -75,7 +74,7 @@ def main(folder):
         return int(a["hip"][i]) if a["hip"][i] == a["hip"][i] else "HD " + a["hd"][i] if a["hd"][i] else NAMED.get(a["tyc"][i]) or "TYC " + a["tyc"][i]
     more = [[name(i), short(round(a["ra"][i], 4), 7), short(round(a["dec"][i], 4), 6), short(round(a["mag"][i], 2), 4), short(round(a["ci"][i], 2), 3) if np.isfinite(a["ci"][i]) else 0.6, short(a["dist"][i], 4),
              short(a["pm_ra"][i], 5), short(a["pm_dec"][i], 5), short(a["rv"][i], 4), str(a["spect"][i]).strip()] for i in k]
-    with open("ages/stars.json", "w") as f: json.dump({"span": int(SPAN), "own": own, "more": more}, f, separators=(",", ":"), ensure_ascii=False)
-    print(len(own), "stars of the map,", sum(o[2] is None for o in own), "without a speed towards or away from us,", sum(len(o) > 3 for o in own), "with a newer distance,", pairs, "pairs;", len(more), "visitors")
+    with open("ages/motion.json", "w") as f: json.dump({"span": int(SPAN), "own": own, "more": more}, f, separators=(",", ":"), ensure_ascii=False)
+    print(len(own), "stars of the map,", sum(o[2] is None for o in own), "without a speed towards or away from us,", sum(len(o) > 3 for o in own), "with a distance of their own,", pairs, "pairs;", len(more), "visitors")
 
 main(sys.argv[1])

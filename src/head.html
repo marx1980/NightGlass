@@ -212,7 +212,7 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
   width: 100%; min-height: 48px; box-sizing: border-box; padding: 5px 0; display: flex; align-items: center; gap: 10px;
   text-align: left; background: none; border: 0; border-radius: 6px; color: var(--ink); font: inherit; cursor: pointer; font-variant-numeric: tabular-nums;
 }
-.obj:hover { background: #131a2e; }
+.obj:enabled:hover { background: #131a2e; } .obj:disabled { cursor: default; }
 .obj i { flex: none; width: 26px; height: 26px; }
 .obj svg { display: block; width: 100%; height: 100%; }
 .obj-main { flex: 1; min-width: 0; }
@@ -299,8 +299,13 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
   position: fixed; z-index: 30; left: 50%; transform: translateX(-50%);
   top: calc(env(safe-area-inset-top, 0px) + 70px); width: min(440px, calc(100% - 32px)); box-sizing: border-box;
   background: #1b2238; border: 1px solid rgba(241,180,92,.4); color: var(--ink);
-  border-radius: 12px; padding: 11px 14px; font-size: 14.5px; line-height: 1.4;
+  border-radius: 12px; padding: 11px 14px; font-size: 14.5px; line-height: 1.4; cursor: pointer;
 }
+/* it leaves the buttons free: under the notice or the guide, and above an open sheet. A tap puts it away */
+.notice:not([hidden]) ~ .toast, .guide:not([hidden]) ~ .toast { top: calc(env(safe-area-inset-top, 0px) + 134px); }
+#eventList { transition: opacity .2s; } #eventList[aria-busy]:not(:empty) { opacity: .4; transition-delay: .3s; } /* a quick phone shows nothing of it */
+#eventList[aria-busy]:empty::before { content: "Working out the year"; color: var(--dim); animation: late 0s .3s backwards; } @keyframes late { from { opacity: 0; } }
+.scrim:not([hidden]) ~ .toast { top: max(8px, env(safe-area-inset-top, 0px)); }
 
 /* red-light mode keeps dark adaptation: multiply everything to the red channel */
 .redlight { position: fixed; inset: 0; z-index: 50; pointer-events: none; background: #ff2a12; mix-blend-mode: multiply; }
