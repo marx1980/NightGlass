@@ -22,7 +22,7 @@ The rest of this file describes the full refresh. It keeps the Wikipedia-sourced
 | `data/wikipedia/galaxies.csv` | Distances (ly) of galaxies brighter than magnitude 11 (`ID,Page,DistLy`); used before the redshift estimate | Each galaxy's infobox (Mly → ly; midpoint of ranges) |
 | `data/wikipedia/deepfields.json` | Deep-field coordinates and facts | [Hubble Deep Field](https://en.wikipedia.org/wiki/Hubble_Deep_Field), [Hubble Ultra-Deep Field](https://en.wikipedia.org/wiki/Hubble_Ultra-Deep_Field), [Hubble Deep Field South](https://en.wikipedia.org/wiki/Hubble_Deep_Field_South), [SMACS 0723](https://en.wikipedia.org/wiki/SMACS_0723) |
 
-Not refreshed by this routine: star positions and spectral data (`data/stars.js`, `sinfo.json` from the HYG catalogue), the other Messier data (`minfo.json`), constellation statistics (`cinfo.json`), cities. Those don't change.
+Not refreshed by this routine: star positions and spectral data (`data/stars.js`, `sinfo.json` from the HYG catalogue, with newer distances from `tools/mkdist.py`), the other Messier data (`minfo.json`), constellation statistics (`cinfo.json`), cities. Those don't change.
 
 `data/wmm.json` (World Magnetic Model 2025, for true north) is valid to the end of 2029. When the next model is out (due in December 2029, from NOAA), run `node tools/mkwmm.mjs WMM.COF > data/wmm.json` and put values of the new model into the compass check in `tools/check.mjs`.
 

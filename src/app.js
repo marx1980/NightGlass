@@ -264,7 +264,7 @@ function algolDips(from, to) {
 const magNow = (i) => (era.on ? era.mag[i] : i === ALGOL.i && S.changing ? algolMag : st[i * 4 + 2]);
 
 /* ---------- the sky of other ages: where the stars stood, and will stand ---------- */
-// ages/stars.json (made by tools/mkages.py) says how each star moves: those of the map, and some 5,000 that are too faint for it today but come close enough at
+// ages/motion.json (made by tools/mkages.py) says how each star moves: those of the map, and some 5,000 that are too faint for it today but come close enough at
 // another time. A star goes straight on, so its place at any time is at + by × years, in light-years from the Sun. Stars and galaxies are all that is known
 // so far from today: the Sun, the Moon, the planets, clusters and nebulae are left out, and so is the ground, because no one can say how the Earth is turned then.
 // The map stays turned as it is now, which shows where the stars of tonight's sky go. s, l, c, g, p, w: the places of sEq, lEq, cEq, gEq, pEq and wEq at that time.
@@ -280,7 +280,7 @@ function ageTxt(y) {
 const isGal = (o) => (o.t === "m" ? "sei".includes(MES[o.i][2]) : o.t === "d" && DS[o.i][2] !== "GCl" && DS[o.i][2][0] === "G");
 const lasts = (o) => "schw".includes(o.t) || isGal(o); // what there is at other times, too
 async function loadAges() {
-  let f; if (!era.at) try { f = await (await fetch("ages/stars.json")).json(); } catch (e) { return false; }
+  let f; if (!era.at) try { f = await (await fetch("ages/motion.json")).json(); } catch (e) { return false; }
   if (era.at) return true;
   const more = f.more, n = era.all = NS + more.length, at = new Float64Array(n * 3), by = new Float64Array(n * 3), m0 = era.m0 = new Float64Array(n), d0 = era.d0 = new Float64Array(n), eq = new Float32Array(n * 3);
   era.rv = new Float64Array(n); era.eq = eq; eq.set(sEq);
@@ -4567,7 +4567,7 @@ function loop(t) {
   if (dirty) { dirty = false; draw(); cardDirty = true; }
   if (cardDirty) updateCard();
 }
-setTimeout(() => { if (navigator.serviceWorker && navigator.serviceWorker.controller) fetch("ages/stars.json").catch(() => {}); }, 15e3); // kept for use without a connection
+setTimeout(() => { if (navigator.serviceWorker && navigator.serviceWorker.controller) fetch("ages/motion.json").catch(() => {}); }, 15e3); // kept for use without a connection
 // redraw once fonts arrive so labels use the right face
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => (dirty = true));
 loop();
