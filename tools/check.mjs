@@ -79,6 +79,21 @@ for (const [id, name, adj, list] of SKIES.peoples) {
 }
 for (const [h, [ra, dec, mag]] of Object.entries(SKIES.more)) ok(ra >= 0 && ra < 360 && Math.abs(dec) <= 90 && (h < 0 || mag < 9), `skies.json: star ${h} is out of range`);
 for (const [id, en, h] of [['chinese', 'Northern Dipper', 54061], ['maori', 'Matariki', 17702], ['norse', "Aurvandil's Toe", 0], ['navajo', 'First Slender One', 27989]]) ok(SKIES.peoples.some((p) => p[0] === id && p[3].some((c) => c[1] === en && (!h || c[6].split(/[ ,]/).includes(String(h))))), `skies.json: ${en} is missing or has other stars`);
+// how the stars move, and those that are bright at another time: [east, north (thousandths of an arcsecond a year), away from us (km/s), distance if a newer one is known], and [Hipparcos number or name, right ascension, declination, magnitude, colour, distance, the same three, spectral type]
+const AGES = JSON.parse(fs.readFileSync('ages/stars.json', 'utf8')), agesSrc = fs.readFileSync('src/app.js', 'utf8');
+ok(AGES.own.length === SI.length + 1, 'ages/stars.json: must have one row per star in stars.js and one for T Coronae Borealis (run tools/mkages.py)'); ok(AGES.more.length > 4000 && AGES.more.length < 7000, 'ages/stars.json: expected some 5,000 more stars'); ok(fs.statSync('ages/stars.json').size < 6e5, 'ages/stars.json is too large');
+ok(+agesSrc.match(/const AGE = ([\de]+)/)[1] === AGES.span, 'ages/stars.json: was made for another span of time than AGE in src/app.js');
+for (const [e, n, v, ly] of AGES.own) ok(Math.hypot(e, n) < 11000 && (v === null || Math.abs(v) < 400) && (ly === undefined || (ly > 3 && ly < 2e5)), `ages/stars.json: a star moves ${e}, ${n}, ${v}`);
+for (const [id, ra, dec, mag, , ly, e, n, v] of AGES.more) ok(id && ra >= 0 && ra < 360 && Math.abs(dec) <= 90 && mag > 0 && mag < 21 && ly > 3 && ly < 2e5 && Math.hypot(e, n) < 11000 && Math.abs(v) < 1000, `ages/stars.json: ${id} is out of range`);
+{ // when some stars pass us, how near and how bright they are then: [name, years from now, light-years, magnitude]
+  const pass = (d, m, [e, n, v]) => { const side = 4.74047e-3 * Math.hypot(e, n) * d / 3.261564 / 299792.458, on = v / 299792.458, w = Math.hypot(side, on), near = d * side / w; return [-d * on / w / w, near, m + 5 * Math.log10(near / d)]; };
+  const own = (n) => { const i = +Object.entries(SKY.names).find(([, x]) => x[0] === n)[0], r = AGES.own[i]; return pass(r[3] || SI[i][1], SKY.stars[i * 4 + 2], r); }, more = (n) => { const r = AGES.more.find((x) => x[0] === n); return pass(r[5], r[3], r.slice(6)); };
+  for (const [n, y, ly, m, p] of [['Sirius', 66e3, 7.5, -1.7, own], ['Vega', 29e4, 18, -0.7, own], ['Aldebaran', -32e4, 21.5, -1.5, own], ['Rigil Kentaurus', 28e3, 3.1, -0.7, own], ['Gliese 710', 129e4, 0.2, -2.7, more], ['HD 7977', -277e4, 0.5, -4.5, more]]) { const q = p(n); ok(Math.abs(q[0] / y - 1) < 0.06 && Math.abs(q[1] - ly) < 1 && Math.abs(q[2] - m) < 0.5, `ages/stars.json: ${n} passes at ${q.map((x) => x.toFixed(2))}, not ${[y, ly, m]}`); }
+  // the pole of the sky: near Thuban when the pyramids were built, nearest to Polaris about the year 2100, 6.5 degrees from Vega in 13,700
+  const poleAt = new Function('D', agesSrc.match(/const POLE = \[[\s\S]*?\]\];/)[0] + '\n' + agesSrc.match(/function poleAt\([\s\S]*?\n\}/)[0] + '\nreturn poleAt;')(Math.PI / 180);
+  const off = (n, y) => { const i = +Object.entries(SKY.names).find(([, x]) => x[0] === n)[0], R = Math.PI / 180, a = SKY.stars[i * 4] * R, d = SKY.stars[i * 4 + 1] * R, p = poleAt(y); return Math.acos(p[0] * Math.cos(d) * Math.cos(a) + p[1] * Math.cos(d) * Math.sin(a) + p[2] * Math.sin(d)) / R; };
+  for (const [n, y, max] of [['Thuban', -4800, 0.3], ['Polaris', 100, 0.6], ['Vega', 11700, 7]]) ok(off(n, y) < max, `the pole is ${off(n, y).toFixed(2)}° from ${n}`);
+}
 const html = fs.readFileSync('index.html', 'utf8');
 for (const f of ['src/head.html', 'src/body.html', 'src/app.js', 'data/stars.js', 'data/sinfo.json', 'data/dso.json', 'data/wmm.json', 'data/moon.json', 'data/planets.json', 'data/photos.json', 'data/skies.json', 'data/solar.json']) ok(html.includes(fs.readFileSync(f, 'utf8').trim()), `index.html is out of date with ${f} (run tools/build.sh)`);
 ok(!/<script[^>]+src=|<link[^>]+href="https?:/.test(html), 'index.html: loads something from another site, so it would not work offline');
