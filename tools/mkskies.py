@@ -137,10 +137,10 @@ matariki|Matariki|Matariki|The Pleiades. When they return to the morning sky in 
 tautoru|Three in a Row|Tautoru|Orion's Belt.|26727 26311 25930
 kokota|Te Kokotā|Te Kokotā|The Hyades, with Taumata-kuku, the star Aldebaran.|21421 20894 20205 20455 20889
 puanga|Puanga|Puanga|Rigel. For some tribes its return to the morning sky begins the new year, not that of Matariki.|24436
-takurua|Takurua|Takurua|Sirius, the star of winter.|32349
-rehua|Rehua|Rehua|Antares, the star of summer.|80763
+takurua|Takurua|Takurua|Sirius. Its name is also the word for winter.|32349
+rehua|Rehua|Rehua|Antares. Its rising marks December, the start of summer.|80763
 atutahi|Atutahi|Atutahi|Canopus, which stands apart from the Milky Way.|30438
-whanui|Whānui|Whānui|Vega. Its return to the morning sky is the sign to harvest the kūmara, the sweet potato.|91262
+whanui|Whānui|Whānui|Vega. When it appears in the east as autumn nears, it is time to harvest the kūmara, the sweet potato.|91262
 '''
 INDIAN='''
 N01|The Horsemen|Aśvinī|Its sign is a horse's head. It belongs to the Ashvins, twin physicians of the gods.
@@ -155,7 +155,7 @@ N09|The Embrace|Āśleṣā|Its sign is a snake.
 N10|The Bountiful One|Maghā|Regulus. Its sign is a royal throne.
 N11|The First Reddish One|Pūrva Phalgunī|The front legs of a bed.
 N12|The Second Reddish One|Uttara Phalgunī|Denebola.
-N13|The Hand|Hasta|The Crow, whose five stars are the fingers.
+N13|The Hand|Hasta|The five stars of the Crow, as a hand.
 N14|The Bright One|Citrā|Spica. Its sign is a pearl.
 N15|The Very Good One|Svātī|Arcturus. Its sign is a young shoot, and it belongs to Vayu, the god of the wind.
 N16|The Forked One|Viśākhā|Its sign is a triumphal arch.
@@ -180,9 +180,9 @@ BEASTS=[('Azure Dragon of the East','009 011 004 006 026 024 008'),('Black Torto
 C_FACTS='''
 009|Spica and a fainter star are the horns of the Azure Dragon. In early spring they rise at dusk, and the dragon is said to raise its head.
 011|The neck of the Azure Dragon.
-026|The heart of the Azure Dragon, with the red star Antares, the Fire Star. It sinks low in the west at dusk when autumn is near.
+026|The heart of the Azure Dragon, with the red star Antares, the Fire Star. In autumn it sinks in the south-west after nightfall.
 024|The tail of the Azure Dragon, curled like that of the Scorpion.
-008|For shaking the chaff out of the grain. When the Moon was in it, people expected wind.
+008|For shaking the chaff out of the grain. It also stands for the wind.
 005|The Southern Dipper records births, the Northern Dipper deaths.
 018|Together with the Wall it makes the Great Square of Pegasus.
 002|The library of the emperor. Together with the Encampment it makes the Great Square of Pegasus.
@@ -190,13 +190,12 @@ C_FACTS='''
 001|The Hyades, as a net on a handle for catching hares. When the Moon was in it, people expected rain.
 034|The head of the White Tiger.
 003|Two quarrelling brothers in a legend: these stars and the Heart are never in the sky together.
-010|Eight stars in the shape of 井, the sign for a well.
 007|Four faint stars around a hazy patch, the Beehive Cluster, which is called Cumulative Corpses.
-013|The beak of the Vermilion Bird.
+013|The head of the Vermilion Bird.
 027|The neck of the Vermilion Bird.
 030|The crop of the Vermilion Bird.
 029|The wings of the Vermilion Bird.
-031|A war chariot, with a linchpin on either side.
+031|A chariot, with a linchpin on either side.
 019|One of the two walls of the court from which the emperor and his ministers govern.
 020|One of the two walls of the court from which the emperor and his ministers govern.
 021|One of the two walls around the market of the sky. Its stars are named after states and regions of old China.
@@ -204,41 +203,41 @@ C_FACTS='''
 032|One of the two walls around the emperor's palace, at the pole of the sky. The Forbidden City in Beijing has its name from it.
 033|One of the two walls around the emperor's palace, at the pole of the sky. The Forbidden City in Beijing has its name from it.
 039|The carriage of the emperor. At nightfall its handle points east in spring, south in summer, west in autumn and north in winter.
-300|Alcor, the small star beside Mizar in the Northern Dipper.
+300|The emperor's assistant, most likely Alcor, the small star beside Mizar in the Northern Dipper.
 041|The crown prince, the emperor, a son, the empress and a faint star that marked the pole more than a thousand years ago.
-083|A hook. The North Star of today is one of its stars.
+083|The North Star of today is one of its stars.
 093|Altair and a star on either side: the Cowherd with his two children. The Milky Way keeps him from the Weaving Girl.
 304|Vega. She may meet the Cowherd once a year, on the seventh night of the seventh month, when magpies build a bridge over the Milky Way.
 232|The place to cross the Milky Way.
 234|Sirius. The wolf stands for raiders, and the Bow and Arrow is drawn against it.
 097|The arrow is aimed at the Celestial Wolf, Sirius.
-133|Canopus, the god of long life. From most of China it hardly clears the southern horizon, if at all.
+133|Canopus, the god of long life. From northern China it hardly clears the southern horizon, if at all.
 047|It comes with a Screen and, further down, Excrement.
 164|It screens the Toilet.
 188|A single star below the Toilet.
-087|A rope for tying up prisoners. It is the Northern Crown.
+087|A prison for the common people. It is the Northern Crown.
 263|A famous charioteer with his horses. His Whip is beside him.
 048|The whip of the charioteer Wang Liang.
 296|The charioteer who drove King Mu to the far west.
 272|The man who is said to have built the first chariot.
 078|A builder whom a king saw in a dream and made his minister.
-278|Another name of the Yellow Emperor. The stars are a dragon that winds up from Regulus.
+278|The name of the Yellow Emperor. The stars are a dragon that winds up from Regulus.
 179|Three pairs of stars, the stairs between earth and heaven.
 199|The four great rivers of old China: the Yangtze, the Yellow River, the Huai and the Ji.
 213|It floats on the Milky Way, with the star Stored Water on board.
-106|A single star on board the Celestial Boat.
-062|An imperial burial mound. Algol is one of its stars.
+106|A single star: water in the hold of the Celestial Boat.
+062|A great tomb. Algol is one of its stars.
 105|A single star inside the Mausoleum.
 104|The Beehive Cluster, a hazy patch between the stars of the Ghosts.
-065|From here the emperor watches over the market.
+065|The throne of the emperor, in the middle of the market.
 290|Its soldiers camp in groups of three. No other Chinese constellation has more stars.
 135|The wall of the Palace Guard's camp.
 042|Fomalhaut, the gate to the Palace Guard's camp.
 266|The chariots of the five emperors. Capella is the brightest star.
 222|Beside this star Chinese astronomers saw a new one appear in the year 1054. What is left of it is the Crab Nebula.
 060|Arcturus, the brightest star in the northern half of the sky.
-265|The god of literature, to whom students prayed before their exams.
-101|A parasol over the throne of the emperor.
+265|The god of literature, to whom students turn for help.
+101|The emperor's gilded canopy for processions.
 289|The star cluster Messier 7.
 076|The white patches are the Magellanic Clouds.
 109|The white patches are the Magellanic Clouds.
@@ -251,7 +250,7 @@ def chinese():
         if not ln: continue # stars that nobody has been able to identify
         fact=facts.pop(k,'')
         if k in beast and beast[k].split()[1] not in fact: fact=(fact+' ' if fact else '')+f'A mansion of the {beast[k]}.'
-        if k in SOUTHERN: fact=(fact+' ' if fact else '')+'The Chinese sky ended north of here until about 1630, when these stars were added after charts from Europe.'
+        if k in SOUTHERN: fact=(fact+' ' if fact else '')+'The Chinese sky ended north of here until the 17th century, when these stars were added after charts from Europe.'
         en=C_NAMES.get(k,bare(en)); out.append([k,en,C_OWN.get(k) or bare(own),C_SAY.get(k) or bare(say),int(k in beast),fact,lines(ln)])
     assert not facts,facts
     return out

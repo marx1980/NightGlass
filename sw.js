@@ -1,6 +1,6 @@
 // Keeps a copy of NightGlass on the phone, so it opens without a connection.
 // Online, the newest page always wins; the copy steps in when the network is missing or slower than WAIT.
-// Raise the number when a file in FILES (other than the page itself) changes.
+// Raise the number when a file in FILES (other than the page itself) or in one of the folders below changes.
 const CACHE = "nightglass-1", PAGE = "./", WAIT = 3000;
 const FILES = [
   "manifest.webmanifest", "icons/icon-192.png", "icons/favicon.svg", "fonts/fonts.css",
@@ -43,7 +43,7 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(openPage(fresh));
   } else if (FILES.some((f) => url(f) === path)) {
     e.respondWith(caches.match(path).then((kept) => kept || fetch(q)));
-  } else if (path.startsWith(url("figures/")) || path.startsWith(url("moon/")) || path.startsWith(url("planets/"))) { // never change, so the first copy stays
+  } else if (path.startsWith(url("figures/")) || path.startsWith(url("moon/")) || path.startsWith(url("planets/")) || path.startsWith(url("photos/")) || path.startsWith(url("ages/"))) { // never change, so the first copy stays
     e.respondWith(caches.match(path).then((kept) => kept || fetch(q).then((r) => {
       if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then((c) => c.put(path, copy))); }
       return r;

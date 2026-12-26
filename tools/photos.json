@@ -1,0 +1,13559 @@
+[
+{
+"name": "m2",
+"file": "stellarium/m2.png",
+"corners": [
+[
+323.4989,
+-0.9794
+],
+[
+323.22,
+-0.9794
+],
+[
+323.2201,
+-0.6994
+],
+[
+323.499,
+-0.6994
+]
+],
+"by": "Starhopper",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:M002.jpg",
+"ids": [
+"M2"
+],
+"r": 5.85
+},
+{
+"name": "m3",
+"file": "stellarium/m3.png",
+"corners": [
+[
+205.8042,
+28.154
+],
+[
+205.2979,
+28.1532
+],
+[
+205.2956,
+28.5993
+],
+[
+205.8037,
+28.6005
+]
+],
+"by": "Starhopper",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:Messier_3.jpg",
+"ids": [
+"M3"
+],
+"r": 9.3
+},
+{
+"name": "m4",
+"file": "stellarium/m4.png",
+"corners": [
+[
+246.30904,
+-26.89053
+],
+[
+245.50894,
+-26.89545
+],
+[
+245.50319,
+-26.17711
+],
+[
+246.2983,
+-26.17223
+]
+],
+"by": "Starhopper",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:Messier_4.jpg",
+"ids": [
+"M4"
+],
+"r": 11.4
+},
+{
+"name": "m5",
+"file": "stellarium/m5.png",
+"corners": [
+[
+229.8962,
+1.818
+],
+[
+229.3815,
+1.8198
+],
+[
+229.3832,
+2.3343
+],
+[
+229.898,
+2.333
+]
+],
+"by": "Starhopper",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:Messier_5.jpg",
+"ids": [
+"M5"
+],
+"r": 9.95
+},
+{
+"name": "m8",
+"file": "stellarium/m8.png",
+"corners": [
+[
+272.9501,
+-25.1911
+],
+[
+270.2975,
+-25.3538
+],
+[
+270.1469,
+-22.9536
+],
+[
+272.7492,
+-22.7959
+]
+],
+"by": "Dylan O'Donnell",
+"edit": "",
+"lic": "Public domain",
+"url": "http://deography.com/m8-lagoon-nebula-ngc6559/",
+"ids": [
+"M8",
+"NGC 6526",
+"IC 1274",
+"IC 4685",
+"NGC 6559",
+"NGC 6530",
+"IC 4678"
+],
+"r": 45.0
+},
+{
+"name": "m9",
+"file": "stellarium/m9.png",
+"corners": [
+[
+259.8703,
+-18.5858
+],
+[
+259.7254,
+-18.5858
+],
+[
+259.7255,
+-18.4485
+],
+[
+259.8703,
+-18.4485
+]
+],
+"by": "Yu-Hang Kuo",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "",
+"ids": [
+"M9"
+],
+"r": 2.75
+},
+{
+"name": "m10",
+"file": "stellarium/m10.png",
+"corners": [
+[
+254.4552,
+-4.2803
+],
+[
+254.1195,
+-4.2786
+],
+[
+254.1226,
+-3.9421
+],
+[
+254.458,
+-3.9455
+]
+],
+"by": "Starhopper",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:M010.jpg",
+"ids": [
+"M10"
+],
+"r": 6.1
+},
+{
+"name": "m12",
+"file": "stellarium/m12.png",
+"corners": [
+[
+251.9518,
+-2.0893
+],
+[
+251.664,
+-2.0893
+],
+[
+251.6638,
+-1.8017
+],
+[
+251.9516,
+-1.8017
+]
+],
+"by": "Hewholooks",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:M12HunterWilson.jpg",
+"ids": [
+"M12"
+],
+"r": 6.1
+},
+{
+"name": "m13",
+"file": "stellarium/m13.png",
+"corners": [
+[
+250.69941,
+36.23903
+],
+[
+250.14618,
+36.23488
+],
+[
+250.13971,
+36.68132
+],
+[
+250.69613,
+36.68549
+]
+],
+"by": "Starhopper",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:M013.jpg",
+"ids": [
+"M13"
+],
+"r": 11.6
+},
+{
+"name": "m14",
+"file": "stellarium/m14.png",
+"corners": [
+[
+264.5057,
+-3.3544
+],
+[
+264.2933,
+-3.3542
+],
+[
+264.2935,
+-3.1423
+],
+[
+264.5046,
+-3.1423
+]
+],
+"by": "Hewholooks",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:M14HunterWilson.jpg",
+"ids": [
+"M14"
+],
+"r": 3.35
+},
+{
+"name": "m16",
+"file": "stellarium/m16.png",
+"corners": [
+[
+275.6711,
+-14.2988
+],
+[
+274.2266,
+-14.7144
+],
+[
+273.803,
+-13.3131
+],
+[
+275.2407,
+-12.8992
+]
+],
+"by": "Sun Gang",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "",
+"ids": [
+"M16",
+"IC 4703"
+],
+"r": 24.1
+},
+{
+"name": "m17",
+"file": "stellarium/m17.png",
+"corners": [
+[
+275.42225,
+-16.57967
+],
+[
+274.72293,
+-16.33975
+],
+[
+274.97238,
+-15.66839
+],
+[
+275.66963,
+-15.9075
+]
+],
+"by": "Dylan O'Donnell",
+"edit": "",
+"lic": "Public domain",
+"url": "http://deography.com/the-tree-of-life-m17-omega-nebula/",
+"ids": [
+"M17"
+],
+"r": 21.4
+},
+{
+"name": "m19",
+"file": "stellarium/m19.png",
+"corners": [
+[
+255.7959,
+-26.4019
+],
+[
+255.5006,
+-26.3918
+],
+[
+255.5123,
+-26.1273
+],
+[
+255.8069,
+-26.1375
+]
+],
+"by": "Doug Williams, REU Program/NOIRLab/NSF/AURA",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noao-m19/",
+"ids": [
+"M19"
+],
+"r": 2.65
+},
+{
+"name": "m20",
+"file": "stellarium/m20.png",
+"corners": [
+[
+270.89034,
+-23.25312
+],
+[
+270.29575,
+-23.24232
+],
+[
+270.30933,
+-22.69569
+],
+[
+270.90152,
+-22.70644
+]
+],
+"by": "Hewholooks",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:TrifidHunterWilson.jpg",
+"ids": [
+"M20"
+],
+"r": 14.5
+},
+{
+"name": "m22",
+"file": "stellarium/m22.png",
+"corners": [
+[
+279.34246,
+-24.11932
+],
+[
+278.86173,
+-24.11717
+],
+[
+278.865,
+-23.67732
+],
+[
+279.3441,
+-23.67947
+]
+],
+"by": "Hewholooks",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:M22HunterWilson.jpg",
+"ids": [
+"M22"
+],
+"r": 8.5
+},
+{
+"name": "m28",
+"file": "stellarium/m28.png",
+"corners": [
+[
+276.1978,
+-24.9288
+],
+[
+276.0748,
+-24.9276
+],
+[
+276.0762,
+-24.816
+],
+[
+276.1993,
+-24.8168
+]
+],
+"by": "Starhopper",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:M028.jpg",
+"ids": [
+"M28"
+],
+"r": 3.35
+},
+{
+"name": "m30",
+"file": "stellarium/m30.png",
+"corners": [
+[
+325.2011,
+-23.2804
+],
+[
+324.9799,
+-23.2804
+],
+[
+324.9795,
+-23.077
+],
+[
+325.2004,
+-23.077
+]
+],
+"by": "Starhopper",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:M030-starhopper.jpg",
+"ids": [
+"M30"
+],
+"r": 4.45
+},
+{
+"name": "m31",
+"file": "stellarium/m31.png",
+"corners": [
+[
+12.65519,
+39.8275
+],
+[
+8.9784,
+39.66553
+],
+[
+8.67803,
+42.4877
+],
+[
+12.51631,
+42.65681
+]
+],
+"by": "HG731GZ",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "",
+"ids": [
+"M31",
+"M110"
+],
+"r": 84.9
+},
+{
+"name": "m33",
+"file": "stellarium/m33.png",
+"corners": [
+[
+24.53939,
+30.5836
+],
+[
+23.39766,
+29.75313
+],
+[
+22.4253,
+30.73248
+],
+[
+23.57028,
+31.57144
+]
+],
+"by": "HG731GZ",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "",
+"ids": [
+"M33",
+"IC 142",
+"IC 131"
+],
+"r": 31.0
+},
+{
+"name": "m42",
+"file": "stellarium/m42.png",
+"corners": [
+[
+86.083,
+-7.122
+],
+[
+82.8645,
+-7.5215
+],
+[
+82.4686,
+-4.3286
+],
+[
+85.6746,
+-3.9321
+]
+],
+"by": "HG731GZ",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "",
+"ids": [
+"M42",
+"M43",
+"IC 430",
+"NGC 1977",
+"NGC 1975",
+"NGC 1980",
+"NGC 1981",
+"NGC 1973",
+"NGC 1999"
+],
+"r": 53.1
+},
+{
+"name": "m49",
+"file": "stellarium/m49.png",
+"corners": [
+[
+187.82879,
+7.76743
+],
+[
+187.15904,
+7.76787
+],
+[
+187.15938,
+8.43209
+],
+[
+187.83024,
+8.43164
+]
+],
+"by": "Sloan Digital Sky Survey",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://live-sdss4org-dr14.pantheonsite.io/",
+"ids": [
+"M49",
+"NGC 4488",
+"NGC 4492",
+"NGC 4464"
+],
+"r": 4.45
+},
+{
+"name": "m53",
+"file": "stellarium/m53.png",
+"corners": [
+[
+198.3499,
+18.045
+],
+[
+198.1052,
+18.0462
+],
+[
+198.1068,
+18.2794
+],
+[
+198.3518,
+18.278
+]
+],
+"by": "Starhopper",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:Messier_53.jpg",
+"ids": [
+"M53"
+],
+"r": 7.0
+},
+{
+"name": "m54",
+"file": "stellarium/m54.png",
+"corners": [
+[
+283.88,
+-30.5733
+],
+[
+283.6553,
+-30.5793
+],
+[
+283.6487,
+-30.3858
+],
+[
+283.8731,
+-30.3798
+]
+],
+"by": "REU Program/NOIRLab/NSF/AURA",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noao-m54/",
+"ids": [
+"M54"
+],
+"r": 2.75
+},
+{
+"name": "m55",
+"file": "stellarium/m55.png",
+"corners": [
+[
+295.1974,
+-31.1377
+],
+[
+294.7857,
+-31.1366
+],
+[
+294.7876,
+-30.7827
+],
+[
+295.1984,
+-30.7837
+]
+],
+"by": "Hewholooks",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:M55HunterWilson.jpg",
+"ids": [
+"M55"
+],
+"r": 7.4
+},
+{
+"name": "m56",
+"file": "stellarium/m56.png",
+"corners": [
+[
+289.2311,
+30.1201
+],
+[
+289.0698,
+30.1197
+],
+[
+289.0683,
+30.2595
+],
+[
+289.2303,
+30.2603
+]
+],
+"by": "Hewholooks",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:M56HunterWilson.jpg",
+"ids": [
+"M56"
+],
+"r": 1.2
+},
+{
+"name": "m59",
+"file": "stellarium/m59.png",
+"corners": [
+[
+190.6304,
+11.4695
+],
+[
+190.1449,
+11.4691
+],
+[
+190.1444,
+11.9449
+],
+[
+190.6306,
+11.9451
+]
+],
+"by": "Sloan Digital Sky Survey",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://live-sdss4org-dr14.pantheonsite.io/",
+"ids": [
+"M59",
+"NGC 4607",
+"NGC 4606"
+],
+"r": 2.55
+},
+{
+"name": "m60",
+"file": "stellarium/m60.png",
+"corners": [
+[
+191.0735,
+11.3083
+],
+[
+190.6628,
+11.3085
+],
+[
+190.6624,
+11.7115
+],
+[
+191.074,
+11.7113
+]
+],
+"by": "Sloan Digital Sky Survey",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://live-sdss4org-dr14.pantheonsite.io/",
+"ids": [
+"M60",
+"NGC 4647"
+],
+"r": 3.6
+},
+{
+"name": "m61",
+"file": "stellarium/m61.png",
+"corners": [
+[
+185.5438,
+4.4088
+],
+[
+185.416,
+4.4088
+],
+[
+185.416,
+4.5362
+],
+[
+185.5438,
+4.5362
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/m61.shtml",
+"ids": [
+"M61"
+],
+"r": 3.0
+},
+{
+"name": "m62",
+"file": "stellarium/m62.png",
+"corners": [
+[
+255.4361,
+-30.2282
+],
+[
+255.1642,
+-30.2282
+],
+[
+255.1641,
+-29.9922
+],
+[
+255.4362,
+-29.9922
+]
+],
+"by": "Hewholooks",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:M62HunterWilson.jpg",
+"ids": [
+"M62"
+],
+"r": 3.15
+},
+{
+"name": "m64",
+"file": "stellarium/m64.png",
+"corners": [
+[
+194.2789,
+21.5887
+],
+[
+194.0805,
+21.5882
+],
+[
+194.0802,
+21.7729
+],
+[
+194.279,
+21.773
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/m64.shtml",
+"ids": [
+"M64"
+],
+"r": 4.65
+},
+{
+"name": "m65",
+"file": "stellarium/m65.png",
+"corners": [
+[
+169.8195,
+13.0044
+],
+[
+169.6397,
+13.0048
+],
+[
+169.6401,
+13.1798
+],
+[
+169.8196,
+13.1796
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/m65.shtml",
+"ids": [
+"M65"
+],
+"r": 5.0
+},
+{
+"name": "m66",
+"file": "stellarium/m66.png",
+"corners": [
+[
+170.1615,
+12.8838
+],
+[
+169.9425,
+12.8838
+],
+[
+169.9425,
+13.0972
+],
+[
+170.1615,
+13.0972
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/m66.shtml",
+"ids": [
+"M66"
+],
+"r": 4.35
+},
+{
+"name": "m68",
+"file": "stellarium/m68.png",
+"corners": [
+[
+189.9671,
+-26.8348
+],
+[
+189.7702,
+-26.8348
+],
+[
+189.7704,
+-26.6593
+],
+[
+189.967,
+-26.6593
+]
+],
+"by": "Yu-Hang Kuo",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "",
+"ids": [
+"M68"
+],
+"r": 4.9
+},
+{
+"name": "m69",
+"file": "stellarium/m69.png",
+"corners": [
+[
+277.9595,
+-32.4469
+],
+[
+277.7185,
+-32.4469
+],
+[
+277.7185,
+-32.2433
+],
+[
+277.9595,
+-32.2433
+]
+],
+"by": "Starhopper",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:Messier_69.jpg",
+"ids": [
+"M69"
+],
+"r": 1.9
+},
+{
+"name": "m70",
+"file": "stellarium/m70.png",
+"corners": [
+[
+280.8844,
+-32.3569
+],
+[
+280.7278,
+-32.3611
+],
+[
+280.723,
+-32.2288
+],
+[
+280.8793,
+-32.2246
+]
+],
+"by": "REU Program/NOIRLab/NSF/AURA",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noao-m70/",
+"ids": [
+"M70"
+],
+"r": 2.05
+},
+{
+"name": "m71",
+"file": "stellarium/m71.png",
+"corners": [
+[
+298.5356,
+18.6962
+],
+[
+298.3516,
+18.6962
+],
+[
+298.3516,
+18.8707
+],
+[
+298.536,
+18.8706
+]
+],
+"by": "Starhopper",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:M71-starhopper.jpg",
+"ids": [
+"M71"
+],
+"r": 3.05
+},
+{
+"name": "m72",
+"file": "stellarium/m72.png",
+"corners": [
+[
+313.4306,
+-12.6021
+],
+[
+313.3017,
+-12.6008
+],
+[
+313.3031,
+-12.475
+],
+[
+313.4319,
+-12.4763
+]
+],
+"by": "Starhopper",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:Messierposter-V6-Starhopper-plain.jpg",
+"ids": [
+"M72"
+],
+"r": 2.55
+},
+{
+"name": "m74",
+"file": "stellarium/m74.png",
+"corners": [
+[
+24.2948,
+15.6687
+],
+[
+24.0451,
+15.6698
+],
+[
+24.0465,
+15.9102
+],
+[
+24.2963,
+15.909
+]
+],
+"by": "Bart Delsaert",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "https://delsaert.com/",
+"ids": [
+"M74"
+],
+"r": 5.0
+},
+{
+"name": "m75",
+"file": "stellarium/m75.png",
+"corners": [
+[
+301.5753,
+-21.9687
+],
+[
+301.4697,
+-21.969
+],
+[
+301.4693,
+-21.8711
+],
+[
+301.575,
+-21.8703
+]
+],
+"by": "Starhopper",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:M075.jpg",
+"ids": [
+"M75"
+],
+"r": 2.3
+},
+{
+"name": "m77",
+"file": "stellarium/m77.png",
+"corners": [
+[
+40.7685,
+-0.1067
+],
+[
+40.5735,
+-0.1067
+],
+[
+40.5748,
+0.0883
+],
+[
+40.76998,
+0.089
+]
+],
+"by": "Wang Lingyi",
+"edit": "",
+"lic": "Public domain",
+"url": "",
+"ids": [
+"M77"
+],
+"r": 3.45
+},
+{
+"name": "m78",
+"file": "stellarium/m78.png",
+"corners": [
+[
+87.44263,
+-0.58474
+],
+[
+86.07954,
+-0.53484
+],
+[
+86.12922,
+0.82836
+],
+[
+87.49238,
+0.77846
+]
+],
+"by": "Manuel Peitsch",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://manuel-astro.ch/project/messier-78/",
+"ids": [
+"M78",
+"NGC 2064",
+"NGC 2071"
+],
+"r": 22.5
+},
+{
+"name": "m80",
+"file": "stellarium/m80.png",
+"corners": [
+[
+244.3683,
+-23.072
+],
+[
+244.1578,
+-23.0753
+],
+[
+244.1543,
+-22.8817
+],
+[
+244.3644,
+-22.8782
+]
+],
+"by": "NOIRLab/NSF/AURA",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:M80,_NGC_6093_(noao-m80).jpg",
+"ids": [
+"M80"
+],
+"r": 2.55
+},
+{
+"name": "m81",
+"file": "stellarium/m81.png",
+"corners": [
+[
+149.5567,
+68.8259
+],
+[
+148.2393,
+68.8276
+],
+[
+148.2298,
+69.3029
+],
+[
+149.5748,
+69.3014
+]
+],
+"by": "Kees Scherer",
+"edit": "Sun Shuwei",
+"lic": "Public domain",
+"url": "https://www.flickr.com/photos/kees-scherer/39830303935/",
+"ids": [
+"M81"
+],
+"r": 13.0
+},
+{
+"name": "m83",
+"file": "stellarium/m83.png",
+"corners": [
+[
+204.4444,
+-30.0319
+],
+[
+204.0712,
+-30.0323
+],
+[
+204.0714,
+-29.7091
+],
+[
+204.4435,
+-29.7088
+]
+],
+"by": "TRAPPIST/E. Jehin/ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1023d/",
+"ids": [
+"M83"
+],
+"r": 5.5
+},
+{
+"name": "m88",
+"file": "stellarium/m88.png",
+"corners": [
+[
+188.0858,
+14.3501
+],
+[
+187.9272,
+14.3501
+],
+[
+187.9272,
+14.5036
+],
+[
+188.0858,
+14.5036
+]
+],
+"by": "Hewholooks",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:M88HunterWilson.jpg",
+"ids": [
+"M88"
+],
+"r": 3.45
+},
+{
+"name": "m89",
+"file": "stellarium/m89.png",
+"corners": [
+[
+189.0262,
+12.4517
+],
+[
+188.8069,
+12.4517
+],
+[
+188.8069,
+12.6667
+],
+[
+189.02625,
+12.6667
+]
+],
+"by": "ESO/Digitized Sky Survey 2",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso0919c/",
+"ids": [
+"M89"
+],
+"r": 2.1
+},
+{
+"name": "m90",
+"file": "stellarium/m90.png",
+"corners": [
+[
+189.3309,
+13.0661
+],
+[
+189.0882,
+13.0628
+],
+[
+189.085,
+13.2991
+],
+[
+189.3275,
+13.3026
+]
+],
+"by": "NOIRLab/NSF/AURA",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noao-m90/",
+"ids": [
+"M90",
+"IC 3583"
+],
+"r": 4.75
+},
+{
+"name": "m91",
+"file": "stellarium/m91.png",
+"corners": [
+[
+188.9356,
+14.429
+],
+[
+188.7904,
+14.429
+],
+[
+188.7904,
+14.5694
+],
+[
+188.9356,
+14.5694
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/m91.shtml",
+"ids": [
+"M91"
+],
+"r": 2.7
+},
+{
+"name": "m92",
+"file": "stellarium/m92.png",
+"corners": [
+[
+259.4591,
+43.0027
+],
+[
+259.1217,
+43.0009
+],
+[
+259.1182,
+43.2473
+],
+[
+259.4568,
+43.2493
+]
+],
+"by": "Hewholooks",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:M92HunterWilson.jpg",
+"ids": [
+"M92"
+],
+"r": 6.1
+},
+{
+"name": "m94",
+"file": "stellarium/m94.png",
+"corners": [
+[
+192.9438,
+40.9495
+],
+[
+192.4996,
+40.9495
+],
+[
+192.4992,
+41.2845
+],
+[
+192.9444,
+41.2842
+]
+],
+"by": "Starhopper",
+"edit": "",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:M094.jpg",
+"ids": [
+"M94"
+],
+"r": 5.5
+},
+{
+"name": "m95",
+"file": "stellarium/m95.png",
+"corners": [
+[
+161.0708,
+11.6209
+],
+[
+160.9072,
+11.6209
+],
+[
+160.907,
+11.7814
+],
+[
+161.0708,
+11.7814
+]
+],
+"by": "Joseph D. Schulman",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:Messier_95.jpg",
+"ids": [
+"M95"
+],
+"r": 3.7
+},
+{
+"name": "m98",
+"file": "stellarium/m98.png",
+"corners": [
+[
+183.4908,
+15.08411
+],
+[
+183.6216,
+14.924
+],
+[
+183.4561,
+14.7974
+],
+[
+183.3256,
+14.9578
+]
+],
+"by": "Clh288",
+"edit": "",
+"lic": "CC BY-SA 2.5",
+"url": "https://commons.wikimedia.org/wiki/File:M-98.jpg",
+"ids": [
+"M98"
+],
+"r": 4.75
+},
+{
+"name": "m99",
+"file": "stellarium/m99.png",
+"corners": [
+[
+184.7541,
+14.3631
+],
+[
+184.6419,
+14.3631
+],
+[
+184.6419,
+14.4717
+],
+[
+184.7543,
+14.4715
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/m99.shtml",
+"ids": [
+"M99"
+],
+"r": 2.7
+},
+{
+"name": "m100",
+"file": "stellarium/m100.png",
+"corners": [
+[
+185.7957,
+15.6737
+],
+[
+185.5813,
+15.7768
+],
+[
+185.6881,
+15.9828
+],
+[
+185.9023,
+15.8807
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/m100.shtml",
+"ids": [
+"M100"
+],
+"r": 3.45
+},
+{
+"name": "m102",
+"file": "stellarium/m102.png",
+"corners": [
+[
+226.8462,
+55.6423
+],
+[
+226.4058,
+55.6423
+],
+[
+226.4053,
+55.8907
+],
+[
+226.8467,
+55.8907
+]
+],
+"by": "Starhopper",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:Messierposter-V6-Starhopper-plain.jpg",
+"ids": [
+"M102"
+],
+"r": 2.6
+},
+{
+"name": "m104",
+"file": "stellarium/m104.png",
+"corners": [
+[
+190.1291,
+-11.7588
+],
+[
+189.8647,
+-11.7588
+],
+[
+189.8646,
+-11.5001
+],
+[
+190.1288,
+-11.5001
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona & Ngc1535",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:M104_Sombrero_Galaxy_from_the_Mount_Lemmon_SkyCenter_Schulman_Telescope_courtesy_Adam_Block.jpg",
+"ids": [
+"M104"
+],
+"r": 4.45
+},
+{
+"name": "m107",
+"file": "stellarium/m107.png",
+"corners": [
+[
+248.2562,
+-13.1847
+],
+[
+247.9991,
+-13.1831
+],
+[
+248.0017,
+-12.9327
+],
+[
+248.2579,
+-12.9348
+]
+],
+"by": "Starhopper",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:M107-starhopper.jpg",
+"ids": [
+"M107"
+],
+"r": 3.9
+},
+{
+"name": "m108",
+"file": "stellarium/m108.png",
+"corners": [
+[
+168.0485,
+55.5813
+],
+[
+167.7215,
+55.5818
+],
+[
+167.7222,
+55.7662
+],
+[
+168.0496,
+55.7656
+]
+],
+"by": "Hewholooks",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://en.wikipedia.org/wiki/File:M108HunterWilson.jpg",
+"ids": [
+"M108"
+],
+"r": 4.15
+},
+{
+"name": "m109",
+"file": "stellarium/m109.png",
+"corners": [
+[
+179.5239,
+53.2908
+],
+[
+179.2549,
+53.2993
+],
+[
+179.2685,
+53.46
+],
+[
+179.5385,
+53.4516
+]
+],
+"by": "KPNO/NOIRLab/NSF/AURA/George Hatfield and Flynn Haase",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noao-m109hatfield",
+"ids": [
+"M109"
+],
+"r": 3.8
+},
+{
+"name": "ngc5139",
+"file": "stellarium/n5139.png",
+"corners": [
+[
+202.47582,
+-47.99693
+],
+[
+200.91878,
+-48.00796
+],
+[
+200.91678,
+-46.96291
+],
+[
+202.44316,
+-46.9521
+]
+],
+"by": "Jose Mtanous",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:Omega_centauri.jpg",
+"ids": [
+"NGC 5139"
+],
+"r": 13.5
+},
+{
+"name": "ic4592",
+"file": "stellarium/ic4592.png",
+"corners": [
+[
+243.275,
+-20.1879
+],
+[
+241.5777,
+-19.3072
+],
+[
+242.5086,
+-17.7084
+],
+[
+244.1911,
+-18.5768
+]
+],
+"by": "Sun Gang",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "",
+"ids": [
+"IC 4592"
+],
+"r": 30.1
+},
+{
+"name": "ngc2264",
+"file": "stellarium/n2264.png",
+"corners": [
+[
+101.9569,
+7.4362
+],
+[
+97.4181,
+7.5785
+],
+[
+97.5169,
+12.1697
+],
+[
+102.1149,
+12.0417
+]
+],
+"by": "Giuseppe Donatiello",
+"edit": "Sun Shuwei",
+"lic": "CC0 1.0",
+"url": "https://flickr.com/photos/133259498@N05/52927746141/",
+"ids": [
+"NGC 2264",
+"NGC 2247",
+"NGC 2245"
+],
+"r": 75.8
+},
+{
+"name": "ngc7000",
+"file": "stellarium/n7000.png",
+"corners": [
+[
+316.74336,
+41.83548
+],
+[
+311.13017,
+42.02494
+],
+[
+311.19727,
+46.20422
+],
+[
+317.21917,
+46.00099
+]
+],
+"by": "Adam Block/Steward Observatory/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n7000astrograph.shtml",
+"ids": [
+"NGC 7000",
+"IC 5070",
+"IC 5068",
+"NGC 6997"
+],
+"r": 68.9
+},
+{
+"name": "ic2944",
+"file": "stellarium/ic2944.png",
+"corners": [
+[
+175.89752,
+-64.18819
+],
+[
+171.58737,
+-64.17571
+],
+[
+171.7496,
+-62.29879
+],
+[
+175.78838,
+-62.3105
+]
+],
+"by": "Dylan O'Donnell",
+"edit": "",
+"lic": "Public domain",
+"url": "http://deography.com/ic2944-running-chicken-nebula/",
+"ids": [
+"IC 2944",
+"IC 2872"
+],
+"r": 30.9
+},
+{
+"name": "ngc1499",
+"file": "stellarium/n1499.png",
+"corners": [
+[
+62.0851,
+34.5972
+],
+[
+58.2295,
+34.6213
+],
+[
+58.1822,
+37.7877
+],
+[
+62.1935,
+37.7646
+]
+],
+"by": "Zhao Jingna",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "",
+"ids": [
+"NGC 1499"
+],
+"r": 80.0
+},
+{
+"name": "ngc6752",
+"file": "stellarium/n6752.png",
+"corners": [
+[
+288.25201,
+-60.24895
+],
+[
+287.18608,
+-60.246
+],
+[
+287.20028,
+-59.71718
+],
+[
+288.24932,
+-59.72008
+]
+],
+"by": "Tian Mai",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "",
+"ids": [
+"NGC 6752"
+],
+"r": 6.6
+},
+{
+"name": "ngc6397",
+"file": "stellarium/n6397.png",
+"corners": [
+[
+265.65053,
+-53.96741
+],
+[
+264.71143,
+-53.96624
+],
+[
+264.71964,
+-53.41403
+],
+[
+265.64651,
+-53.41518
+]
+],
+"by": "Tian Mai",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "",
+"ids": [
+"NGC 6397"
+],
+"r": 7.65
+},
+{
+"name": "ngc1788",
+"file": "stellarium/n1788.png",
+"corners": [
+[
+77.0811,
+-4.28624
+],
+[
+75.86086,
+-4.34635
+],
+[
+75.8007,
+-3.12875
+],
+[
+77.01926,
+-3.06871
+]
+],
+"by": "Bart Delsaert",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "https://delsaert.com/2019/10/27/ngc-1788-and-ldn-1616-in-orion/",
+"ids": [
+"NGC 1788"
+],
+"r": 20.1
+},
+{
+"name": "ic1287",
+"file": "stellarium/ic1287.png",
+"corners": [
+[
+278.2328,
+-11.1508
+],
+[
+277.5173,
+-11.1508
+],
+[
+277.5181,
+-10.4485
+],
+[
+278.2318,
+-10.4485
+]
+],
+"by": "Roberto Mura",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:IC_1287_DSS.png",
+"ids": [
+"IC 1287"
+],
+"r": 11.6
+},
+{
+"name": "ic1805",
+"file": "stellarium/ic1805.png",
+"corners": [
+[
+41.6553,
+59.6183
+],
+[
+35.5205,
+59.529
+],
+[
+35.0094,
+62.6256
+],
+[
+41.7777,
+62.7246
+]
+],
+"by": "Giuseppe Donatiello",
+"edit": "Sun Shuwei",
+"lic": "CC0 1.0",
+"url": "https://flickr.com/photos/133259498@N05/54332176110/",
+"ids": [
+"IC 1805",
+"IC 1831",
+"IC 1795",
+"NGC 896"
+],
+"r": 51.3
+},
+{
+"name": "ic1848",
+"file": "stellarium/ic1848.png",
+"corners": [
+[
+47.7714,
+59.4179
+],
+[
+41.6553,
+59.6183
+],
+[
+41.7777,
+62.7246
+],
+[
+48.5162,
+62.5005
+]
+],
+"by": "Giuseppe Donatiello",
+"edit": "Sun Shuwei",
+"lic": "CC0 1.0",
+"url": "https://flickr.com/photos/133259498@N05/54332176110/",
+"ids": [
+"IC 1848"
+],
+"r": 51.3
+},
+{
+"name": "ngc362",
+"file": "stellarium/n362.png",
+"corners": [
+[
+16.3404,
+-71.0301
+],
+[
+15.1896,
+-71.0326
+],
+[
+15.1982,
+-70.6549
+],
+[
+16.3314,
+-70.6525
+]
+],
+"by": "ESO/VISTA VMC",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1714a/",
+"ids": [
+"NGC 362"
+],
+"r": 4.35
+},
+{
+"name": "ngc6541",
+"file": "stellarium/n6541.png",
+"corners": [
+[
+272.18685,
+-43.8394
+],
+[
+271.8312,
+-43.84179
+],
+[
+271.82861,
+-43.58511
+],
+[
+272.18275,
+-43.58273
+]
+],
+"by": "Tian Mai",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "",
+"ids": [
+"NGC 6541"
+],
+"r": 3.75
+},
+{
+"name": "ngc3201",
+"file": "stellarium/n3201.png",
+"corners": [
+[
+154.7095,
+-46.5255
+],
+[
+154.2709,
+-46.6163
+],
+[
+154.1396,
+-46.3137
+],
+[
+154.5766,
+-46.2234
+]
+],
+"by": "Tian Mai",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "",
+"ids": [
+"NGC 3201"
+],
+"r": 4.8
+},
+{
+"name": "ngc5128",
+"file": "stellarium/n5128.png",
+"corners": [
+[
+201.76733,
+-43.27683
+],
+[
+201.00654,
+-43.27715
+],
+[
+201.00961,
+-42.72388
+],
+[
+201.76358,
+-42.72356
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1221a/n",
+"ids": [
+"NGC 5128"
+],
+"r": 12.9
+},
+{
+"name": "ngc6960",
+"file": "stellarium/n6960.png",
+"corners": [
+[
+315.8756,
+29.52399
+],
+[
+311.77377,
+28.17262
+],
+[
+310.1085,
+31.72961
+],
+[
+314.34196,
+33.13197
+]
+],
+"by": "Jose A Mtanous",
+"edit": "",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Veil_Nebula_Complex_NGC_6960,_6992,_6995,_6974,_6979,_IC_1340.jpg",
+"ids": [
+"NGC 6960",
+"NGC 6992",
+"IC 1340",
+"NGC 6995"
+],
+"r": 105.0
+},
+{
+"name": "ngc7023",
+"file": "stellarium/n7023.png",
+"corners": [
+[
+316.90572,
+67.5779
+],
+[
+313.88483,
+67.57718
+],
+[
+313.80588,
+68.72609
+],
+[
+316.98175,
+68.72684
+]
+],
+"by": "NASA",
+"edit": "",
+"lic": "Public domain",
+"url": "https://www.spacetelescope.org/images/heic0915b/",
+"ids": [
+"NGC 7023"
+],
+"r": 19.0
+},
+{
+"name": "ngc253",
+"file": "stellarium/n253.png",
+"corners": [
+[
+12.1021,
+-25.5076
+],
+[
+11.6454,
+-25.5079
+],
+[
+11.6454,
+-25.0947
+],
+[
+12.1015,
+-25.0947
+]
+],
+"by": "HG731GZ",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "",
+"ids": [
+"NGC 253"
+],
+"r": 12.4
+},
+{
+"name": "ngc6823",
+"file": "stellarium/n6823.png",
+"corners": [
+[
+296.18873,
+22.96214
+],
+[
+295.4164,
+22.96375
+],
+[
+295.41586,
+23.67525
+],
+[
+296.19234,
+23.67363
+]
+],
+"by": "Hewholooks",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:Sh_2-86RGBHaRGBHunter.jpg",
+"ids": [
+"NGC 6823"
+],
+"r": 11.7
+},
+{
+"name": "ic5146",
+"file": "stellarium/ic5146.png",
+"corners": [
+[
+328.5589,
+47.11333
+],
+[
+328.11125,
+47.11221
+],
+[
+328.10891,
+47.41746
+],
+[
+328.55914,
+47.41858
+]
+],
+"by": "Hewholooks",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:CocoonHunterWilson.jpg",
+"ids": [
+"IC 5146"
+],
+"r": 5.03
+},
+{
+"name": "ngc7380",
+"file": "stellarium/n7380.png",
+"corners": [
+[
+342.39683,
+57.72098
+],
+[
+341.17981,
+57.7343
+],
+[
+341.19393,
+58.38413
+],
+[
+342.43328,
+58.37056
+]
+],
+"by": "Cristina Cellini",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:Ngc7380_20160815.jpg",
+"ids": [
+"NGC 7380"
+],
+"r": 12.5
+},
+{
+"name": "ngc1851",
+"file": "stellarium/n1851.png",
+"corners": [
+[
+78.6627,
+-40.1497
+],
+[
+78.3933,
+-40.1498
+],
+[
+78.3937,
+-39.9438
+],
+[
+78.6624,
+-39.9437
+]
+],
+"by": "Yu-Hang Kuo",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "",
+"ids": [
+"NGC 1851"
+],
+"r": 4.5
+},
+{
+"name": "ngc7293",
+"file": "stellarium/n7293.png",
+"corners": [
+[
+337.6491,
+-21.0648
+],
+[
+337.1525,
+-21.0649
+],
+[
+337.1528,
+-20.6016
+],
+[
+337.6478,
+-20.6015
+]
+],
+"by": "Dylan O'Donnell",
+"edit": "",
+"lic": "Public domain",
+"url": "https://deography.com/the-eye-of-god-helix-nebula-ngc-7293/",
+"ids": [
+"NGC 7293"
+],
+"r": 8.16
+},
+{
+"name": "ngc4833",
+"file": "stellarium/n4833.png",
+"corners": [
+[
+195.3408,
+-71.0304
+],
+[
+194.4375,
+-71.0277
+],
+[
+194.4509,
+-70.7341
+],
+[
+195.3415,
+-70.7366
+]
+],
+"by": "Tian Mai",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "",
+"ids": [
+"NGC 4833"
+],
+"r": 4.2
+},
+{
+"name": "ngc6888",
+"file": "stellarium/n6888.png",
+"corners": [
+[
+303.23648,
+38.18816
+],
+[
+302.85875,
+38.18875
+],
+[
+302.85908,
+38.48578
+],
+[
+303.23836,
+38.48519
+]
+],
+"by": "Joseph D. Schulman",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC6888_Crescent_nebula.jpg",
+"ids": [
+"NGC 6888"
+],
+"r": 8.91
+},
+{
+"name": "ngc6356",
+"file": "stellarium/n6356.png",
+"corners": [
+[
+260.9498,
+-17.8645
+],
+[
+260.8415,
+-17.8645
+],
+[
+260.8415,
+-17.7615
+],
+[
+260.9497,
+-17.7615
+]
+],
+"by": "Yu-Hang Kuo",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "",
+"ids": [
+"NGC 6356"
+],
+"r": 2.7
+},
+{
+"name": "ngc5286",
+"file": "stellarium/n5286.png",
+"corners": [
+[
+206.8214,
+-51.4938
+],
+[
+206.4182,
+-51.4973
+],
+[
+206.4137,
+-51.246
+],
+[
+206.8151,
+-51.2427
+]
+],
+"by": "Tian Mai",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "",
+"ids": [
+"NGC 5286"
+],
+"r": 3.3
+},
+{
+"name": "ngc4372",
+"file": "stellarium/n4372.png",
+"corners": [
+[
+188.70905,
+-73.30648
+],
+[
+183.85099,
+-72.99339
+],
+[
+185.0198,
+-71.59685
+],
+[
+189.53025,
+-71.88653
+]
+],
+"by": "Hansjorg Walchli",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://www.deepskycorner.ch/authors.de.php/hjw",
+"ids": [
+"NGC 4372"
+],
+"r": 6.0
+},
+{
+"name": "ngc55",
+"file": "stellarium/n55.png",
+"corners": [
+[
+4.1476,
+-39.5096
+],
+[
+3.3945,
+-39.5101
+],
+[
+3.3973,
+-38.929
+],
+[
+4.1447,
+-38.9288
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso0914a/",
+"ids": [
+"NGC 55"
+],
+"r": 14.9
+},
+{
+"name": "ngc3132",
+"file": "stellarium/n3132.png",
+"corners": [
+[
+151.8027,
+-40.4652
+],
+[
+151.7191,
+-40.4651
+],
+[
+151.7191,
+-40.4012
+],
+[
+151.8027,
+-40.4013
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n3132.shtml",
+"ids": [
+"NGC 3132"
+],
+"r": 0.25
+},
+{
+"name": "ngc7009",
+"file": "stellarium/n7009.png",
+"corners": [
+[
+316.0661,
+-11.3837
+],
+[
+316.0249,
+-11.3837
+],
+[
+316.0249,
+-11.3433
+],
+[
+316.0661,
+-11.3433
+]
+],
+"by": "ESO/J. Walsh",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1731a/",
+"ids": [
+"NGC 7009"
+],
+"r": 0.35
+},
+{
+"name": "ngc3918",
+"file": "stellarium/n3918.png",
+"corners": [
+[
+177.5843,
+-57.1857
+],
+[
+177.5678,
+-57.1877
+],
+[
+177.5643,
+-57.1787
+],
+[
+177.5808,
+-57.1768
+]
+],
+"by": "NASA, ESA, the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration, and A. Evans (University of Virginia, Charlottesville/NRAO/Stony Brook University)",
+"edit": "",
+"lic": "Public domain",
+"url": "https://www.spacetelescope.org/images/potw1015a/",
+"ids": [
+"NGC 3918"
+],
+"r": 0.16
+},
+{
+"name": "ngc6572",
+"file": "stellarium/n6572.png",
+"corners": [
+[
+273.0352,
+6.8451
+],
+[
+273.018,
+6.8451
+],
+[
+273.018,
+6.8621
+],
+[
+273.0352,
+6.8621
+]
+],
+"by": "ESA/Hubble & NASA",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.spacetelescope.org/images/potw1034a/",
+"ids": [
+"NGC 6572"
+],
+"r": 0.09
+},
+{
+"name": "ngc288",
+"file": "stellarium/n288.png",
+"corners": [
+[
+13.4621,
+-26.817
+],
+[
+12.9314,
+-26.8312
+],
+[
+12.9166,
+-26.3574
+],
+[
+13.4452,
+-26.3433
+]
+],
+"by": "Giuseppe Donatiello",
+"edit": "Sun Shuwei",
+"lic": "CC0 1.0",
+"url": "https://flickr.com/photos/133259498@N05/51711538933/",
+"ids": [
+"NGC 288"
+],
+"r": 4.8
+},
+{
+"name": "ngc6352",
+"file": "stellarium/n6352.png",
+"corners": [
+[
+261.4846,
+-48.494
+],
+[
+261.2511,
+-48.4955
+],
+[
+261.2491,
+-48.3407
+],
+[
+261.482,
+-48.3392
+]
+],
+"by": "Tian Mai",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "",
+"ids": [
+"NGC 6352"
+],
+"r": 3.6
+},
+{
+"name": "ngc1261",
+"file": "stellarium/n1261.png",
+"corners": [
+[
+48.2811,
+-55.3497
+],
+[
+47.8295,
+-55.351
+],
+[
+47.8296,
+-55.094
+],
+[
+48.2783,
+-55.093
+]
+],
+"by": "Tian Mai",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "",
+"ids": [
+"NGC 1261"
+],
+"r": 2.55
+},
+{
+"name": "ngc1316",
+"file": "stellarium/n1316.png",
+"corners": [
+[
+50.9045,
+-37.4104
+],
+[
+50.4165,
+-37.4104
+],
+[
+50.4181,
+-37.0229
+],
+[
+50.9031,
+-37.0229
+]
+],
+"by": "ESO",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1411a/",
+"ids": [
+"NGC 1316",
+"NGC 1317"
+],
+"r": 6.73
+},
+{
+"name": "ngc7027",
+"file": "stellarium/n7027.png",
+"corners": [
+[
+316.7652,
+42.2299
+],
+[
+316.7486,
+42.2299
+],
+[
+316.7486,
+42.2423
+],
+[
+316.7652,
+42.2423
+]
+],
+"by": "Judy Schmidt",
+"edit": "",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:NGC_7027.png",
+"ids": [
+"NGC 7027"
+],
+"r": 0.115
+},
+{
+"name": "ngc5897",
+"file": "stellarium/n5897.png",
+"corners": [
+[
+229.5009,
+-21.1294
+],
+[
+229.2184,
+-21.1312
+],
+[
+229.2172,
+-20.8676
+],
+[
+229.499,
+-20.866
+]
+],
+"by": "San Esteban",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.astrosurf.com",
+"ids": [
+"NGC 5897"
+],
+"r": 4.95
+},
+{
+"name": "ngc1269",
+"file": "stellarium/n1269.png",
+"corners": [
+[
+49.4792,
+-41.2219
+],
+[
+49.1686,
+-41.2219
+],
+[
+49.1708,
+-40.9865
+],
+[
+49.4818,
+-40.9882
+]
+],
+"by": "Zhao Jingna",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "",
+"ids": [
+"NGC 1269"
+],
+"r": 5.58
+},
+{
+"name": "ngc6934",
+"file": "stellarium/n6934.png",
+"corners": [
+[
+308.6187,
+7.3287
+],
+[
+308.4694,
+7.3288
+],
+[
+308.4697,
+7.4769
+],
+[
+308.6191,
+7.4768
+]
+],
+"by": "Sloan Digital Sky Survey",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://live-sdss4org-dr14.pantheonsite.io/",
+"ids": [
+"NGC 6934"
+],
+"r": 2.7
+},
+{
+"name": "ngc2903",
+"file": "stellarium/n2903oleg.png",
+"corners": [
+[
+143.297,
+21.26
+],
+[
+142.78,
+21.262
+],
+[
+142.79,
+21.745
+],
+[
+143.302,
+21.74
+]
+],
+"by": "Oleg Bryzgalov",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "http://olegbr.astroclub.kiev.ua/",
+"ids": [
+"NGC 2903"
+],
+"r": 5.97
+},
+{
+"name": "ic342",
+"file": "stellarium/ic342.png",
+"corners": [
+[
+57.49022,
+67.79052
+],
+[
+55.9767,
+67.79084
+],
+[
+55.95735,
+68.36287
+],
+[
+57.50889,
+68.36255
+]
+],
+"by": "Sun Shuwei",
+"edit": "",
+"lic": "Public domain",
+"url": "",
+"ids": [
+"IC 342"
+],
+"r": 9.88
+},
+{
+"name": "ngc300",
+"file": "stellarium/n300.png",
+"corners": [
+[
+14.0331,
+-37.9275
+],
+[
+13.4143,
+-37.9299
+],
+[
+13.4138,
+-37.4421
+],
+[
+14.0278,
+-37.4395
+]
+],
+"by": "Eso/Dss2 / Giuseppe Donatiello",
+"edit": "Sun Shuwei",
+"lic": "Public domain",
+"url": "https://flickr.com/photos/133259498@N05/37401736025/",
+"ids": [
+"NGC 300"
+],
+"r": 9.71
+},
+{
+"name": "ngc3242",
+"file": "stellarium/n3242.png",
+"corners": [
+[
+156.2384,
+-18.6864
+],
+[
+156.1456,
+-18.686
+],
+[
+156.1459,
+-18.5979
+],
+[
+156.2398,
+-18.5988
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n3242.shtml",
+"ids": [
+"NGC 3242"
+],
+"r": 0.21
+},
+{
+"name": "ngc4945",
+"file": "stellarium/n4945.png",
+"corners": [
+[
+196.6218,
+-49.665
+],
+[
+196.0558,
+-49.665
+],
+[
+196.058,
+-49.2989
+],
+[
+196.6197,
+-49.2991
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "http://www.eso.org/public/images/eso0931a/",
+"ids": [
+"NGC 4945"
+],
+"r": 11.0
+},
+{
+"name": "ngc6543",
+"file": "stellarium/n6543.png",
+"corners": [
+[
+269.839,
+66.5544
+],
+[
+269.4398,
+66.5541
+],
+[
+269.4379,
+66.713
+],
+[
+269.8396,
+66.7132
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n6543.shtml",
+"ids": [
+"NGC 6543"
+],
+"r": 0.45
+},
+{
+"name": "ngc6744",
+"file": "stellarium/n6744.png",
+"corners": [
+[
+287.9327,
+-64.0726
+],
+[
+286.9502,
+-64.0748
+],
+[
+286.9518,
+-63.6455
+],
+[
+287.9194,
+-63.6432
+]
+],
+"by": "Zhuokai Liu, Jiang Yuhang",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "",
+"ids": [
+"NGC 6744"
+],
+"r": 7.83
+},
+{
+"name": "ngc6822",
+"file": "stellarium/n6822.png",
+"corners": [
+[
+296.4281,
+-14.9903
+],
+[
+296.0269,
+-14.9903
+],
+[
+296.0269,
+-14.6025
+],
+[
+296.4281,
+-14.6025
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso0938a/",
+"ids": [
+"NGC 6822"
+],
+"r": 8.69
+},
+{
+"name": "ngc7662",
+"file": "stellarium/n7662.png",
+"corners": [
+[
+351.4995,
+42.5163
+],
+[
+351.4489,
+42.5163
+],
+[
+351.4489,
+42.5537
+],
+[
+351.4995,
+42.5537
+]
+],
+"by": "Gianluca.pollastri",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC7662_curves_20_rgb_merge_gradient_cropx1.5_crop.jpg",
+"ids": [
+"NGC 7662"
+],
+"r": 0.14
+},
+{
+"name": "ngc6553",
+"file": "stellarium/n6553.png",
+"corners": [
+[
+272.4033,
+-25.987
+],
+[
+272.2299,
+-25.987
+],
+[
+272.2303,
+-25.831
+],
+[
+272.4033,
+-25.831
+]
+],
+"by": "Yang Kai",
+"edit": "",
+"lic": "Public domain",
+"url": "",
+"ids": [
+"NGC 6553"
+],
+"r": 2.7
+},
+{
+"name": "ngc185",
+"file": "stellarium/n185.png",
+"corners": [
+[
+9.9612,
+48.1798
+],
+[
+9.5181,
+48.1798
+],
+[
+9.5168,
+48.4748
+],
+[
+9.962,
+48.4751
+]
+],
+"by": "Thedarksideobservatory",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:Galaxy_NGC185_in_Cassiopeia.jpg",
+"ids": [
+"NGC 185"
+],
+"r": 6.47
+},
+{
+"name": "ngc3115",
+"file": "stellarium/n3115.png",
+"corners": [
+[
+151.3762,
+-7.7865
+],
+[
+151.2398,
+-7.7865
+],
+[
+151.2398,
+-7.6513
+],
+[
+151.3762,
+-7.6513
+]
+],
+"by": "Mi Lan",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "",
+"ids": [
+"NGC 3115"
+],
+"r": 3.55
+},
+{
+"name": "ngc7793",
+"file": "stellarium/n7793.png",
+"corners": [
+[
+359.575,
+-32.6906
+],
+[
+359.3328,
+-32.6906
+],
+[
+359.3328,
+-32.4866
+],
+[
+359.575,
+-32.4866
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso0914b/",
+"ids": [
+"NGC 7793"
+],
+"r": 5.21
+},
+{
+"name": "ic1613",
+"file": "stellarium/ic1613.png",
+"corners": [
+[
+16.4096,
+1.9374
+],
+[
+16.021,
+1.9446
+],
+[
+16.0284,
+2.3339
+],
+[
+16.417,
+2.3254
+]
+],
+"by": "Hansjorg Walchli",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:IC1613-3.jpg",
+"ids": [
+"IC 1613"
+],
+"r": 9.16
+},
+{
+"name": "ngc147",
+"file": "stellarium/n147.png",
+"corners": [
+[
+8.419,
+48.4239
+],
+[
+8.1654,
+48.4263
+],
+[
+8.1679,
+48.5947
+],
+[
+8.4233,
+48.5921
+]
+],
+"by": "Radek Chromik",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://www.deepskycorner.ch/authors.de.php/rc",
+"ids": [
+"NGC 147"
+],
+"r": 4.7
+},
+{
+"name": "ngc1097",
+"file": "stellarium/n1097.png",
+"corners": [
+[
+41.8467,
+-30.4145
+],
+[
+41.4129,
+-30.4145
+],
+[
+41.4139,
+-30.0409
+],
+[
+41.8456,
+-30.0409
+]
+],
+"by": "Giuseppe Donatiello",
+"edit": "Sun Shuwei",
+"lic": "CC0 1.0",
+"url": "https://flickr.com/photos/133259498@N05/49634030687/in/photolist-2oscN6H-2iBZo6M",
+"ids": [
+"NGC 1097"
+],
+"r": 5.29
+},
+{
+"name": "ngc4697",
+"file": "stellarium/n4697.png",
+"corners": [
+[
+192.2734,
+-5.9215
+],
+[
+192.0343,
+-5.9215
+],
+[
+192.0343,
+-5.6836
+],
+[
+192.2734,
+-5.6836
+]
+],
+"by": "Sloan Digital Sky Survey",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://live-sdss4org-dr14.pantheonsite.io/",
+"ids": [
+"NGC 4697"
+],
+"r": 3.57
+},
+{
+"name": "ngc6101",
+"file": "stellarium/n6101.png",
+"corners": [
+[
+246.7607,
+-72.2978
+],
+[
+246.1564,
+-72.2951
+],
+[
+246.1676,
+-72.1116
+],
+[
+246.7651,
+-72.1143
+]
+],
+"by": "Tian Mai",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "",
+"ids": [
+"NGC 6101"
+],
+"r": 2.25
+},
+{
+"name": "ngc6818",
+"file": "stellarium/n6818.png",
+"corners": [
+[
+296.0046,
+-14.1662
+],
+[
+295.9788,
+-14.1662
+],
+[
+295.9788,
+-14.1412
+],
+[
+296.0046,
+-14.1412
+]
+],
+"by": "Robert Rubin (NASA/ESA Ames Research Center), Reginald Dufour and Matt Browning (Rice University), Patrick Harrington (University of Maryland), and NASA/ESA",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.spacetelescope.org/images/opo9811h/",
+"ids": [
+"NGC 6818"
+],
+"r": 0.385
+},
+{
+"name": "ngc4725",
+"file": "stellarium/n4725.png",
+"corners": [
+[
+192.7038,
+25.4017
+],
+[
+192.4932,
+25.4017
+],
+[
+192.4932,
+25.5917
+],
+[
+192.7038,
+25.5917
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n4725.shtml",
+"ids": [
+"NGC 4725"
+],
+"r": 4.86
+},
+{
+"name": "ngc1360",
+"file": "stellarium/n1360.png",
+"corners": [
+[
+53.4643,
+-26.0101
+],
+[
+53.1568,
+-26.0098
+],
+[
+53.1574,
+-25.7328
+],
+[
+53.4644,
+-25.7334
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n1360.shtml",
+"ids": [
+"NGC 1360"
+],
+"r": 3.21
+},
+{
+"name": "ngc2440",
+"file": "stellarium/n2440.png",
+"corners": [
+[
+115.5008,
+-18.2319
+],
+[
+115.4581,
+-18.2311
+],
+[
+115.4584,
+-18.191
+],
+[
+115.5013,
+-18.1914
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n2440.shtml",
+"ids": [
+"NGC 2440"
+],
+"r": 0.135
+},
+{
+"name": "ngc2997",
+"file": "stellarium/n2997.png",
+"corners": [
+[
+146.3971,
+-31.3248
+],
+[
+146.2563,
+-31.1649
+],
+[
+146.4433,
+-31.0444
+],
+[
+146.5842,
+-31.2042
+]
+],
+"by": "Adam Block/ChileScope",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n2997.shtml",
+"ids": [
+"NGC 2997"
+],
+"r": 5.13
+},
+{
+"name": "ic418",
+"file": "stellarium/ic418.png",
+"corners": [
+[
+81.8797,
+-12.7091
+],
+[
+81.8557,
+-12.7091
+],
+[
+81.8557,
+-12.6857
+],
+[
+81.8797,
+-12.6857
+]
+],
+"by": "NASA/ESA and The Hubble Heritage Team (STScI/AURA)",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.spacetelescope.org/images/opo0028a/",
+"ids": [
+"IC 418"
+],
+"r": 0.1
+},
+{
+"name": "ngc3628",
+"file": "stellarium/n3628.png",
+"corners": [
+[
+170.9334,
+13.1857
+],
+[
+169.9423,
+13.0746
+],
+[
+169.8256,
+14.0394
+],
+[
+170.8201,
+14.1508
+]
+],
+"by": "Chuck Ayoub",
+"edit": "Sun Shuwei",
+"lic": "CC0 1.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC_3628.png",
+"ids": [
+"NGC 3628"
+],
+"r": 5.52
+},
+{
+"name": "ngc1023",
+"file": "stellarium/n1023.png",
+"corners": [
+[
+40.2062,
+38.9811
+],
+[
+39.998,
+38.9811
+],
+[
+39.998,
+39.1427
+],
+[
+40.2062,
+39.1427
+]
+],
+"by": "Fryns Fryns",
+"edit": "",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Ngc1023_zoom.jpg",
+"ids": [
+"NGC 1023"
+],
+"r": 3.7
+},
+{
+"name": "ngc1313",
+"file": "stellarium/n1313.png",
+"corners": [
+[
+49.8588,
+-66.6138
+],
+[
+49.2702,
+-66.6143
+],
+[
+49.2702,
+-66.3802
+],
+[
+49.8566,
+-66.3795
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso0643b/",
+"ids": [
+"NGC 1313"
+],
+"r": 5.54
+},
+{
+"name": "ngc4699",
+"file": "stellarium/n4699.png",
+"corners": [
+[
+192.3514,
+-8.6909
+],
+[
+192.2382,
+-8.7556
+],
+[
+192.1725,
+-8.6438
+],
+[
+192.2858,
+-8.5789
+]
+],
+"by": "KPNO/NOIRLab/NSF/AURA/Michael Vogel and Robert Mitsch/Adam Block",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noao-n4699vogel",
+"ids": [
+"NGC 4699"
+],
+"r": 2.0
+},
+{
+"name": "ngc1398",
+"file": "stellarium/n1398.png",
+"corners": [
+[
+54.8021,
+-26.4621
+],
+[
+54.5828,
+-26.4095
+],
+[
+54.6417,
+-26.2131
+],
+[
+54.8606,
+-26.2657
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n1398.shtml",
+"ids": [
+"NGC 1398"
+],
+"r": 3.48
+},
+{
+"name": "ngc3621",
+"file": "stellarium/n3621.png",
+"corners": [
+[
+169.8122,
+-33.0195
+],
+[
+169.3199,
+-33.0195
+],
+[
+169.3207,
+-32.6062
+],
+[
+169.8116,
+-32.6062
+]
+],
+"by": "ESO and Joe DePasquale",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1104a/",
+"ids": [
+"NGC 3621"
+],
+"r": 4.89
+},
+{
+"name": "ngc1535",
+"file": "stellarium/n1535.png",
+"corners": [
+[
+63.5952,
+-12.7681
+],
+[
+63.5362,
+-12.7681
+],
+[
+63.5362,
+-12.7105
+],
+[
+63.5952,
+-12.7105
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://www.caelumobservatory.com/gallery/n1535.shtml",
+"ids": [
+"NGC 1535"
+],
+"r": 0.425
+},
+{
+"name": "ngc4565",
+"file": "stellarium/n4565.png",
+"corners": [
+[
+189.2138,
+25.8117
+],
+[
+188.8672,
+25.8117
+],
+[
+188.8672,
+26.1233
+],
+[
+189.2138,
+26.1233
+]
+],
+"by": "Ken Crawford",
+"edit": "",
+"lic": "Free use",
+"url": "http://www.imagingdeepsky.com/Galaxies/NGC4565/NGC4565.htm",
+"ids": [
+"NGC 4565"
+],
+"r": 8.38
+},
+{
+"name": "ngc6210",
+"file": "stellarium/n6210.png",
+"corners": [
+[
+251.1275,
+23.7961
+],
+[
+251.118,
+23.7961
+],
+[
+251.1179,
+23.8046
+],
+[
+251.1274,
+23.8046
+]
+],
+"by": "ESA/Hubble and NASA",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.spacetelescope.org/images/potw1026a/",
+"ids": [
+"NGC 6210"
+],
+"r": 0.25
+},
+{
+"name": "ngc4753",
+"file": "stellarium/n4753.png",
+"corners": [
+[
+193.1966,
+-1.2979
+],
+[
+192.9952,
+-1.2979
+],
+[
+192.995,
+-1.0963
+],
+[
+193.1969,
+-1.0971
+]
+],
+"by": "Sloan Digital Sky Survey",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://live-sdss4org-dr14.pantheonsite.io/",
+"ids": [
+"NGC 4753"
+],
+"r": 3.25
+},
+{
+"name": "ngc6638",
+"file": "stellarium/n6638.png",
+"corners": [
+[
+277.7616,
+-25.5206
+],
+[
+277.7077,
+-25.521
+],
+[
+277.7073,
+-25.4724
+],
+[
+277.7611,
+-25.4719
+]
+],
+"by": "Pan-STARRS1 Surveys",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "https://ps1images.stsci.edu/cgi-bin/ps1cutouts?pos=ngc+6638&filter=color&filter=g&filter=r&filetypes=stack&auxiliary=data&size=700&output_size=256&verbose=0&autoscale=99.500000&catlist=",
+"ids": [
+"NGC 6638"
+],
+"r": 1.46
+},
+{
+"name": "ngc2683",
+"file": "stellarium/n2683.png",
+"corners": [
+[
+133.2699,
+33.3287
+],
+[
+133.0687,
+33.3287
+],
+[
+133.0687,
+33.4967
+],
+[
+133.2699,
+33.4967
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n2683.shtml",
+"ids": [
+"NGC 2683"
+],
+"r": 4.74
+},
+{
+"name": "ngc4236",
+"file": "stellarium/n4236.png",
+"corners": [
+[
+184.8043,
+69.2195
+],
+[
+183.5589,
+69.221
+],
+[
+183.5509,
+69.6628
+],
+[
+184.8202,
+69.6617
+]
+],
+"by": "Sun Gang",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "",
+"ids": [
+"NGC 4236"
+],
+"r": 11.8
+},
+{
+"name": "ngc5466",
+"file": "stellarium/n5466.png",
+"corners": [
+[
+211.4853,
+28.3669
+],
+[
+211.1539,
+28.4191
+],
+[
+211.2129,
+28.7107
+],
+[
+211.5448,
+28.6585
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n5466.shtml",
+"ids": [
+"NGC 5466"
+],
+"r": 3.3
+},
+{
+"name": "ngc4490",
+"file": "stellarium/n4490.png",
+"corners": [
+[
+187.7836,
+41.6042
+],
+[
+187.5669,
+41.5447
+],
+[
+187.4869,
+41.7071
+],
+[
+187.7045,
+41.7666
+]
+],
+"by": "Joseph D. Schulman",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC4490.jpg",
+"ids": [
+"NGC 4490",
+"NGC 4485"
+],
+"r": 3.35
+},
+{
+"name": "ngc1566",
+"file": "stellarium/n1566.png",
+"corners": [
+[
+65.1825,
+-55.0514
+],
+[
+64.7989,
+-55.0502
+],
+[
+64.8031,
+-54.8314
+],
+[
+65.1831,
+-54.832
+]
+],
+"by": "Dark Energy Survey/DOE/FNAL/DECam/CTIO/NOIRLab/NSF/AURA",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noirlab2208a/",
+"ids": [
+"NGC 1566"
+],
+"r": 3.62
+},
+{
+"name": "ngc6760",
+"file": "stellarium/n6760.png",
+"corners": [
+[
+287.8576,
+0.9726
+],
+[
+287.7407,
+0.9726
+],
+[
+287.7407,
+1.0895
+],
+[
+287.8577,
+1.0895
+]
+],
+"by": "Yu-Hang Kuo",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "",
+"ids": [
+"NGC 6760"
+],
+"r": 2.7
+},
+{
+"name": "ngc5005",
+"file": "stellarium/n5005.png",
+"corners": [
+[
+197.8353,
+37.0709
+],
+[
+197.7581,
+36.9748
+],
+[
+197.6371,
+37.0365
+],
+[
+197.7151,
+37.1328
+]
+],
+"by": "KPNO/NOIRLab/NSF/AURA/Ray and Emily Magnani/Adam Block",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:Noao-n5005magnani.jpg",
+"ids": [
+"NGC 5005"
+],
+"r": 2.41
+},
+{
+"name": "ngc5315",
+"file": "stellarium/n5315.png",
+"corners": [
+[
+208.5082,
+-66.5225
+],
+[
+208.4656,
+-66.5225
+],
+[
+208.4656,
+-66.5055
+],
+[
+208.5082,
+-66.5055
+]
+],
+"by": "NASA, ESA, and The Hubble Heritage Team (STScI/AURA)",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.spacetelescope.org/images/opo0733c/",
+"ids": [
+"NGC 5315"
+],
+"r": 0.05
+},
+{
+"name": "ngc6590",
+"file": "stellarium/n6590.png",
+"corners": [
+[
+274.6366,
+-19.94808
+],
+[
+274.13168,
+-19.9478
+],
+[
+274.13287,
+-19.47206
+],
+[
+274.63629,
+-19.47234
+]
+],
+"by": "Sun Shuwei",
+"edit": "",
+"lic": "Public domain",
+"url": "",
+"ids": [
+"NGC 6590",
+"IC 1284",
+"IC 1283",
+"NGC 6589"
+],
+"r": 7.84
+},
+{
+"name": "ngc6535",
+"file": "stellarium/n6535.png",
+"corners": [
+[
+270.9985,
+-0.3337
+],
+[
+270.9244,
+-0.3335
+],
+[
+270.9247,
+-0.2594
+],
+[
+270.9988,
+-0.2597
+]
+],
+"by": "Sloan Digital Sky Survey",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://live-sdss4org-dr14.pantheonsite.io/",
+"ids": [
+"NGC 6535"
+],
+"r": 1.8
+},
+{
+"name": "ngc3077",
+"file": "stellarium/n3077.png",
+"corners": [
+[
+151.0414,
+68.6545
+],
+[
+150.608,
+68.6545
+],
+[
+150.6079,
+68.8132
+],
+[
+151.0423,
+68.8132
+]
+],
+"by": "Kees Scherer",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:Messier_81_Messier_82_(M81,_M82)_Galaxy_Group.jpg",
+"ids": [
+"NGC 3077"
+],
+"r": 2.6
+},
+{
+"name": "ngc6544",
+"file": "stellarium/n6544.png",
+"corners": [
+[
+271.97837,
+-25.1336
+],
+[
+271.69665,
+-25.13496
+],
+[
+271.69578,
+-24.87926
+],
+[
+271.97692,
+-24.8779
+]
+],
+"by": "Yang Kai",
+"edit": "",
+"lic": "Public domain",
+"url": "",
+"ids": [
+"NGC 6544"
+],
+"r": 3.0
+},
+{
+"name": "ngc4216",
+"file": "stellarium/n4216.png",
+"corners": [
+[
+184.2418,
+13.014
+],
+[
+183.8301,
+12.8864
+],
+[
+183.6988,
+13.2874
+],
+[
+184.1107,
+13.4148
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n4216.shtml",
+"ids": [
+"NGC 4216",
+"NGC 4206"
+],
+"r": 3.91
+},
+{
+"name": "ngc1433",
+"file": "stellarium/n1433.png",
+"corners": [
+[
+55.6017,
+-47.2859
+],
+[
+55.4129,
+-47.2868
+],
+[
+55.4125,
+-47.1586
+],
+[
+55.5997,
+-47.1578
+]
+],
+"by": "ESO/Digitized Sky Survey 2",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1344e/",
+"ids": [
+"NGC 1433"
+],
+"r": 3.1
+},
+{
+"name": "ngc5053",
+"file": "stellarium/n5053.png",
+"corners": [
+[
+199.2504,
+17.5574
+],
+[
+198.9748,
+17.5592
+],
+[
+198.9772,
+17.8226
+],
+[
+199.2533,
+17.8206
+]
+],
+"by": "Bart Delsaert",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "https://delsaert.com/2019/04/15/messier-53-and-ngc-5053-densely-and-loosely-packed-globular-clusters/",
+"ids": [
+"NGC 5053"
+],
+"r": 2.4
+},
+{
+"name": "ngc6496",
+"file": "stellarium/n6496.png",
+"corners": [
+[
+269.8491,
+-44.3346
+],
+[
+269.6674,
+-44.3346
+],
+[
+269.6681,
+-44.2044
+],
+[
+269.8494,
+-44.2046
+]
+],
+"by": "Mohamad Abbas",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:Final6496.jpg",
+"ids": [
+"NGC 6496"
+],
+"r": 2.31
+},
+{
+"name": "ngc1555",
+"file": "stellarium/n1555.png",
+"corners": [
+[
+65.6222,
+19.5787
+],
+[
+65.5082,
+19.3673
+],
+[
+65.284,
+19.475
+],
+[
+65.3974,
+19.6859
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n1555.shtml",
+"ids": [
+"NGC 1555"
+],
+"r": 3.92
+},
+{
+"name": "ngc891",
+"file": "stellarium/n891.png",
+"corners": [
+[
+35.8009,
+42.2267
+],
+[
+35.4773,
+42.2273
+],
+[
+35.4767,
+42.4668
+],
+[
+35.8012,
+42.4666
+]
+],
+"by": "Hewholooks",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC891HunterWilson.jpg",
+"ids": [
+"NGC 891"
+],
+"r": 6.51
+},
+{
+"name": "ngc2282",
+"file": "stellarium/n2282.png",
+"corners": [
+[
+101.8338,
+1.2171
+],
+[
+101.6461,
+1.2008
+],
+[
+101.6298,
+1.3884
+],
+[
+101.8175,
+1.4047
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n2282.shtml",
+"ids": [
+"NGC 2282"
+],
+"r": 3.11
+},
+{
+"name": "ngc2867",
+"file": "stellarium/n2867.png",
+"corners": [
+[
+140.3649,
+-58.3156
+],
+[
+140.3469,
+-58.3156
+],
+[
+140.3469,
+-58.3061
+],
+[
+140.3649,
+-58.3061
+]
+],
+"by": "Howard Bond (ST ScI) and NASA/ESA",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.spacetelescope.org/images/opo9738c11/",
+"ids": [
+"NGC 2867"
+],
+"r": 0.115
+},
+{
+"name": "ngc6826",
+"file": "stellarium/n6826.png",
+"corners": [
+[
+296.2032,
+50.519
+],
+[
+296.1907,
+50.5239
+],
+[
+296.1983,
+50.5318
+],
+[
+296.2108,
+50.5269
+]
+],
+"by": "NASA, ESA, the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration, and A. Evans (University of Virginia, Charlottesville/NRAO/Stony Brook University)",
+"edit": "",
+"lic": "Public domain",
+"url": "http://www.spacetelescope.org/images/opo9738d/",
+"ids": [
+"NGC 6826"
+],
+"r": 0.21
+},
+{
+"name": "ngc7635",
+"file": "stellarium/n7635.png",
+"corners": [
+[
+350.99518,
+60.94149
+],
+[
+349.64809,
+60.7913
+],
+[
+349.31873,
+61.44553
+],
+[
+350.69261,
+61.59889
+]
+],
+"by": "K Bahr",
+"edit": "Sun Shuwei",
+"lic": "Public domain",
+"url": "https://www.flickr.com/photos/158350039@N03/51008986702/",
+"ids": [
+"NGC 7635"
+],
+"r": 11.1
+},
+{
+"name": "ngc4976",
+"file": "stellarium/n4976.png",
+"corners": [
+[
+197.2704,
+-49.5774
+],
+[
+197.0489,
+-49.5805
+],
+[
+197.0442,
+-49.4371
+],
+[
+197.2651,
+-49.4338
+]
+],
+"by": "ESO/Dss2, Giuseppe Donatiello",
+"edit": "Sun Shuwei",
+"lic": "CC0 1.0",
+"url": "https://flickr.com/photos/133259498@N05/47954397297/",
+"ids": [
+"NGC 4976"
+],
+"r": 2.92
+},
+{
+"name": "ngc1365",
+"file": "stellarium/n1365.png",
+"corners": [
+[
+53.5379,
+-36.2544
+],
+[
+53.2569,
+-36.2536
+],
+[
+53.2582,
+-36.027
+],
+[
+53.5385,
+-36.0278
+]
+],
+"by": "ESO/IDA/Danish 1.5 m/ R. Gendler, J-E. Ovaldsen, C. Thöne, and C. Feron.",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "http://www.eso.org/public/images/potw1037a/",
+"ids": [
+"NGC 1365"
+],
+"r": 6.01
+},
+{
+"name": "ngc1931",
+"file": "stellarium/n1931.png",
+"corners": [
+[
+83.0092,
+34.0356
+],
+[
+82.6234,
+34.0736
+],
+[
+82.6685,
+34.3946
+],
+[
+83.0561,
+34.3564
+]
+],
+"by": "Giuseppe Donatiello",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 3.0",
+"url": "https://flickr.com/photos/133259498@N05/49478964436/",
+"ids": [
+"NGC 1931"
+],
+"r": 5.33
+},
+{
+"name": "ngc3953",
+"file": "stellarium/n3953.png",
+"corners": [
+[
+178.5328,
+52.2414
+],
+[
+178.3128,
+52.2765
+],
+[
+178.3699,
+52.4112
+],
+[
+178.5906,
+52.3761
+]
+],
+"by": "KPNO/NOIRLab/NSF/AURA/Tom and Gail Haynes/Adam Block",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noao-n3953haynes/",
+"ids": [
+"NGC 3953"
+],
+"r": 3.07
+},
+{
+"name": "ngc1232",
+"file": "stellarium/n1232.png",
+"corners": [
+[
+47.5929,
+-20.7196
+],
+[
+47.2917,
+-20.72
+],
+[
+47.2909,
+-20.4386
+],
+[
+47.592,
+-20.4375
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/ngc1232b/",
+"ids": [
+"NGC 1232"
+],
+"r": 3.4
+},
+{
+"name": "ngc925",
+"file": "stellarium/n925.png",
+"corners": [
+[
+36.923,
+33.4887
+],
+[
+36.701,
+33.4893
+],
+[
+36.7014,
+33.6743
+],
+[
+36.9239,
+33.6735
+]
+],
+"by": "Joseph D. Schulman",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC925.jpg",
+"ids": [
+"NGC 925"
+],
+"r": 5.36
+},
+{
+"name": "ngc6503",
+"file": "stellarium/n6503.png",
+"corners": [
+[
+267.6166,
+70.0549
+],
+[
+267.1064,
+70.0552
+],
+[
+267.1059,
+70.2282
+],
+[
+267.6166,
+70.228
+]
+],
+"by": "NASA, ESA, Digitized Sky Survey 2",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.spacetelescope.org/images/heic1513b/",
+"ids": [
+"NGC 6503"
+],
+"r": 2.97
+},
+{
+"name": "ngc1672",
+"file": "stellarium/n1672.png",
+"corners": [
+[
+71.6163,
+-59.3422
+],
+[
+71.2469,
+-59.3422
+],
+[
+71.2479,
+-59.1544
+],
+[
+71.6153,
+-59.1544
+]
+],
+"by": "Davide De Martin (ESA/Hubble), the ESA/ESO/NASA Photoshop FITS Liberator & Digitized Sky Survey 2",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.spacetelescope.org/images/heic0706b/",
+"ids": [
+"NGC 1672"
+],
+"r": 3.07
+},
+{
+"name": "ngc1792",
+"file": "stellarium/n1792.png",
+"corners": [
+[
+76.3827,
+-38.0368
+],
+[
+76.2395,
+-38.0366
+],
+[
+76.2398,
+-37.9238
+],
+[
+76.3829,
+-37.924
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "http://www.eso.org/gallery/v/ESOPIA/Galaxies/phot-33b-03-fullres.jpg.html",
+"ids": [
+"NGC 1792"
+],
+"r": 2.76
+},
+{
+"name": "ngc5882",
+"file": "stellarium/n5882.png",
+"corners": [
+[
+229.2207,
+-45.6584
+],
+[
+229.1955,
+-45.6584
+],
+[
+229.1955,
+-45.6408
+],
+[
+229.2207,
+-45.6408
+]
+],
+"by": "ESA/Hubble & NASA",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://spacetelescope.org/images/potw1114a/",
+"ids": [
+"NGC 5882"
+],
+"r": 0.115
+},
+{
+"name": "ic4406",
+"file": "stellarium/ic4406.png",
+"corners": [
+[
+215.636,
+-44.1706
+],
+[
+215.5812,
+-44.1705
+],
+[
+215.5812,
+-44.131
+],
+[
+215.6362,
+-44.131
+]
+],
+"by": "NASA, ESA, the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration, and A. Evans (University of Virginia, Charlottesville/NRAO/Stony Brook University)",
+"edit": "",
+"lic": "Public domain",
+"url": "https://www.spacetelescope.org/images/opo0214a/",
+"ids": [
+"IC 4406"
+],
+"r": 0.29
+},
+{
+"name": "ngc4244",
+"file": "stellarium/n4244.png",
+"corners": [
+[
+184.5044,
+37.6821
+],
+[
+184.2103,
+37.6813
+],
+[
+184.2098,
+37.914
+],
+[
+184.5037,
+37.9144
+]
+],
+"by": "Ole Nielsen",
+"edit": "",
+"lic": "CC BY-SA 2.5",
+"url": "https://en.wikipedia.org/wiki/File:NGC4244.jpg",
+"ids": [
+"NGC 4244"
+],
+"r": 6.98
+},
+{
+"name": "ngc5248",
+"file": "stellarium/n5248.png",
+"corners": [
+[
+204.4591,
+8.811
+],
+[
+204.3089,
+8.811
+],
+[
+204.3089,
+8.9594
+],
+[
+204.4591,
+8.9594
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n5248.shtml",
+"ids": [
+"NGC 5248"
+],
+"r": 2.04
+},
+{
+"name": "ngc1808",
+"file": "stellarium/n1808.png",
+"corners": [
+[
+77.0738,
+-37.6269
+],
+[
+76.7911,
+-37.6233
+],
+[
+76.7952,
+-37.3996
+],
+[
+77.0773,
+-37.4031
+]
+],
+"by": "Dark Energy Survey/DOE/FNAL/DECam/CTIO/NOIRLab/NSF/AURA",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC_1808_(iotw2320b).jpg",
+"ids": [
+"NGC 1808"
+],
+"r": 2.71
+},
+{
+"name": "ngc936",
+"file": "stellarium/n936.png",
+"corners": [
+[
+36.9681,
+-1.2133
+],
+[
+36.8559,
+-1.2133
+],
+[
+36.8559,
+-1.1011
+],
+[
+36.9681,
+-1.1011
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/potw1009a/",
+"ids": [
+"NGC 936"
+],
+"r": 2.22
+},
+{
+"name": "ngc6642",
+"file": "stellarium/n6642.png",
+"corners": [
+[
+277.9953,
+-23.494
+],
+[
+277.9566,
+-23.4939
+],
+[
+277.9567,
+-23.4584
+],
+[
+277.9954,
+-23.4585
+]
+],
+"by": "Pan-STARRS1 Surveys",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "https://ps1images.stsci.edu/cgi-bin/ps1cutouts?pos=ngc+6642&filter=color&filter=g&filter=r&filetypes=stack&auxiliary=data&size=512&output_size=256&verbose=0&autoscale=99.500000&catlist=",
+"ids": [
+"NGC 6642"
+],
+"r": 1.07
+},
+{
+"name": "ngc4395",
+"file": "stellarium/n4395.png",
+"corners": [
+[
+186.6365,
+33.4028
+],
+[
+186.2965,
+33.4028
+],
+[
+186.2965,
+33.6862
+],
+[
+186.6365,
+33.6862
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/mlsc/n4395s.jpg",
+"ids": [
+"NGC 4395"
+],
+"r": 2.08
+},
+{
+"name": "ngc772",
+"file": "stellarium/n772.png",
+"corners": [
+[
+29.9005,
+18.917
+],
+[
+29.7365,
+18.917
+],
+[
+29.7365,
+19.072
+],
+[
+29.9005,
+19.072
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n772.shtml",
+"ids": [
+"NGC 772"
+],
+"r": 2.29
+},
+{
+"name": "ngc2775",
+"file": "stellarium/n2775.png",
+"corners": [
+[
+137.6935,
+6.9305
+],
+[
+137.4766,
+6.9295
+],
+[
+137.4755,
+7.1451
+],
+[
+137.6928,
+7.146
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n2775.shtml",
+"ids": [
+"NGC 2775"
+],
+"r": 2.12
+},
+{
+"name": "ngc4361",
+"file": "stellarium/n4361.png",
+"corners": [
+[
+186.1873,
+-18.8401
+],
+[
+186.0617,
+-18.8401
+],
+[
+186.0617,
+-18.7213
+],
+[
+186.1873,
+-18.7213
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n4361.shtml",
+"ids": [
+"NGC 4361"
+],
+"r": 0.525
+},
+{
+"name": "ngc5189",
+"file": "stellarium/n5189.png",
+"corners": [
+[
+203.4941,
+-66.0191
+],
+[
+203.2729,
+-66.0191
+],
+[
+203.2729,
+-65.9291
+],
+[
+203.4941,
+-65.9291
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/potw1012a/",
+"ids": [
+"NGC 5189"
+],
+"r": 1.17
+},
+{
+"name": "ngc134",
+"file": "stellarium/n134.png",
+"corners": [
+[
+7.6558,
+-33.3011
+],
+[
+7.5264,
+-33.3011
+],
+[
+7.5264,
+-33.1929
+],
+[
+7.6558,
+-33.1929
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso0749a",
+"ids": [
+"NGC 134"
+],
+"r": 3.25
+},
+{
+"name": "ngc908",
+"file": "stellarium/n908.png",
+"corners": [
+[
+35.822,
+-21.2827
+],
+[
+35.7185,
+-21.2824
+],
+[
+35.7185,
+-21.1856
+],
+[
+35.822,
+-21.1859
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "http://www.eso.org/gallery/v/ESOPIA/Galaxies/phot-27a-06.tif.html",
+"ids": [
+"NGC 908"
+],
+"r": 2.9
+},
+{
+"name": "ic10",
+"file": "stellarium/ic10.png",
+"corners": [
+[
+5.3059,
+59.1793
+],
+[
+4.87,
+59.1783
+],
+[
+4.8668,
+59.4017
+],
+[
+5.3056,
+59.4026
+]
+],
+"by": "Starhopper",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:IC10-starhopper.jpg",
+"ids": [
+"IC 10"
+],
+"r": 3.38
+},
+{
+"name": "ngc613",
+"file": "stellarium/n613.png",
+"corners": [
+[
+23.6522,
+-29.4826
+],
+[
+23.5042,
+-29.4826
+],
+[
+23.5042,
+-29.3538
+],
+[
+23.6522,
+-29.3538
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n613.shtml",
+"ids": [
+"NGC 613"
+],
+"r": 2.74
+},
+{
+"name": "ngc2613",
+"file": "stellarium/n2613.png",
+"corners": [
+[
+128.3418,
+-23.0657
+],
+[
+128.2419,
+-22.9744
+],
+[
+128.3411,
+-22.8828
+],
+[
+128.4407,
+-22.974
+]
+],
+"by": "ESO/IDA/Danish 1.5 m/R. Gendler, J.-E. Ovaldsen, C. Thöne and C. Feron",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso-2613/",
+"ids": [
+"NGC 2613"
+],
+"r": 3.81
+},
+{
+"name": "ngc3109",
+"file": "stellarium/n3109.png",
+"corners": [
+[
+151.0736,
+-26.405
+],
+[
+150.5486,
+-26.4056
+],
+[
+150.5493,
+-25.9356
+],
+[
+151.0723,
+-25.9351
+]
+],
+"by": "DESI LIS, Giuseppe Donatiello",
+"edit": "Sun Shuwei",
+"lic": "CC0 1.0",
+"url": "https://flickr.com/photos/133259498@N05/51718668654/",
+"ids": [
+"NGC 3109"
+],
+"r": 8.0
+},
+{
+"name": "ngc2419",
+"file": "stellarium/n2419.png",
+"corners": [
+[
+114.6809,
+38.8741
+],
+[
+114.5246,
+38.7716
+],
+[
+114.3928,
+38.8933
+],
+[
+114.5493,
+38.9958
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0 US",
+"url": "http://www.caelumobservatory.com/gallery/n2419.shtml",
+"ids": [
+"NGC 2419"
+],
+"r": 2.25
+},
+{
+"name": "ngc3640",
+"file": "stellarium/n3640.png",
+"corners": [
+[
+170.3493,
+3.1599
+],
+[
+170.2069,
+3.1599
+],
+[
+170.2069,
+3.302
+],
+[
+170.3493,
+3.302
+]
+],
+"by": "ESO/INAF/M. Mirabile et al./R. Ragusa et al",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/potw2507a/",
+"ids": [
+"NGC 3640"
+],
+"r": 2.17
+},
+{
+"name": "ngc45",
+"file": "stellarium/n45.png",
+"corners": [
+[
+3.598,
+-23.2451
+],
+[
+3.4478,
+-23.2449
+],
+[
+3.4481,
+-23.1069
+],
+[
+3.5981,
+-23.1071
+]
+],
+"by": "Meli thev",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC_45_DECam.jpg",
+"ids": [
+"NGC 45"
+],
+"r": 3.09
+},
+{
+"name": "ic2574",
+"file": "stellarium/ic2574.png",
+"corners": [
+[
+157.4295,
+68.2926
+],
+[
+156.7344,
+68.2963
+],
+[
+156.7406,
+68.5535
+],
+[
+157.4434,
+68.5501
+]
+],
+"by": "Jerry Macon",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:IC_2574_Coddington%27s_Nebula_(Dwarf_Spiral_Galaxy).jpg",
+"ids": [
+"IC 2574"
+],
+"r": 6.46
+},
+{
+"name": "ngc4517",
+"file": "stellarium/n4517.png",
+"corners": [
+[
+188.3728,
+0.0645
+],
+[
+187.9706,
+0.0648
+],
+[
+187.9706,
+0.4672
+],
+[
+188.3734,
+0.4671
+]
+],
+"by": "Sloan Digital Sky Survey",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://live-sdss4org-dr14.pantheonsite.io/",
+"ids": [
+"NGC 4517",
+"NGC 4517A"
+],
+"r": 4.51
+},
+{
+"name": "ngc7492",
+"file": "stellarium/n7492.png",
+"corners": [
+[
+347.1658,
+-15.6625
+],
+[
+347.0576,
+-15.6625
+],
+[
+347.0577,
+-15.5583
+],
+[
+347.1658,
+-15.5583
+]
+],
+"by": "Legacy Surveys / D.Lang (Perimeter Institute) & Meli thev",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC_7492_legacy_dr10.jpg",
+"ids": [
+"NGC 7492"
+],
+"r": 1.5
+},
+{
+"name": "ngc3726",
+"file": "stellarium/n3726.png",
+"corners": [
+[
+173.4591,
+47.0495
+],
+[
+173.3617,
+46.9492
+],
+[
+173.2145,
+47.0157
+],
+[
+173.3123,
+47.116
+]
+],
+"by": "KPNO/NOIRLab/NSF/AURA/George Hickey/Adam Block",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noao-n3726hickey/",
+"ids": [
+"NGC 3726"
+],
+"r": 2.63
+},
+{
+"name": "ngc4527",
+"file": "stellarium/n4527.png",
+"corners": [
+[
+188.6225,
+2.5676
+],
+[
+188.4523,
+2.5678
+],
+[
+188.4523,
+2.7382
+],
+[
+188.6226,
+2.7381
+]
+],
+"by": "Sloan Digital Sky Survey",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://live-sdss4org-dr14.pantheonsite.io/",
+"ids": [
+"NGC 4527"
+],
+"r": 3.15
+},
+{
+"name": "ngc4664",
+"file": "stellarium/n4664.png",
+"corners": [
+[
+191.328,
+3.0104
+],
+[
+191.2246,
+3.0104
+],
+[
+191.2246,
+3.1137
+],
+[
+191.328,
+3.1137
+]
+],
+"by": "Sloan Digital Sky Survey",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://live-sdss4org-dr14.pantheonsite.io/",
+"ids": [
+"NGC 4664"
+],
+"r": 2.26
+},
+{
+"name": "ngc6891",
+"file": "stellarium/n6891.png",
+"corners": [
+[
+303.8007,
+12.6905
+],
+[
+303.7731,
+12.6905
+],
+[
+303.7731,
+12.7175
+],
+[
+303.8007,
+12.7175
+]
+],
+"by": "Fabian RRRR",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:Ngc6891-hst-R658GB502.jpg",
+"ids": [
+"NGC 6891"
+],
+"r": 0.125
+},
+{
+"name": "ngc7814",
+"file": "stellarium/n7814.png",
+"corners": [
+[
+0.8763,
+16.0852
+],
+[
+0.7489,
+16.085
+],
+[
+0.7489,
+16.2076
+],
+[
+0.8763,
+16.2076
+]
+],
+"by": "Hewholooks",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC7814HunterWilson.jpg",
+"ids": [
+"NGC 7814"
+],
+"r": 2.19
+},
+{
+"name": "ngc3027",
+"file": "stellarium/n2985.png",
+"corners": [
+[
+149.2404,
+72.1623
+],
+[
+147.9196,
+71.9103
+],
+[
+147.0745,
+72.313
+],
+[
+148.4126,
+72.5705
+]
+],
+"by": "Carsten Frenzl",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "",
+"ids": [
+"NGC 3027"
+],
+"r": 1.68
+},
+{
+"name": "ngc5566",
+"file": "stellarium/n5566.png",
+"corners": [
+[
+215.1723,
+3.845
+],
+[
+214.9617,
+3.845
+],
+[
+214.9617,
+4.055
+],
+[
+215.1723,
+4.055
+]
+],
+"by": "HG731GZ",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "",
+"ids": [
+"NGC 5566",
+"NGC 5560"
+],
+"r": 2.68
+},
+{
+"name": "ngc3486",
+"file": "stellarium/n3486.png",
+"corners": [
+[
+165.2378,
+29.0346
+],
+[
+165.1651,
+28.861
+],
+[
+164.9664,
+28.9247
+],
+[
+165.0392,
+29.0988
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n3486_skycenter.shtml",
+"ids": [
+"NGC 3486"
+],
+"r": 2.91
+},
+{
+"name": "ngc4096",
+"file": "stellarium/n4096.png",
+"corners": [
+[
+181.6258,
+47.3922
+],
+[
+181.3747,
+47.3922
+],
+[
+181.3743,
+47.5622
+],
+[
+181.6262,
+47.5622
+]
+],
+"by": "Sloan Digital Sky Survey",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://live-sdss4org-dr14.pantheonsite.io/",
+"ids": [
+"NGC 4096"
+],
+"r": 2.83
+},
+{
+"name": "ngc1055",
+"file": "stellarium/n1055.png",
+"corners": [
+[
+40.5408,
+0.3247
+],
+[
+40.3305,
+0.3232
+],
+[
+40.3291,
+0.5332
+],
+[
+40.5389,
+0.5345
+]
+],
+"by": "Jeffjnet",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.iceinspace.com.au/",
+"ids": [
+"NGC 1055"
+],
+"r": 3.46
+},
+{
+"name": "ngc2442",
+"file": "stellarium/n2442.png",
+"corners": [
+[
+114.6115,
+-69.6624
+],
+[
+113.8318,
+-69.6634
+],
+[
+113.8339,
+-69.3926
+],
+[
+114.6035,
+-69.3917
+]
+],
+"by": "ESO",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1115a/",
+"ids": [
+"NGC 2442"
+],
+"r": 2.34
+},
+{
+"name": "ic4593",
+"file": "stellarium/ic4593.png",
+"corners": [
+[
+242.9478,
+12.0595
+],
+[
+242.9232,
+12.0595
+],
+[
+242.9232,
+12.0835
+],
+[
+242.9478,
+12.0835
+]
+],
+"by": "NASA, ESA, and The Hubble Heritage Team (STScI/AURA)",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.spacetelescope.org/images/opo0733d/",
+"ids": [
+"IC 4593"
+],
+"r": 0.33
+},
+{
+"name": "ic4634",
+"file": "stellarium/ic4634.png",
+"corners": [
+[
+255.3962,
+-21.8283
+],
+[
+255.3874,
+-21.8316
+],
+[
+255.3838,
+-21.8234
+],
+[
+255.3926,
+-21.8201
+]
+],
+"by": "ESA/Hubble & NASA",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.spacetelescope.org/images/potw1003a/",
+"ids": [
+"IC 4634"
+],
+"r": 0.07
+},
+{
+"name": "ngc1978",
+"file": "stellarium/n1978.png",
+"corners": [
+[
+82.3151,
+-66.2848
+],
+[
+82.0639,
+-66.2842
+],
+[
+82.0652,
+-66.1829
+],
+[
+82.3171,
+-66.1839
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1021a/",
+"ids": [
+"NGC 1978"
+],
+"r": 2.0
+},
+{
+"name": "ngc3211",
+"file": "stellarium/n3211.png",
+"corners": [
+[
+154.4976,
+-62.6881
+],
+[
+154.4217,
+-62.6881
+],
+[
+154.4215,
+-62.6534
+],
+[
+154.4973,
+-62.6533
+]
+],
+"by": "Legacy Surveys / D.Lang (Perimeter Institute) & Meli thev",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC_3211_DECaPS.jpg",
+"ids": [
+"NGC 3211"
+],
+"r": 0.135
+},
+{
+"name": "ngc4147",
+"file": "stellarium/n4147.png",
+"corners": [
+[
+182.5776,
+18.497
+],
+[
+182.4784,
+18.497
+],
+[
+182.4784,
+18.591
+],
+[
+182.5776,
+18.591
+]
+],
+"by": "Sloan Digital Sky Survey",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://live-sdss4org-dr14.pantheonsite.io/",
+"ids": [
+"NGC 4147"
+],
+"r": 1.2
+},
+{
+"name": "ngc4666",
+"file": "stellarium/n4666.png",
+"corners": [
+[
+191.3945,
+-0.5571
+],
+[
+191.2411,
+-0.5571
+],
+[
+191.2411,
+-0.4037
+],
+[
+191.3945,
+-0.4037
+]
+],
+"by": "ESO/J. Dietrich",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "http://www.eso.org/public/images/eso1036a/",
+"ids": [
+"NGC 4666"
+],
+"r": 2.48
+},
+{
+"name": "ngc6309",
+"file": "stellarium/n6309.png",
+"corners": [
+[
+258.5318,
+-12.9235
+],
+[
+258.504,
+-12.9235
+],
+[
+258.504,
+-12.8963
+],
+[
+258.5318,
+-12.8963
+]
+],
+"by": "Fabian RRRR",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC6309-HST-R814GB555.png",
+"ids": [
+"NGC 6309"
+],
+"r": 0.13
+},
+{
+"name": "ngc6741",
+"file": "stellarium/n6741.png",
+"corners": [
+[
+285.6579,
+-0.4526
+],
+[
+285.6513,
+-0.4526
+],
+[
+285.6513,
+-0.446
+],
+[
+285.6579,
+-0.446
+]
+],
+"by": "ESA/Hubble and NASA",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.spacetelescope.org/images/potw1022a/",
+"ids": [
+"NGC 6741"
+],
+"r": 0.065
+},
+{
+"name": "ngc4450",
+"file": "stellarium/n4450.png",
+"corners": [
+[
+187.2063,
+17.0952
+],
+[
+187.1272,
+17.0047
+],
+[
+187.0326,
+17.0803
+],
+[
+187.1115,
+17.1706
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n4450.shtml",
+"ids": [
+"NGC 4450"
+],
+"r": 2.73
+},
+{
+"name": "ngc2681",
+"file": "stellarium/n2681.png",
+"corners": [
+[
+133.4563,
+51.2693
+],
+[
+133.3167,
+51.269
+],
+[
+133.3159,
+51.3566
+],
+[
+133.4563,
+51.3569
+]
+],
+"by": "Sloan Digital Sky Survey",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://live-sdss4org-dr14.pantheonsite.io/",
+"ids": [
+"NGC 2681"
+],
+"r": 1.99
+},
+{
+"name": "ngc1333",
+"file": "stellarium/n1333.png",
+"corners": [
+[
+52.5667,
+31.153
+],
+[
+52.0553,
+31.153
+],
+[
+52.0553,
+31.5896
+],
+[
+52.5667,
+31.5896
+]
+],
+"by": "AAE-Agrupacio Astronomica d’Eivissa",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC_1333.jpg",
+"ids": [
+"NGC 1333"
+],
+"r": 9.75
+},
+{
+"name": "ngc2210",
+"file": "stellarium/n2210.png",
+"corners": [
+[
+92.9637,
+-69.1503
+],
+[
+92.8004,
+-69.1501
+],
+[
+92.8014,
+-69.09199
+],
+[
+92.9641,
+-69.09201
+]
+],
+"by": "Legacy Surveys / D.Lang (Perimeter Institute) & Meli thev",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC_2210_legacy_dr10.jpg",
+"ids": [
+"NGC 2210"
+],
+"r": 1.65
+},
+{
+"name": "ngc6884",
+"file": "stellarium/n6884.png",
+"corners": [
+[
+302.6016,
+46.4588
+],
+[
+302.5954,
+46.4588
+],
+[
+302.5954,
+46.4632
+],
+[
+302.6016,
+46.4632
+]
+],
+"by": "Howard Bond (ST ScI) and NASA/ESA",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.spacetelescope.org/images/opo9738c8/",
+"ids": [
+"NGC 6884"
+],
+"r": 0.05
+},
+{
+"name": "ngc7026",
+"file": "stellarium/n7026.png",
+"corners": [
+[
+316.6319,
+47.8129
+],
+[
+316.5238,
+47.8134
+],
+[
+316.5243,
+47.886
+],
+[
+316.6328,
+47.8854
+]
+],
+"by": "Radek Chromik",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://www.deepskycorner.ch/users/rc/ngc7026_chromik.jpg",
+"ids": [
+"NGC 7026"
+],
+"r": 0.165
+},
+{
+"name": "ic434",
+"file": "stellarium/ic434.png",
+"corners": [
+[
+85.94825,
+-3.74245
+],
+[
+83.5086,
+-3.7862
+],
+[
+83.46669,
+-1.34852
+],
+[
+85.90173,
+-1.30485
+]
+],
+"by": "Manuel Peitsch",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://manuel-astro.ch/project/south-of-orions-belt/",
+"ids": [
+"IC 434",
+"NGC 2024",
+"IC 432",
+"NGC 2023",
+"B033"
+],
+"r": 45.0
+},
+{
+"name": "ngc3699",
+"file": "stellarium/n3699.png",
+"corners": [
+[
+172.0681,
+-59.9915
+],
+[
+171.9199,
+-59.9901
+],
+[
+171.9229,
+-59.9159
+],
+[
+172.0708,
+-59.9174
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/potw1550a/",
+"ids": [
+"NGC 3699"
+],
+"r": 0.375
+},
+{
+"name": "ngc5850",
+"file": "stellarium/n5850.png",
+"corners": [
+[
+226.8418,
+1.4522
+],
+[
+226.5619,
+1.4182
+],
+[
+226.5282,
+1.6976
+],
+[
+226.8079,
+1.7316
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC5850_Galaxy_from_the_Mount_Lemmon_SkyCenter_Schulman_Telescope_courtesy_Adam_Block.jpg",
+"ids": [
+"NGC 5850",
+"NGC 5846",
+"NGC 5846A"
+],
+"r": 1.68
+},
+{
+"name": "ngc6563",
+"file": "stellarium/n6563.png",
+"corners": [
+[
+273.0479,
+-33.9007
+],
+[
+272.973,
+-33.8992
+],
+[
+272.9747,
+-33.8368
+],
+[
+273.0495,
+-33.8383
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n6563.shtml",
+"ids": [
+"NGC 6563"
+],
+"r": 0.395
+},
+{
+"name": "ngc6355",
+"file": "stellarium/n6355.png",
+"corners": [
+[
+261.0322,
+-26.3864
+],
+[
+260.9579,
+-26.3873
+],
+[
+260.9568,
+-26.3207
+],
+[
+261.0311,
+-26.3197
+]
+],
+"by": "Pan-STARRS1 Surveys",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "https://ps1images.stsci.edu/cgi-bin/ps1cutouts?pos=ngc+6355&filter=color&filter=g&filter=r&filetypes=stack&auxiliary=data&size=960&output_size=256&verbose=0&autoscale=99.500000&catlist=",
+"ids": [
+"NGC 6355"
+],
+"r": 1.35
+},
+{
+"name": "ngc2207",
+"file": "stellarium/n2207.png",
+"corners": [
+[
+94.1489,
+-21.4199
+],
+[
+94.0366,
+-21.4255
+],
+[
+94.035,
+-21.3253
+],
+[
+94.1474,
+-21.3191
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/ngc2207/",
+"ids": [
+"NGC 2207",
+"IC 2163"
+],
+"r": 2.43
+},
+{
+"name": "ngc7619",
+"file": "stellarium/n7619.png",
+"corners": [
+[
+350.50708,
+8.28766
+],
+[
+350.08632,
+7.77092
+],
+[
+349.56382,
+8.18715
+],
+[
+349.98433,
+8.70444
+]
+],
+"by": "Sloan Digital Sky Survey",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://live-sdss4org-dr14.pantheonsite.io/",
+"ids": [
+"NGC 7619",
+"NGC 7626",
+"NGC 7611",
+"NGC 7612",
+"NGC 7623"
+],
+"r": 1.26
+},
+{
+"name": "ngc6517",
+"file": "stellarium/n6517.png",
+"corners": [
+[
+270.5064,
+-9.0053
+],
+[
+270.4136,
+-9.0053
+],
+[
+270.4136,
+-8.9137
+],
+[
+270.5064,
+-8.9137
+]
+],
+"by": "Donald Pelletier",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC_6517_2MASS.jpg",
+"ids": [
+"NGC 6517"
+],
+"r": 2.4
+},
+{
+"name": "ngc6905",
+"file": "stellarium/n6905.png",
+"corners": [
+[
+305.6559,
+20.0417
+],
+[
+305.5347,
+20.0411
+],
+[
+305.5337,
+20.1553
+],
+[
+305.655,
+20.1562
+]
+],
+"by": "Tom Wildoner",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC_6905_%E2%80%93_The_Blue_Flash_Nebula_in_Delphinus.jpg",
+"ids": [
+"NGC 6905"
+],
+"r": 0.335
+},
+{
+"name": "ngc1569",
+"file": "stellarium/n1569.png",
+"corners": [
+[
+68.0016,
+64.8071
+],
+[
+67.6241,
+64.7294
+],
+[
+67.4399,
+64.8901
+],
+[
+67.8194,
+64.9681
+]
+],
+"by": "Adam Block/ Josep Drudis/Mount Lemmon SkyCenter/University of Arizona, Ngc1535",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:Starburst_(Dwarf)_Galaxy_NGC_1569.jpg",
+"ids": [
+"NGC 1569"
+],
+"r": 1.96
+},
+{
+"name": "ngc2300",
+"file": "stellarium/n2300.png",
+"corners": [
+[
+113.5401,
+85.5448
+],
+[
+110.2862,
+85.6455
+],
+[
+111.5935,
+85.8966
+],
+[
+115.0066,
+85.7903
+]
+],
+"by": "NASA, ESA, STScI, Adam Block (Steward Observatory)",
+"edit": "Sun Shuwei",
+"lic": "Public domain",
+"url": "https://hubblesite.org/contents/media/images/2021/029/01F60KJ7A72Q00MC22PWMRJJ30, https://commons.wikimedia.org/wiki/File:NGC_2276_Wide-Field_(2021-029).png",
+"ids": [
+"NGC 2300"
+],
+"r": 1.52
+},
+{
+"name": "ngc2366",
+"file": "stellarium/n2366.png",
+"corners": [
+[
+112.4427,
+69.1215
+],
+[
+111.9668,
+69.1287
+],
+[
+111.9856,
+69.2983
+],
+[
+112.4651,
+69.291
+]
+],
+"by": "Juan Lacruz",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC_2366_%26_NGC_2363_2024-12-21_J87.png",
+"ids": [
+"NGC 2366"
+],
+"r": 2.19
+},
+{
+"name": "ngc289",
+"file": "stellarium/n289.png",
+"corners": [
+[
+13.3551,
+-31.2061
+],
+[
+13.1797,
+-31.3602
+],
+[
+12.9996,
+-31.2104
+],
+[
+13.1747,
+-31.0562
+]
+],
+"by": "Adam Block/ChileScope, Ngc1535",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC289_from_ChileScope_courtesy_Adam_Block.jpg",
+"ids": [
+"NGC 289"
+],
+"r": 1.68
+},
+{
+"name": "ic239",
+"file": "stellarium/ic239.png",
+"corners": [
+[
+39.2329,
+38.9502
+],
+[
+39.0934,
+38.8738
+],
+[
+38.9951,
+38.9824
+],
+[
+39.135,
+39.05862
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "http://www.caelumobservatory.com/gallery/ic239.shtml",
+"ids": [
+"IC 239"
+],
+"r": 2.12
+},
+{
+"name": "ngc5307",
+"file": "stellarium/n5307.png",
+"corners": [
+[
+207.7727,
+-51.2089
+],
+[
+207.7584,
+-51.2115
+],
+[
+207.7543,
+-51.2025
+],
+[
+207.7686,
+-51.2
+]
+],
+"by": "NASA, ESA, the Hubble Heritage (STScI/AURA)-ESA/Hubble",
+"edit": "",
+"lic": "Public domain",
+"url": "https://www.spacetelescope.org/images/opo0733e/",
+"ids": [
+"NGC 5307"
+],
+"r": 0.105
+},
+{
+"name": "ngc6445",
+"file": "stellarium/n6445.png",
+"corners": [
+[
+267.3454,
+-20.0392
+],
+[
+267.2817,
+-20.04
+],
+[
+267.2811,
+-19.98021
+],
+[
+267.3445,
+-19.9797
+]
+],
+"by": "Pan-STARRS1 Surveys",
+"edit": "",
+"lic": "Public domain",
+"url": "https://ps1images.stsci.edu/cgi-bin/ps1cutouts?pos=ngc+6445&filter=color&filter=g&filter=r&filetypes=stack&auxiliary=data&size=960&output_size=0&verbose=0&autoscale=99.500000&catlist=",
+"ids": [
+"NGC 6445"
+],
+"r": 0.275
+},
+{
+"name": "ngc1042",
+"file": "stellarium/n1042.png",
+"corners": [
+[
+40.418,
+-8.3044
+],
+[
+40.2111,
+-8.6081
+],
+[
+39.9036,
+-8.4026
+],
+[
+40.1112,
+-8.0988
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n1042.shtml",
+"ids": [
+"NGC 1042"
+],
+"r": 1.94
+},
+{
+"name": "ngc4157",
+"file": "stellarium/n4157.png",
+"corners": [
+[
+182.8355,
+50.3945
+],
+[
+182.6056,
+50.4487
+],
+[
+182.6904,
+50.5951
+],
+[
+182.921,
+50.541
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 3.0 US",
+"url": "http://www.caelumobservatory.com/gallery/n4157.shtml",
+"ids": [
+"NGC 4157"
+],
+"r": 3.11
+},
+{
+"name": "ngc7048",
+"file": "stellarium/n7048.png",
+"corners": [
+[
+318.5924,
+46.2631
+],
+[
+318.5233,
+46.2717
+],
+[
+318.5357,
+46.3194
+],
+[
+318.6048,
+46.3109
+]
+],
+"by": "KPNO/NOIRLab/NSF/AURA/Richard Robinson and Beverly Erdman/Adam Block",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noao-n7048robinson/",
+"ids": [
+"NGC 7048"
+],
+"r": 0.51
+},
+{
+"name": "ngc2434",
+"file": "stellarium/n2434.png",
+"corners": [
+[
+113.866,
+-69.3443
+],
+[
+113.5413,
+-69.3384
+],
+[
+113.5595,
+-69.2239
+],
+[
+113.8826,
+-69.2301
+]
+],
+"by": "ESO and Digitized Sky Survey 2",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1115c/",
+"ids": [
+"NGC 2434"
+],
+"r": 1.34
+},
+{
+"name": "ngc6369",
+"file": "stellarium/n6369.png",
+"corners": [
+[
+262.3715,
+-23.7919
+],
+[
+262.3015,
+-23.7919
+],
+[
+262.3015,
+-23.7279
+],
+[
+262.3715,
+-23.7279
+]
+],
+"by": "NASA/ESA and The Hubble Heritage Team (STScI/AURA)",
+"edit": "",
+"lic": "Public domain",
+"url": "https://www.spacetelescope.org/images/opo0225a/",
+"ids": [
+"NGC 6369"
+],
+"r": 0.315
+},
+{
+"name": "ngc6781",
+"file": "stellarium/n6781.png",
+"corners": [
+[
+289.6759,
+6.4861
+],
+[
+289.5671,
+6.4861
+],
+[
+289.5671,
+6.5943
+],
+[
+289.6759,
+6.5943
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n6781.shtml",
+"ids": [
+"NGC 6781"
+],
+"r": 0.9
+},
+{
+"name": "ngc1501",
+"file": "stellarium/n1501.png",
+"corners": [
+[
+61.7836,
+60.9032
+],
+[
+61.7114,
+60.9032
+],
+[
+61.7114,
+60.9382
+],
+[
+61.7836,
+60.9382
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n1501.shtml",
+"ids": [
+"NGC 1501"
+],
+"r": 0.435
+},
+{
+"name": "ngc7129",
+"file": "stellarium/n7129.png",
+"corners": [
+[
+326.0026,
+65.9666
+],
+[
+325.3757,
+65.9918
+],
+[
+325.4354,
+66.2468
+],
+[
+326.0677,
+66.2215
+]
+],
+"by": "Joseph D. Schulman",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC7129.jpg",
+"ids": [
+"NGC 7129"
+],
+"r": 4.23
+},
+{
+"name": "ngc7742",
+"file": "stellarium/n7742.png",
+"corners": [
+[
+356.0764,
+10.7565
+],
+[
+356.0552,
+10.7565
+],
+[
+356.0552,
+10.7773
+],
+[
+356.0764,
+10.7773
+]
+],
+"by": "NASA, ESA, the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration, and A. Evans (University of Virginia, Charlottesville/NRAO/Stony Brook University)",
+"edit": "",
+"lic": "Public domain",
+"url": "https://www.spacetelescope.org/images/opo9828a/",
+"ids": [
+"NGC 7742"
+],
+"r": 0.625
+},
+{
+"name": "ngc2022",
+"file": "stellarium/n2022.png",
+"corners": [
+[
+85.5403,
+9.0722
+],
+[
+85.5117,
+9.0722
+],
+[
+85.5117,
+9.1006
+],
+[
+85.5403,
+9.1006
+]
+],
+"by": "ESA/Hubble & NASA, R. Wade",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.spacetelescope.org/images/potw1932a/",
+"ids": [
+"NGC 2022"
+],
+"r": 0.16
+},
+{
+"name": "ngc2346",
+"file": "stellarium/n2346.png",
+"corners": [
+[
+107.3889,
+-0.8499
+],
+[
+107.2997,
+-0.85
+],
+[
+107.2996,
+-0.7609
+],
+[
+107.3893,
+-0.7608
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n2346.shtml",
+"ids": [
+"NGC 2346"
+],
+"r": 0.435
+},
+{
+"name": "ngc2818",
+"file": "stellarium/n2818.png",
+"corners": [
+[
+139.0277,
+-36.6454
+],
+[
+138.9833,
+-36.6454
+],
+[
+138.9833,
+-36.6098
+],
+[
+139.0277,
+-36.6098
+]
+],
+"by": "NASA, ESA, the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration, and A. Evans (University of Virginia, Charlottesville/NRAO/Stony Brook University)",
+"edit": "",
+"lic": "Public domain",
+"url": "http://hubblesite.org/image/2464/news_release/2009-05",
+"ids": [
+"NGC 2818"
+],
+"r": 0.415
+},
+{
+"name": "ngc3195",
+"file": "stellarium/n3195.png",
+"corners": [
+[
+152.8239,
+-80.9497
+],
+[
+151.6931,
+-80.9505
+],
+[
+151.6968,
+-80.7721
+],
+[
+152.8099,
+-80.7713
+]
+],
+"by": "Zhu Ying",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "",
+"ids": [
+"NGC 3195"
+],
+"r": 0.35
+},
+{
+"name": "ngc6537",
+"file": "stellarium/n6537.png",
+"corners": [
+[
+271.3328,
+-19.869
+],
+[
+271.2765,
+-19.8692
+],
+[
+271.2765,
+-19.8166
+],
+[
+271.3324,
+-19.8163
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1338a/",
+"ids": [
+"NGC 6537"
+],
+"r": 0.085
+},
+{
+"name": "ngc6565",
+"file": "stellarium/n6565.png",
+"corners": [
+[
+272.97357,
+-28.17848
+],
+[
+272.96863,
+-28.18278
+],
+[
+272.96373,
+-28.17846
+],
+[
+272.96868,
+-28.17411
+]
+],
+"by": "ESA/Hubble & NASA, Acknowledgement: M. Novak",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://esahubble.org/images/potw1530a/",
+"ids": [
+"NGC 6565"
+],
+"r": 0.115
+},
+{
+"name": "ngc6872",
+"file": "stellarium/n6872.png",
+"corners": [
+[
+304.9812,
+-70.9347
+],
+[
+304.1351,
+-70.9723
+],
+[
+304.0273,
+-70.6958
+],
+[
+304.8627,
+-70.6591
+]
+],
+"by": "Abdallah Jawhari",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC6872Close.jpg",
+"ids": [
+"NGC 6872",
+"NGC 6876",
+"NGC 6877"
+],
+"r": 2.35
+},
+{
+"name": "ngc5395",
+"file": "stellarium/n5395.png",
+"corners": [
+[
+209.7682,
+37.4516
+],
+[
+209.6601,
+37.3541
+],
+[
+209.5368,
+37.4402
+],
+[
+209.6456,
+37.538
+]
+],
+"by": "KPNO/NOIRLab/NSF/AURA/Doug Matthews and E. J. Jones/Adam Block",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC_5394_and_NGC_5395_(noao-n5394matthews).jpg",
+"ids": [
+"NGC 5395",
+"NGC 5394"
+],
+"r": 1.25
+},
+{
+"name": "ngc1530",
+"file": "stellarium/n1530.png",
+"corners": [
+[
+66.0976,
+75.2345
+],
+[
+65.6549,
+75.2349
+],
+[
+65.6548,
+75.3476
+],
+[
+66.1008,
+75.3474
+]
+],
+"by": "Juan Lacruz",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC_1530_Barred_spiral_galaxy_in_Camelopardalis.png",
+"ids": [
+"NGC 1530"
+],
+"r": 0.91
+},
+{
+"name": "ngc6769",
+"file": "stellarium/n6769.png",
+"corners": [
+[
+289.7407,
+-60.5617
+],
+[
+289.5228,
+-60.5617
+],
+[
+289.5233,
+-60.4547
+],
+[
+289.7401,
+-60.4544
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso0413a/",
+"ids": [
+"NGC 6769",
+"NGC 6770",
+"NGC 6771"
+],
+"r": 1.43
+},
+{
+"name": "ngc1624",
+"file": "stellarium/n1624.png",
+"corners": [
+[
+70.2688,
+50.3834
+],
+[
+70.043,
+50.3856
+],
+[
+70.0465,
+50.5295
+],
+[
+70.2727,
+50.5274
+]
+],
+"by": "Radek Chromik",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://www.deepskycorner.ch/authors.de.php/rc",
+"ids": [
+"NGC 1624"
+],
+"r": 2.38
+},
+{
+"name": "ngc2899",
+"file": "stellarium/n2899.png",
+"corners": [
+[
+141.8244,
+-56.1414
+],
+[
+141.7008,
+-56.1414
+],
+[
+141.7009,
+-56.0724
+],
+[
+141.8245,
+-56.0724
+]
+],
+"by": "ESO",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso2012a/?lang",
+"ids": [
+"NGC 2899"
+],
+"r": 0.75
+},
+{
+"name": "ngc2261",
+"file": "stellarium/n2261.png",
+"corners": [
+[
+99.813,
+8.7293
+],
+[
+99.7624,
+8.7293
+],
+[
+99.7624,
+8.7793
+],
+[
+99.813,
+8.7793
+]
+],
+"by": "NASA, ESA, the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration, and A. Evans (University of Virginia, Charlottesville/NRAO/Stony Brook University)",
+"edit": "",
+"lic": "Public domain",
+"url": "https://www.spacetelescope.org/images/opo9935c/",
+"ids": [
+"NGC 2261"
+],
+"r": 1.0
+},
+{
+"name": "ngc6337",
+"file": "stellarium/n6337.png",
+"corners": [
+[
+260.5895,
+-38.5025
+],
+[
+260.5411,
+-38.5025
+],
+[
+260.5411,
+-38.4646
+],
+[
+260.5894,
+-38.4646
+]
+],
+"by": "Meli thev",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC_6337_VST.png",
+"ids": [
+"NGC 6337"
+],
+"r": 0.425
+},
+{
+"name": "ngc6751",
+"file": "stellarium/n6751.png",
+"corners": [
+[
+286.4823,
+-5.999
+],
+[
+286.4735,
+-5.9932
+],
+[
+286.4794,
+-5.9845
+],
+[
+286.4882,
+-5.9903
+]
+],
+"by": "NASA/ESA and The Hubble Heritage Team (STScI/AURA)",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.spacetelescope.org/images/opo0012a/",
+"ids": [
+"NGC 6751"
+],
+"r": 0.17
+},
+{
+"name": "ngc6951",
+"file": "stellarium/n6951.png",
+"corners": [
+[
+309.5096,
+66.0398
+],
+[
+309.135,
+66.0412
+],
+[
+309.1378,
+66.1933
+],
+[
+309.5145,
+66.1918
+]
+],
+"by": "Juan Lacruz",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC_6952.png",
+"ids": [
+"NGC 6951"
+],
+"r": 1.59
+},
+{
+"name": "ic443",
+"file": "stellarium/ic443.png",
+"corners": [
+[
+96.7151,
+21.4441
+],
+[
+93.5911,
+21.5018
+],
+[
+93.624,
+24.4111
+],
+[
+96.8127,
+24.3468
+]
+],
+"by": "Giuseppe Donatiello",
+"edit": "Sun Shuwei",
+"lic": "CC0 1.0",
+"url": "https://flickr.com/photos/133259498@N05/52705027741/",
+"ids": [
+"IC 443",
+"IC 444"
+],
+"r": 48.0
+},
+{
+"name": "ngc529",
+"file": "stellarium/n529.png",
+"corners": [
+[
+21.6377,
+34.6158
+],
+[
+21.3818,
+34.6168
+],
+[
+21.3827,
+34.8271
+],
+[
+21.6387,
+34.8262
+]
+],
+"by": "Juan Lacruz",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:Hickson_10_J87.png",
+"ids": [
+"NGC 529",
+"NGC 536"
+],
+"r": 1.11
+},
+{
+"name": "ngc5426",
+"file": "stellarium/n5426.png",
+"corners": [
+[
+210.7652,
+-6.0906
+],
+[
+210.8145,
+-5.961
+],
+[
+210.945,
+-6.0088
+],
+[
+210.8961,
+-6.1388
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n5426.shtml",
+"ids": [
+"NGC 5426",
+"NGC 5427"
+],
+"r": 1.53
+},
+{
+"name": "ngc7354",
+"file": "stellarium/n7354.png",
+"corners": [
+[
+340.1903,
+61.2363
+],
+[
+339.978,
+61.2363
+],
+[
+339.9779,
+61.3383
+],
+[
+340.1903,
+61.3383
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n7354.shtml",
+"ids": [
+"NGC 7354"
+],
+"r": 0.19
+},
+{
+"name": "ngc7497",
+"file": "stellarium/n7497.png",
+"corners": [
+[
+347.391,
+18.1753
+],
+[
+347.0797,
+18.0384
+],
+[
+346.9357,
+18.3326
+],
+[
+347.2463,
+18.4703
+]
+],
+"by": "Joseph D. Schulman",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:MB54_and_NGC7497.jpg",
+"ids": [
+"NGC 7497"
+],
+"r": 1.38
+},
+{
+"name": "ic289",
+"file": "stellarium/ic289.png",
+"corners": [
+[
+47.6295,
+61.2913
+],
+[
+47.5223,
+61.2909
+],
+[
+47.5213,
+61.3423
+],
+[
+47.6286,
+61.3428
+]
+],
+"by": "Thedarksideobservatory",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:Planetary_Nebula_IC289_in_Cassiopeia.jpg",
+"ids": [
+"IC 289"
+],
+"r": 0.29
+},
+{
+"name": "ngc80",
+"file": "stellarium/n80.png",
+"corners": [
+[
+5.5899,
+22.2903
+],
+[
+5.2438,
+22.2903
+],
+[
+5.2437,
+22.6104
+],
+[
+5.5906,
+22.6104
+]
+],
+"by": "Radek Chromik",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://www.deepskycorner.ch/authors.de.php/rc",
+"ids": [
+"NGC 80",
+"NGC 83"
+],
+"r": 0.91
+},
+{
+"name": "ngc6894",
+"file": "stellarium/n6894.png",
+"corners": [
+[
+304.1488,
+30.524
+],
+[
+304.0472,
+30.524
+],
+[
+304.0472,
+30.6114
+],
+[
+304.1488,
+30.6114
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n6894.shtml",
+"ids": [
+"NGC 6894"
+],
+"r": 0.335
+},
+{
+"name": "ngc6749",
+"file": "stellarium/n6749.png",
+"corners": [
+[
+286.3626,
+1.8514
+],
+[
+286.2654,
+1.8514
+],
+[
+286.2654,
+1.9486
+],
+[
+286.3626,
+1.9486
+]
+],
+"by": "Pan-STARRS1 Surveys",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "https://ps1images.stsci.edu/cgi-bin/ps1cutouts?pos=ngc+6749&filter=color&filter=g&filter=r&filter=y&filetypes=stack&auxiliary=data&size=1400&output_size=256&verbose=0&autoscale=99.500000&catlist=",
+"ids": [
+"NGC 6749"
+],
+"r": 2.55
+},
+{
+"name": "ic1295",
+"file": "stellarium/ic1295.png",
+"corners": [
+[
+283.6801,
+-8.8587
+],
+[
+283.6218,
+-8.8588
+],
+[
+283.622,
+-8.8013
+],
+[
+283.6802,
+-8.8013
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1317a/",
+"ids": [
+"IC 1295"
+],
+"r": 0.75
+},
+{
+"name": "ngc7714",
+"file": "stellarium/n7714.png",
+"corners": [
+[
+354.1642,
+2.0389
+],
+[
+354.0158,
+2.0388
+],
+[
+354.0158,
+2.1872
+],
+[
+354.1642,
+2.1872
+]
+],
+"by": "NASA, ESA, Digitized Sky Survey 2",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.spacetelescope.org/images/heic1503b/",
+"ids": [
+"NGC 7714"
+],
+"r": 1.09
+},
+{
+"name": "ic405",
+"file": "stellarium/ic405.png",
+"corners": [
+[
+80.2838,
+32.8992
+],
+[
+77.8917,
+32.8864
+],
+[
+77.8451,
+34.8937
+],
+[
+80.2947,
+34.9106
+]
+],
+"by": "Giuseppe Donatiello",
+"edit": "Sun Shuwei",
+"lic": "CC0 1.0",
+"url": "https://flickr.com/photos/133259498@N05/54237051434/",
+"ids": [
+"IC 405"
+],
+"r": 33.1
+},
+{
+"name": "ngc6302",
+"file": "stellarium/n6302.png",
+"corners": [
+[
+258.4977,
+-37.1522
+],
+[
+258.372,
+-37.1519
+],
+[
+258.3725,
+-37.0517
+],
+[
+258.4979,
+-37.052
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n6302.shtml",
+"ids": [
+"NGC 6302"
+],
+"r": 0.37
+},
+{
+"name": "ngc7139",
+"file": "stellarium/n7139.png",
+"corners": [
+[
+326.5981,
+63.7623
+],
+[
+326.4704,
+63.7629
+],
+[
+326.4716,
+63.8193
+],
+[
+326.5993,
+63.8188
+]
+],
+"by": "Juan Lacruz",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC_7139_J87.png",
+"ids": [
+"NGC 7139"
+],
+"r": 0.64
+},
+{
+"name": "ic348",
+"file": "stellarium/ic348.png",
+"corners": [
+[
+57.227,
+30.4177
+],
+[
+53.90686,
+30.40137
+],
+[
+53.83511,
+33.26463
+],
+[
+57.25994,
+33.28147
+]
+],
+"by": "Manuel Peitsch",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://manuel-astro.ch/project/ngc-1333/",
+"ids": [
+"IC 348"
+],
+"r": 47.3
+},
+{
+"name": "ic410",
+"file": "stellarium/ic410.png",
+"corners": [
+[
+82.6748,
+32.8689
+],
+[
+80.2838,
+32.8992
+],
+[
+80.2947,
+34.9106
+],
+[
+82.7425,
+34.8754
+]
+],
+"by": "Giuseppe Donatiello",
+"edit": "Sun Shuwei",
+"lic": "CC0 1.0",
+"url": "https://flickr.com/photos/133259498@N05/54237051434/",
+"ids": [
+"IC 410",
+"IC 417"
+],
+"r": 33.2
+},
+{
+"name": "ic1396",
+"file": "stellarium/ic1396.png",
+"corners": [
+[
+327.971,
+55.789
+],
+[
+321.9393,
+55.6675
+],
+[
+321.4078,
+59.0535
+],
+[
+328.0314,
+59.1846
+]
+],
+"by": "Giuseppe Donatiello",
+"edit": "",
+"lic": "CC0 1.0",
+"url": "https://commons.wikimedia.org/wiki/File:IC_1396_rev_20140921_s_(18237481073).jpg",
+"ids": [
+"IC 1396"
+],
+"r": 56.1
+},
+{
+"name": "ic2177",
+"file": "stellarium/ic2177.png",
+"corners": [
+[
+108.1268,
+-12.5925
+],
+[
+105.0025,
+-12.6029
+],
+[
+105.0071,
+-9.5595
+],
+[
+108.1016,
+-9.5513
+]
+],
+"by": "Giuseppe Donatiello",
+"edit": "Sun Shuwei",
+"lic": "CC0 1.0",
+"url": "https://flickr.com/photos/133259498@N05/52667644262/",
+"ids": [
+"IC 2177"
+],
+"r": 50.3
+},
+{
+"name": "ic2220",
+"file": "stellarium/ic2220.png",
+"corners": [
+[
+119.5759,
+-59.3098
+],
+[
+118.8545,
+-59.3098
+],
+[
+118.8555,
+-58.9408
+],
+[
+119.5735,
+-58.9408
+]
+],
+"by": "ESO/Digitized Sky Survey 2",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1343c/",
+"ids": [
+"IC 2220"
+],
+"r": 6.09
+},
+{
+"name": "ic4601",
+"file": "stellarium/ic4601.png",
+"corners": [
+[
+244.994,
+-21.0458
+],
+[
+243.275,
+-20.1879
+],
+[
+244.1911,
+-18.5768
+],
+[
+245.895,
+-19.435
+]
+],
+"by": "Sun Gang",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "",
+"ids": [
+"IC 4601"
+],
+"r": 30.2
+},
+{
+"name": "ic4628",
+"file": "stellarium/ic4628.png",
+"corners": [
+[
+255.26556,
+-40.85446
+],
+[
+253.6532,
+-41.09296
+],
+[
+253.35721,
+-39.87224
+],
+[
+254.94176,
+-39.63799
+]
+],
+"by": "Dylan O'Donnell",
+"edit": "",
+"lic": "Public domain",
+"url": "http://deography.com/the-prawn-nebula-ic-4628/",
+"ids": [
+"IC 4628"
+],
+"r": 37.2
+},
+{
+"name": "ngc281",
+"file": "stellarium/n281.png",
+"corners": [
+[
+13.84659,
+56.22676
+],
+[
+12.28878,
+56.30213
+],
+[
+12.40917,
+57.16815
+],
+[
+14.00292,
+57.09103
+]
+],
+"by": "Hewholooks",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC281HunterWilson.jpg",
+"ids": [
+"NGC 281"
+],
+"r": 17.5
+},
+{
+"name": "ngc1579",
+"file": "stellarium/n1579.png",
+"corners": [
+[
+67.89027,
+34.97747
+],
+[
+67.05036,
+35.07156
+],
+[
+67.16284,
+35.7615
+],
+[
+68.00982,
+35.66661
+]
+],
+"by": "Kees Scherer",
+"edit": "Sun Shuwei",
+"lic": "Public domain",
+"url": "https://www.flickr.com/photos/kees-scherer/32060558892/in/dateposted/",
+"ids": [
+"NGC 1579",
+"IC 2067"
+],
+"r": 11.4
+},
+{
+"name": "ngc2736",
+"file": "stellarium/n2736.png",
+"corners": [
+[
+135.35147,
+-46.28622
+],
+[
+134.55011,
+-46.28616
+],
+[
+134.55467,
+-45.73266
+],
+[
+135.34805,
+-45.73272
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1236a/",
+"ids": [
+"NGC 2736"
+],
+"r": 15.0
+},
+{
+"name": "ngc3199",
+"file": "stellarium/n3199.png",
+"corners": [
+[
+154.78335,
+-58.15058
+],
+[
+153.92493,
+-58.15035
+],
+[
+153.93089,
+-57.69733
+],
+[
+154.77855,
+-57.69755
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/potw1831a/",
+"ids": [
+"NGC 3199"
+],
+"r": 10.0
+},
+{
+"name": "ngc4676",
+"file": "stellarium/n4676.png",
+"corners": [
+[
+191.5993,
+30.6891
+],
+[
+191.5033,
+30.6891
+],
+[
+191.5033,
+30.7717
+],
+[
+191.5993,
+30.7717
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/mice.shtml",
+"ids": [
+"NGC 4676"
+],
+"r": 1.5
+},
+{
+"name": "ngc6188",
+"file": "stellarium/n6188.png",
+"corners": [
+[
+250.75916,
+-49.14282
+],
+[
+248.32182,
+-49.1602
+],
+[
+248.33139,
+-47.56678
+],
+[
+250.69369,
+-47.54998
+]
+],
+"by": "Ivan Bok",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:The_Rim_Nebula.jpg",
+"ids": [
+"NGC 6188"
+],
+"r": 26.3
+},
+{
+"name": "ngc6357",
+"file": "stellarium/n6357.png",
+"corners": [
+[
+262.5646,
+-35.1127
+],
+[
+260.3463,
+-35.1206
+],
+[
+260.3619,
+-33.3049
+],
+[
+262.5344,
+-33.3015
+]
+],
+"by": "Dylan O'Donnell",
+"edit": "",
+"lic": "Public domain",
+"url": "http://deography.com/ngc-6357-lobster-nebula/",
+"ids": [
+"NGC 6357"
+],
+"r": 30.0
+},
+{
+"name": "ngc7822",
+"file": "stellarium/n7822.png",
+"corners": [
+[
+4.72551,
+65.14163
+],
+[
+355.32274,
+65.35515
+],
+[
+355.08412,
+69.29242
+],
+[
+6.15093,
+69.04098
+]
+],
+"by": "Adam Block/Steward Observatory/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n7822astrograph.shtml",
+"ids": [
+"NGC 7822"
+],
+"r": 65.0
+},
+{
+"name": "ngc3561",
+"file": "stellarium/n3561.png",
+"corners": [
+[
+167.9014,
+28.5742
+],
+[
+167.5786,
+28.579
+],
+[
+167.5838,
+28.8625
+],
+[
+167.9073,
+28.8577
+]
+],
+"by": "Juan Lacruz",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC_3561_Arp_105_2024-12-30_J87.png",
+"ids": [
+"NGC 3561"
+],
+"r": 0.855
+},
+{
+"name": "virgo-cluster",
+"file": "stellarium/virgo_cluster.png",
+"corners": [
+[
+188.05988,
+12.16231
+],
+[
+185.96633,
+12.16168
+],
+[
+185.95789,
+14.20238
+],
+[
+188.06898,
+14.20301
+]
+],
+"by": "ESO/Digitized Sky Survey 2",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso0919c/",
+"ids": [
+"M86",
+"M87",
+"NGC 4402",
+"NGC 4425",
+"NGC 4407",
+"NGC 4440",
+"NGC 4476",
+"NGC 4458",
+"NGC 4387",
+"NGC 4468",
+"NGC 4431",
+"NGC 4479",
+"NGC 4486A"
+],
+"r": 3.7
+},
+{
+"name": "ngc3372",
+"file": "stellarium/etaCarinae.png",
+"corners": [
+[
+163.98295,
+-61.31869
+],
+[
+157.80745,
+-61.28258
+],
+[
+158.13859,
+-58.32539
+],
+[
+163.7887,
+-58.35842
+]
+],
+"by": "Harel Boren",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "http://www.pbase.com/boren/image/151851961/original",
+"ids": [
+"NGC 3372",
+"IC 2599",
+"NGC 3324"
+],
+"r": 60.0
+},
+{
+"name": "ngc2238",
+"file": "stellarium/n2244.png",
+"corners": [
+[
+99.0397,
+4.45878
+],
+[
+97.55217,
+3.93615
+],
+[
+97.0258,
+5.41918
+],
+[
+98.51624,
+5.94298
+]
+],
+"by": "Kees Scherer",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:2244_and_the_Rosette_Nebula.jpg",
+"ids": [
+"NGC 2238",
+"NGC 2237",
+"NGC 2246",
+"NGC 2239"
+],
+"r": 40.0
+},
+{
+"name": "eso356-004",
+"file": "stellarium/p10074.png",
+"corners": [
+[
+40.78099,
+-35.24112
+],
+[
+39.06612,
+-35.20471
+],
+[
+39.12419,
+-33.80748
+],
+[
+40.81055,
+-33.84329
+]
+],
+"by": "ESO/Digitized Sky Survey 2",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1007a/",
+"ids": [
+"ESO356-004",
+"NGC 1049"
+],
+"r": 6.44
+},
+{
+"name": "ngc3247",
+"file": "stellarium/rcw49.png",
+"corners": [
+[
+156.5679,
+-58.03827
+],
+[
+155.53966,
+-58.03823
+],
+[
+155.54748,
+-57.49394
+],
+[
+156.56034,
+-57.49398
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "http://www.eso.org/public/outreach/press-rel/pr-2008/phot-37-08.html",
+"ids": [
+"NGC 3247"
+],
+"r": 8.98
+},
+{
+"name": "eso351-030",
+"file": "stellarium/p3589.png",
+"corners": [
+[
+15.5225,
+-34.1366
+],
+[
+14.5065,
+-34.1569
+],
+[
+14.4878,
+-33.3172
+],
+[
+15.4939,
+-33.2975
+]
+],
+"by": "ESA/Hubble, Digitized Sky Survey 2",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.spacetelescope.org/images/heic1719c/",
+"ids": [
+"ESO351-030"
+],
+"r": 7.63
+},
+{
+"name": "ngc2183",
+"file": "stellarium/n2170.png",
+"corners": [
+[
+93.39551,
+-6.19165
+],
+[
+91.93873,
+-7.1227
+],
+[
+91.00554,
+-5.67386
+],
+[
+92.46008,
+-4.74525
+]
+],
+"by": "Rogelio Bernal Andreo",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC_2170_widefield.jpg",
+"ids": [
+"NGC 2183",
+"NGC 2182",
+"NGC 2185"
+],
+"r": 28.4
+},
+{
+"name": "fornax-cluster",
+"file": "stellarium/fornax_cluster.png",
+"corners": [
+[
+55.7069,
+-36.37613
+],
+[
+53.1059,
+-36.37602
+],
+[
+53.13939,
+-34.28197
+],
+[
+55.67388,
+-34.28207
+]
+],
+"by": "ESO/Digitized Sky Survey 2",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "http://www.eso.org/public/images/eso0949m/",
+"ids": [
+"NGC 1399",
+"NGC 1404",
+"NGC 1380",
+"NGC 1386",
+"NGC 1387",
+"NGC 1374",
+"NGC 1380A",
+"NGC 1379",
+"IC 335",
+"NGC 1389",
+"NGC 1381",
+"NGC 1375",
+"NGC 1382"
+],
+"r": 4.25
+},
+{
+"name": "ngc4214",
+"file": "stellarium/n4228.png",
+"corners": [
+[
+183.9987,
+36.2493
+],
+[
+183.8113,
+36.2493
+],
+[
+183.8113,
+36.4003
+],
+[
+183.9987,
+36.4003
+]
+],
+"by": "Ole Nielsen",
+"edit": "",
+"lic": "CC BY-SA 2.5",
+"url": "https://commons.wikimedia.org/wiki/File:NGC4214.jpg",
+"ids": [
+"NGC 4214"
+],
+"r": 3.4
+},
+{
+"name": "ngc3184",
+"file": "stellarium/n3180.png",
+"corners": [
+[
+154.6831,
+41.3388
+],
+[
+154.4519,
+41.3388
+],
+[
+154.4519,
+41.5122
+],
+[
+154.6831,
+41.5122
+]
+],
+"by": "Wang Lingyi",
+"edit": "",
+"lic": "Public domain",
+"url": "",
+"ids": [
+"NGC 3184"
+],
+"r": 3.7
+},
+{
+"name": "ugc05470",
+"file": "stellarium/u5470.png",
+"corners": [
+[
+152.2703,
+12.1582
+],
+[
+151.9649,
+12.1582
+],
+[
+151.9646,
+12.4566
+],
+[
+152.2696,
+12.4566
+]
+],
+"by": "Friendlystar",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "https://ko.wikipedia.org/wiki/%ED%8C%8C%EC%9D%BC:Leo_I_Dwarf_Galaxy.jpg",
+"ids": [
+"UGC05470"
+],
+"r": 5.88
+},
+{
+"name": "ngc5907",
+"file": "stellarium/n5906.png",
+"corners": [
+[
+229.3669,
+56.1096
+],
+[
+228.5601,
+56.1136
+],
+[
+228.5601,
+56.5626
+],
+[
+229.3749,
+56.5601
+]
+],
+"by": "Palomar Observatory",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.cosmotography.com/images/small_ring_ngc5907.html",
+"ids": [
+"NGC 5907"
+],
+"r": 5.65
+},
+{
+"name": "ugc04305",
+"file": "stellarium/u4305.png",
+"corners": [
+[
+124.99,
+70.6544
+],
+[
+124.5799,
+70.6608
+],
+[
+124.5979,
+70.7966
+],
+[
+125.0108,
+70.7902
+]
+],
+"by": "Juan Lacruz",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "http://www.caelumobservatory.com/gallery/integral.shtml",
+"ids": [
+"UGC04305"
+],
+"r": 3.97
+},
+{
+"name": "pgc000143",
+"file": "stellarium/p143.png",
+"corners": [
+[
+0.6467,
+-15.5907
+],
+[
+0.3564,
+-15.5891
+],
+[
+0.3583,
+-15.3094
+],
+[
+0.6482,
+-15.3111
+]
+],
+"by": "Starhopper",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:WLM-DDO221-starhopper.jpg",
+"ids": [
+"PGC000143"
+],
+"r": 5.24
+},
+{
+"name": "hydra-cluster",
+"file": "stellarium/hydra_cluster.png",
+"corners": [
+[
+159.72637,
+-27.49651
+],
+[
+158.94901,
+-27.81334
+],
+[
+158.59507,
+-27.1247
+],
+[
+159.36864,
+-26.80982
+]
+],
+"by": "NASA, ESA, Digitized Sky Survey 2",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.spacetelescope.org/images/heic1208b/",
+"ids": [
+"NGC 3312",
+"NGC 3311",
+"IC 2597",
+"NGC 3309",
+"NGC 3308",
+"NGC 3305"
+],
+"r": 1.66
+},
+{
+"name": "coma-cluster",
+"file": "stellarium/coma_cluster.png",
+"corners": [
+[
+195.51047,
+27.40623
+],
+[
+194.27298,
+27.41128
+],
+[
+194.27267,
+28.51012
+],
+[
+195.52282,
+28.50503
+]
+],
+"by": "Bart Delsaert",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "https://delsaert.com/",
+"ids": [
+"NGC 4839",
+"NGC 4889",
+"NGC 4874",
+"NGC 4921",
+"NGC 4911"
+],
+"r": 1.35
+},
+{
+"name": "ugc05373",
+"file": "stellarium/u5373.png",
+"corners": [
+[
+150.1027,
+5.2237
+],
+[
+149.8931,
+5.224
+],
+[
+149.893,
+5.4329
+],
+[
+150.1028,
+5.4331
+]
+],
+"by": "KPNO/NOIRLab/NSF/AURA",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noirlab2115a/",
+"ids": [
+"UGC05373"
+],
+"r": 2.45
+},
+{
+"name": "perseus-cluster",
+"file": "stellarium/perseus_cluster.png",
+"corners": [
+[
+50.0754,
+41.2061
+],
+[
+49.1484,
+41.2058
+],
+[
+49.1423,
+41.9028
+],
+[
+50.0792,
+41.9045
+]
+],
+"by": "Sun Gang",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "",
+"ids": [
+"NGC 1272",
+"NGC 1275",
+"NGC 1265",
+"NGC 1278",
+"NGC 1267"
+],
+"r": 1.27
+},
+{
+"name": "ngc3690b",
+"file": "stellarium/n3690h.png",
+"corners": [
+[
+172.1917,
+58.5431
+],
+[
+172.0875,
+58.5367
+],
+[
+172.075,
+58.5903
+],
+[
+172.1792,
+58.5964
+]
+],
+"by": "NASA, ESA, the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration, and A. Evans (University of Virginia, Charlottesville/NRAO/Stony Brook University)",
+"edit": "",
+"lic": "Public domain",
+"url": "http://hubblesite.org/newscenter/archive/releases/2008/16/image/bs/",
+"ids": [
+"NGC 3690B",
+"NGC 3690A"
+],
+"r": 1.2
+},
+{
+"name": "pgc029653",
+"file": "stellarium/p29653.png",
+"corners": [
+[
+152.8584,
+-4.8076
+],
+[
+152.6376,
+-4.8076
+],
+[
+152.6376,
+-4.5876
+],
+[
+152.8584,
+-4.5876
+]
+],
+"by": "Lowell Observatory",
+"edit": "",
+"lic": "Public domain",
+"url": "http://www2.lowell.edu/users/massey/lgsurvey/SexA.jpg",
+"ids": [
+"PGC029653"
+],
+"r": 2.62
+},
+{
+"name": "leo-cluster",
+"file": "stellarium/leo_cluster.png",
+"corners": [
+[
+176.56715,
+19.33316
+],
+[
+175.32945,
+19.3402
+],
+[
+175.3311,
+20.50832
+],
+[
+176.57797,
+20.50124
+]
+],
+"by": "Bart Delsaert",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "https://delsaert.com/",
+"ids": [
+"NGC 3842",
+"NGC 3861",
+"NGC 3816",
+"NGC 3821",
+"NGC 3873"
+],
+"r": 1.07
+},
+{
+"name": "hcg092",
+"file": "stellarium/n7318.png",
+"corners": [
+[
+339.0984,
+33.8902
+],
+[
+338.9077,
+33.8913
+],
+[
+338.9085,
+34.0498
+],
+[
+339.0996,
+34.0489
+]
+],
+"by": "Juan Lacruz",
+"edit": "Sun Shuwei",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:NGC7320_Quinteto_de_Stephan.png",
+"ids": [
+"HCG092",
+"NGC 7320"
+],
+"r": 2.2
+},
+{
+"name": "pleiades",
+"file": "stellarium/pleiades.png",
+"corners": [
+[
+57.80978,
+23.92945
+],
+[
+56.46233,
+23.06449
+],
+[
+55.50706,
+24.29411
+],
+[
+56.86106,
+25.16743
+]
+],
+"by": "HG731GZ",
+"edit": "",
+"lic": "CC BY 3.0",
+"url": "",
+"ids": [
+"NGC 1432",
+"NGC 1435",
+"IC 349"
+],
+"r": 30.0
+},
+{
+"name": "ngc6727",
+"file": "stellarium/n6726.png",
+"corners": [
+[
+286.49231,
+-37.76834
+],
+[
+284.78099,
+-37.80614
+],
+[
+284.74857,
+-36.45323
+],
+[
+286.42961,
+-36.41609
+]
+],
+"by": "Manuel Peitsch",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://manuel-astro.ch/calendrier-2024/",
+"ids": [
+"NGC 6727",
+"NGC 6729",
+"IC 4812"
+],
+"r": 40.0
+},
+{
+"name": "c009",
+"file": "stellarium/sh2-155.png",
+"corners": [
+[
+344.95956,
+61.82586
+],
+[
+342.6177,
+62.12617
+],
+[
+343.23894,
+63.22975
+],
+[
+345.66181,
+62.91818
+]
+],
+"by": "Kees Scherer",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:SH2-155_The_Cave_Nebula.jpg",
+"ids": [
+"C009"
+],
+"r": 25.0
+},
+{
+"name": "hcg079",
+"file": "stellarium/n6027.png",
+"corners": [
+[
+239.824,
+20.7376
+],
+[
+239.7796,
+20.7376
+],
+[
+239.7796,
+20.7792
+],
+[
+239.824,
+20.7792
+]
+],
+"by": "NASA, ESA, the Hubble Heritage (STScI/AURA)-ESA/Hubble",
+"edit": "",
+"lic": "Public domain",
+"url": "https://www.spacetelescope.org/images/opo0222a/",
+"ids": [
+"HCG079"
+],
+"r": 1.25
+},
+{
+"name": "ngc3579",
+"file": "stellarium/n3603.png",
+"corners": [
+[
+169.5249,
+-61.7268
+],
+[
+167.3855,
+-61.7186
+],
+[
+167.4354,
+-60.7065
+],
+[
+169.5063,
+-60.7131
+]
+],
+"by": "ESO/La Silla Observatory",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "http://www.eso.org/public/news/eso1425/",
+"ids": [
+"NGC 3579"
+],
+"r": 16.7
+},
+{
+"name": "ngc5218",
+"file": "stellarium/n5216.png",
+"corners": [
+[
+203.1798,
+62.6684
+],
+[
+202.8202,
+62.6684
+],
+[
+202.8202,
+62.833
+],
+[
+203.1798,
+62.833
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/n5216.shtml",
+"ids": [
+"NGC 5218"
+],
+"r": 0.92
+},
+{
+"name": "ngc4169",
+"file": "stellarium/n4170.png",
+"corners": [
+[
+183.1665,
+29.1258
+],
+[
+183.0211,
+29.1256
+],
+[
+183.0205,
+29.2524
+],
+[
+183.1657,
+29.2527
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 3.0",
+"url": "http://www.caelumobservatory.com/gallery/box.shtml",
+"ids": [
+"NGC 4169"
+],
+"r": 0.82
+},
+{
+"name": "ngc541",
+"file": "stellarium/n547.png",
+"corners": [
+[
+21.6321,
+-1.7674
+],
+[
+21.0701,
+-1.7683
+],
+[
+21.0692,
+-1.2065
+],
+[
+21.6314,
+-1.2057
+]
+],
+"by": "Sloan Digital Sky Survey",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://live-sdss4org-dr14.pantheonsite.io/",
+"ids": [
+"NGC 541"
+],
+"r": 1.08
+},
+{
+"name": "ic4955",
+"file": "stellarium/ic4954.png",
+"corners": [
+[
+301.2984,
+29.1564
+],
+[
+301.1434,
+29.1321
+],
+[
+301.1154,
+29.2674
+],
+[
+301.2705,
+29.2917
+]
+],
+"by": "KPNO/NOIRLab/NSF/AURA/Adam Block",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noao-ic4955block",
+"ids": [
+"IC 4955"
+],
+"r": 2.27
+},
+{
+"name": "ngc3808b",
+"file": "stellarium/n3808.png",
+"corners": [
+[
+175.2114,
+22.4161
+],
+[
+175.1646,
+22.4161
+],
+[
+175.1646,
+22.4593
+],
+[
+175.2114,
+22.4593
+]
+],
+"by": "ESA/Hubble & NASA",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.spacetelescope.org/images/potw1742a/",
+"ids": [
+"NGC 3808B"
+],
+"r": 0.375
+},
+{
+"name": "ngc3788",
+"file": "stellarium/n3786.png",
+"corners": [
+[
+174.9908,
+31.8615
+],
+[
+174.855,
+31.8685
+],
+[
+174.8633,
+31.9838
+],
+[
+174.9992,
+31.9767
+]
+],
+"by": "Rudy Kokich",
+"edit": "Sun Shuwei",
+"lic": "Public domain",
+"url": "https://www.flickr.com/photos/140097441@N02/52082770884/in/dateposted/",
+"ids": [
+"NGC 3788"
+],
+"r": 1.0
+},
+{
+"name": "lmc",
+"file": [
+"stellarium/lmc_01.png",
+"stellarium/lmc_02.png",
+"stellarium/lmc_03.png",
+"stellarium/lmc_04.png",
+"stellarium/lmc_05.png",
+"stellarium/lmc_06.png",
+"stellarium/lmc_07.png",
+"stellarium/lmc_08.png",
+"stellarium/lmc_09.png",
+"stellarium/lmc_10.png",
+"stellarium/lmc_11.png",
+"stellarium/lmc_12.png",
+"stellarium/lmc_13.png",
+"stellarium/lmc_14.png",
+"stellarium/lmc_15.png",
+"stellarium/lmc_16.png"
+],
+"corners": [
+[
+[
+90.3108,
+-66.5911
+],
+[
+85.4304,
+-66.8003
+],
+[
+85.084,
+-64.862
+],
+[
+89.5863,
+-64.6724
+]
+],
+[
+[
+85.4304,
+-66.8003
+],
+[
+80.4658,
+-66.8653
+],
+[
+80.5133,
+-64.9226
+],
+[
+85.084,
+-64.862
+]
+],
+[
+[
+80.4658,
+-66.8653
+],
+[
+75.5179,
+-66.7781
+],
+[
+75.9444,
+-64.8535
+],
+[
+80.5133,
+-64.9226
+]
+],
+[
+[
+75.5179,
+-66.7781
+],
+[
+70.6638,
+-66.5498
+],
+[
+71.4461,
+-64.6521
+],
+[
+75.9444,
+-64.8535
+]
+],
+[
+[
+91.1508,
+-68.5182
+],
+[
+85.85,
+-68.755
+],
+[
+85.4304,
+-66.8003
+],
+[
+90.3108,
+-66.5911
+]
+],
+[
+[
+85.85,
+-68.755
+],
+[
+80.4472,
+-68.8222
+],
+[
+80.4658,
+-66.8653
+],
+[
+85.4304,
+-66.8003
+]
+],
+[
+[
+80.4472,
+-68.8222
+],
+[
+75.0327,
+-68.7305
+],
+[
+75.5179,
+-66.7781
+],
+[
+80.4658,
+-66.8653
+]
+],
+[
+[
+75.0327,
+-68.7305
+],
+[
+69.77,
+-68.4657
+],
+[
+70.6638,
+-66.5498
+],
+[
+75.5179,
+-66.7781
+]
+],
+[
+[
+92.147,
+-70.4457
+],
+[
+86.3406,
+-70.7114
+],
+[
+85.85,
+-68.755
+],
+[
+91.1508,
+-68.5182
+]
+],
+[
+[
+86.3406,
+-70.7114
+],
+[
+80.3991,
+-70.7895
+],
+[
+80.4472,
+-68.8222
+],
+[
+85.85,
+-68.755
+]
+],
+[
+[
+80.3991,
+-70.7895
+],
+[
+74.4587,
+-70.676
+],
+[
+75.0327,
+-68.7305
+],
+[
+80.4472,
+-68.8222
+]
+],
+[
+[
+74.4587,
+-70.676
+],
+[
+68.6989,
+-70.3779
+],
+[
+69.77,
+-68.4657
+],
+[
+75.0327,
+-68.7305
+]
+],
+[
+[
+93.3387,
+-72.3583
+],
+[
+86.9204,
+-72.6585
+],
+[
+86.3406,
+-70.7114
+],
+[
+92.147,
+-70.4457
+]
+],
+[
+[
+86.9204,
+-72.6585
+],
+[
+80.3394,
+-72.7545
+],
+[
+80.3991,
+-70.7895
+],
+[
+86.3406,
+-70.7114
+]
+],
+[
+[
+80.3394,
+-72.7545
+],
+[
+73.7798,
+-72.6213
+],
+[
+74.4587,
+-70.676
+],
+[
+80.3991,
+-70.7895
+]
+],
+[
+[
+73.7798,
+-72.6213
+],
+[
+67.4307,
+-72.2808
+],
+[
+68.6989,
+-70.3779
+],
+[
+74.4587,
+-70.676
+]
+]
+],
+"by": "ESO/R. Gendler",
+"edit": "Sun Shuwei",
+"lic": "CC BY 4.0",
+"url": "",
+"ids": [
+"ESO056-115",
+"NGC 2070",
+"NGC 2074",
+"NGC 1955",
+"NGC 2014",
+"NGC 1763",
+"NGC 1858",
+"NGC 2069",
+"NGC 2122",
+"NGC 1948",
+"NGC 2103",
+"NGC 1783",
+"IC 2128",
+"NGC 1945",
+"NGC 2052"
+],
+"r": 300
+},
+{
+"name": "smc",
+"file": "stellarium/smc-ha.png",
+"corners": [
+[
+19.5555,
+-72.3864
+],
+[
+13.7721,
+-74.3258
+],
+[
+7.6161,
+-72.4873
+],
+[
+13.4414,
+-70.729
+]
+],
+"by": "Dylan O'Donnell",
+"edit": "",
+"lic": "Public domain",
+"url": "http://deography.com/small-magellanic-cloud-in-hargb/",
+"ids": [
+"NGC 292",
+"NGC 419",
+"NGC 416",
+"NGC 261"
+],
+"r": 75
+},
+{
+"name": "m15",
+"file": "ps1/m15.png",
+"sky": [
+322.493,
+12.167,
+9.84,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"M15"
+],
+"r": 6.15
+},
+{
+"name": "m27",
+"file": "ps1/m27.png",
+"sky": [
+299.9,
+22.717,
+9.2,
+"nebula"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"M27"
+],
+"r": 4.0
+},
+{
+"name": "m32",
+"file": "ps1/m32.png",
+"sky": [
+10.675,
+40.867,
+7.22,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"M32"
+],
+"r": 3.8
+},
+{
+"name": "m57",
+"file": "ps1/m57.png",
+"sky": [
+283.4,
+33.033,
+1.61,
+"nebula"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"M57"
+],
+"r": 1.0
+},
+{
+"name": "m58",
+"file": "ps1/m58.png",
+"sky": [
+189.425,
+11.817,
+5.13,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"M58"
+],
+"r": 2.7
+},
+{
+"name": "m63",
+"file": "ps1/m63.png",
+"sky": [
+198.95,
+42.033,
+11.4,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"M63"
+],
+"r": 6.0
+},
+{
+"name": "m76",
+"file": "ps1/m76.png",
+"sky": [
+25.582,
+51.575,
+3.105,
+"nebula"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"M76"
+],
+"r": 1.9
+},
+{
+"name": "m79",
+"file": "ps1/m79.png",
+"sky": [
+81.044,
+-24.524,
+7.41,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"M79"
+],
+"r": 3.9
+},
+{
+"name": "m82",
+"file": "ps1/m82.png",
+"sky": [
+148.97,
+69.679,
+10.45,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"M82"
+],
+"r": 5.5
+},
+{
+"name": "m84",
+"file": "ps1/m84.png",
+"sky": [
+186.266,
+12.887,
+4.75,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"M84"
+],
+"r": 2.5
+},
+{
+"name": "m85",
+"file": "ps1/m85.png",
+"sky": [
+186.35,
+18.192,
+6.745,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"M85"
+],
+"r": 3.55
+},
+{
+"name": "m96",
+"file": "ps1/m96.png",
+"sky": [
+161.691,
+11.82,
+6.745,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"M96"
+],
+"r": 3.55
+},
+{
+"name": "m97",
+"file": "ps1/m97.png",
+"sky": [
+168.7,
+55.017,
+3.91,
+"nebula"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"M97"
+],
+"r": 2
+},
+{
+"name": "m101",
+"file": "ps1/m101.png",
+"sky": [
+210.8,
+54.35,
+25.65,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"M101"
+],
+"r": 13.5
+},
+{
+"name": "m105",
+"file": "ps1/m105.png",
+"sky": [
+161.957,
+12.582,
+4.275,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"M105"
+],
+"r": 2.25
+},
+{
+"name": "m106",
+"file": "ps1/m106.png",
+"sky": [
+184.74,
+47.304,
+17.1,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"M106",
+"NGC 4248"
+],
+"r": 9.0
+},
+{
+"name": "ngc6235",
+"file": "ps1/ngc6235.png",
+"sky": [
+253.3557,
+-22.1774,
+3.36,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 6235"
+],
+"r": 2.1
+},
+{
+"name": "ngc6284",
+"file": "ps1/ngc6284.png",
+"sky": [
+256.1198,
+-24.7643,
+5.28,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 6284"
+],
+"r": 3.3
+},
+{
+"name": "ngc246",
+"file": "ps1/ngc246.png",
+"sky": [
+11.764,
+-11.8719,
+4.692,
+"nebula"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 246"
+],
+"r": 2.04
+},
+{
+"name": "ngc2403",
+"file": "ps1/ngc2403.png",
+"sky": [
+114.2142,
+65.6026,
+18.952,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 2403"
+],
+"r": 9.97
+},
+{
+"name": "ngc247",
+"file": "ps1/ngc247.png",
+"sky": [
+11.7856,
+-20.7604,
+18.696,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 247"
+],
+"r": 9.84
+},
+{
+"name": "ngc6946",
+"file": "ps1/ngc6946.png",
+"sky": [
+308.718,
+60.1539,
+10.83,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 6946"
+],
+"r": 5.7
+},
+{
+"name": "ngc3521",
+"file": "ps1/ngc3521.png",
+"sky": [
+166.4524,
+-0.0359,
+7.904,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3521"
+],
+"r": 4.16
+},
+{
+"name": "ic127",
+"file": "ps1/ic127.png",
+"sky": [
+22.4484,
+-6.9801,
+1.605,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"IC 127"
+],
+"r": 0.845
+},
+{
+"name": "ngc4631",
+"file": "ps1/ngc4631.png",
+"sky": [
+190.5334,
+32.5415,
+13.727,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4631",
+"NGC 4627"
+],
+"r": 7.22
+},
+{
+"name": "ngc4449",
+"file": "ps1/ngc4449.png",
+"sky": [
+187.0462,
+44.0936,
+4.427,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4449"
+],
+"r": 2.33
+},
+{
+"name": "ngc4365",
+"file": "ps1/ngc4365.png",
+"sky": [
+186.1178,
+7.3177,
+4.864,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4365"
+],
+"r": 2.56
+},
+{
+"name": "ngc7331",
+"file": "ps1/ngc7331.png",
+"sky": [
+339.2667,
+34.4155,
+8.806,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 7331"
+],
+"r": 4.63
+},
+{
+"name": "ngc4526",
+"file": "ps1/ngc4526.png",
+"sky": [
+188.5129,
+7.6995,
+9.158,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4526"
+],
+"r": 4.82
+},
+{
+"name": "ngc3923",
+"file": "ps1/ngc3923.png",
+"sky": [
+177.757,
+-28.806,
+6.545,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3923"
+],
+"r": 3.44
+},
+{
+"name": "ngc1395",
+"file": "ps1/ngc1395.png",
+"sky": [
+54.624,
+-23.0275,
+4.474,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 1395"
+],
+"r": 2.35
+},
+{
+"name": "ngc1407",
+"file": "ps1/ngc1407.png",
+"sky": [
+55.0494,
+-18.5801,
+5.444,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 1407"
+],
+"r": 2.87
+},
+{
+"name": "ngc3585",
+"file": "ps1/ngc3585.png",
+"sky": [
+168.3212,
+-26.7548,
+6.279,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3585"
+],
+"r": 3.31
+},
+{
+"name": "ngc4125",
+"file": "ps1/ngc4125.png",
+"sky": [
+182.0251,
+65.1741,
+5.577,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4125",
+"NGC 4121"
+],
+"r": 2.94
+},
+{
+"name": "ngc4494",
+"file": "ps1/ngc4494.png",
+"sky": [
+187.8504,
+25.7752,
+4.132,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4494"
+],
+"r": 2.17
+},
+{
+"name": "ngc2768",
+"file": "ps1/ngc2768.png",
+"sky": [
+137.9062,
+60.0372,
+5.358,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 2768"
+],
+"r": 2.82
+},
+{
+"name": "ngc4535",
+"file": "ps1/ngc4535.png",
+"sky": [
+188.5846,
+8.1978,
+7.742,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4535"
+],
+"r": 4.08
+},
+{
+"name": "ngc4559",
+"file": "ps1/ngc4559.png",
+"sky": [
+188.9902,
+27.96,
+10.041,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4559"
+],
+"r": 5.29
+},
+{
+"name": "ngc3384",
+"file": "ps1/ngc3384.png",
+"sky": [
+162.0704,
+12.6293,
+4.978,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3384"
+],
+"r": 2.62
+},
+{
+"name": "ngc3344",
+"file": "ps1/ngc3344.png",
+"sky": [
+160.8798,
+24.9222,
+6.365,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3344"
+],
+"r": 3.35
+},
+{
+"name": "ngc4636",
+"file": "ps1/ngc4636.png",
+"sky": [
+190.7076,
+2.6878,
+6.032,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4636"
+],
+"r": 3.17
+},
+{
+"name": "ngc3607",
+"file": "ps1/ngc3607.png",
+"sky": [
+169.2277,
+18.0518,
+4.361,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3607",
+"NGC 3605"
+],
+"r": 2.29
+},
+{
+"name": "ngc7507",
+"file": "ps1/ngc7507.png",
+"sky": [
+348.0316,
+-28.5396,
+3.163,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 7507"
+],
+"r": 1.67
+},
+{
+"name": "ngc2841",
+"file": "ps1/ngc2841.png",
+"sky": [
+140.511,
+50.9765,
+6.555,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 2841"
+],
+"r": 3.45
+},
+{
+"name": "ngc5068",
+"file": "ps1/ngc5068.png",
+"sky": [
+199.7284,
+-21.0391,
+7.106,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 5068"
+],
+"r": 3.74
+},
+{
+"name": "ngc3675",
+"file": "ps1/ngc3675.png",
+"sky": [
+171.5357,
+43.5859,
+5.605,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3675"
+],
+"r": 2.95
+},
+{
+"name": "ngc4473",
+"file": "ps1/ngc4473.png",
+"sky": [
+187.4536,
+13.4294,
+4.056,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4473"
+],
+"r": 2.13
+},
+{
+"name": "ngc5322",
+"file": "ps1/ngc5322.png",
+"sky": [
+207.3136,
+60.1905,
+5.339,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 5322"
+],
+"r": 2.81
+},
+{
+"name": "ngc676",
+"file": "ps1/ngc676.png",
+"sky": [
+27.2388,
+5.9075,
+2.612,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 676"
+],
+"r": 1.38
+},
+{
+"name": "ngc2976",
+"file": "ps1/ngc2976.png",
+"sky": [
+146.8144,
+67.9164,
+5.481,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 2976"
+],
+"r": 2.88
+},
+{
+"name": "ngc4293",
+"file": "ps1/ngc4293.png",
+"sky": [
+185.3037,
+18.3824,
+5.928,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4293"
+],
+"r": 3.12
+},
+{
+"name": "ngc4762",
+"file": "ps1/ngc4762.png",
+"sky": [
+193.2335,
+11.2308,
+7.847,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4762"
+],
+"r": 4.13
+},
+{
+"name": "ngc4414",
+"file": "ps1/ngc4414.png",
+"sky": [
+186.6129,
+31.2235,
+1.852,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4414"
+],
+"r": 0.975
+},
+{
+"name": "ngc4278",
+"file": "ps1/ngc4278.png",
+"sky": [
+185.0284,
+29.2807,
+2.745,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4278"
+],
+"r": 1.45
+},
+{
+"name": "ngc5363",
+"file": "ps1/ngc5363.png",
+"sky": [
+209.03,
+5.2548,
+3.961,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 5363"
+],
+"r": 2.08
+},
+{
+"name": "ngc3489",
+"file": "ps1/ngc3489.png",
+"sky": [
+165.0774,
+13.9012,
+3.268,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3489"
+],
+"r": 1.72
+},
+{
+"name": "ic356",
+"file": "ps1/ic356.png",
+"sky": [
+61.9455,
+69.8124,
+3.819,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"IC 356"
+],
+"r": 2.01
+},
+{
+"name": "ngc4459",
+"file": "ps1/ngc4459.png",
+"sky": [
+187.25,
+13.9784,
+3.961,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4459"
+],
+"r": 2.08
+},
+{
+"name": "ngc4605",
+"file": "ps1/ngc4605.png",
+"sky": [
+189.9974,
+61.6092,
+5.577,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4605"
+],
+"r": 2.94
+},
+{
+"name": "ngc3377",
+"file": "ps1/ngc3377.png",
+"sky": [
+161.9264,
+13.9859,
+3.676,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3377"
+],
+"r": 1.94
+},
+{
+"name": "ngc4477",
+"file": "ps1/ngc4477.png",
+"sky": [
+187.5092,
+13.6366,
+3.515,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4477"
+],
+"r": 1.85
+},
+{
+"name": "ngc5061",
+"file": "ps1/ngc5061.png",
+"sky": [
+199.5211,
+-26.8372,
+3.562,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 5061"
+],
+"r": 1.88
+},
+{
+"name": "ngc584",
+"file": "ps1/ngc584.png",
+"sky": [
+22.8365,
+-6.8681,
+3.591,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 584"
+],
+"r": 1.89
+},
+{
+"name": "ngc1332",
+"file": "ps1/ngc1332.png",
+"sky": [
+51.5719,
+-21.3352,
+5.044,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 1332"
+],
+"r": 2.65
+},
+{
+"name": "ngc3938",
+"file": "ps1/ngc3938.png",
+"sky": [
+178.206,
+44.1207,
+3.372,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3938"
+],
+"r": 1.77
+},
+{
+"name": "ngc3941",
+"file": "ps1/ngc3941.png",
+"sky": [
+178.2307,
+36.9863,
+3.334,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3941"
+],
+"r": 1.75
+},
+{
+"name": "ngc3198",
+"file": "ps1/ngc3198.png",
+"sky": [
+154.979,
+45.5496,
+6.137,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3198"
+],
+"r": 3.23
+},
+{
+"name": "ngc2655",
+"file": "ps1/ngc2655.png",
+"sky": [
+133.9072,
+78.2231,
+3.733,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 2655"
+],
+"r": 1.97
+},
+{
+"name": "ngc5247",
+"file": "ps1/ngc5247.png",
+"sky": [
+204.5127,
+-17.884,
+5.054,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 5247"
+],
+"r": 2.66
+},
+{
+"name": "ngc3631",
+"file": "ps1/ngc3631.png",
+"sky": [
+170.262,
+53.1696,
+3.534,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3631"
+],
+"r": 1.86
+},
+{
+"name": "ngc4274",
+"file": "ps1/ngc4274.png",
+"sky": [
+184.9608,
+29.6145,
+3.448,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4274"
+],
+"r": 1.81
+},
+{
+"name": "ngc4596",
+"file": "ps1/ngc4596.png",
+"sky": [
+189.9831,
+10.1761,
+3.733,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4596"
+],
+"r": 1.97
+},
+{
+"name": "ngc5101",
+"file": "ps1/ngc5101.png",
+"sky": [
+200.4427,
+-27.4305,
+5.605,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 5101"
+],
+"r": 2.95
+},
+{
+"name": "ngc7217",
+"file": "ps1/ngc7217.png",
+"sky": [
+331.9683,
+31.3593,
+4.294,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 7217"
+],
+"r": 2.26
+},
+{
+"name": "ngc4536",
+"file": "ps1/ngc4536.png",
+"sky": [
+188.6127,
+2.1881,
+6.726,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4536"
+],
+"r": 3.54
+},
+{
+"name": "ngc4754",
+"file": "ps1/ngc4754.png",
+"sky": [
+193.0729,
+11.3139,
+3.952,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4754"
+],
+"r": 2.08
+},
+{
+"name": "ngc4654",
+"file": "ps1/ngc4654.png",
+"sky": [
+190.9857,
+13.1267,
+4.484,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4654"
+],
+"r": 2.36
+},
+{
+"name": "ngc5084",
+"file": "ps1/ngc5084.png",
+"sky": [
+200.0705,
+-21.8276,
+9.433,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 5084"
+],
+"r": 4.96
+},
+{
+"name": "ngc2985",
+"file": "ps1/ngc2985.png",
+"sky": [
+147.5926,
+72.2786,
+3.429,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 2985"
+],
+"r": 1.8
+},
+{
+"name": "ngc4030",
+"file": "ps1/ngc4030.png",
+"sky": [
+180.0985,
+-1.1001,
+3.591,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4030"
+],
+"r": 1.89
+},
+{
+"name": "ngc1300",
+"file": "ps1/ngc1300.png",
+"sky": [
+49.9212,
+-19.4114,
+5.662,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 1300"
+],
+"r": 2.98
+},
+{
+"name": "ngc5364",
+"file": "ps1/ngc5364.png",
+"sky": [
+209.05,
+5.0145,
+3.61,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 5364"
+],
+"r": 1.9
+},
+{
+"name": "ngc2146",
+"file": "ps1/ngc2146.png",
+"sky": [
+94.6571,
+78.357,
+5.044,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 2146"
+],
+"r": 2.65
+},
+{
+"name": "ngc5813",
+"file": "ps1/ngc5813.png",
+"sky": [
+225.2968,
+1.702,
+3.923,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 5813"
+],
+"r": 2.06
+},
+{
+"name": "ngc404",
+"file": "ps1/ngc404.png",
+"sky": [
+17.3626,
+35.7181,
+3.23,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 404"
+],
+"r": 1.7
+},
+{
+"name": "ngc3359",
+"file": "ps1/ngc3359.png",
+"sky": [
+161.6536,
+63.2242,
+3.867,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3359"
+],
+"r": 2.04
+},
+{
+"name": "ngc5746",
+"file": "ps1/ngc5746.png",
+"sky": [
+221.233,
+1.955,
+6.878,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 5746"
+],
+"r": 3.62
+},
+{
+"name": "ngc2217",
+"file": "ps1/ngc2217.png",
+"sky": [
+95.4157,
+-27.2338,
+4.398,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 2217"
+],
+"r": 2.31
+},
+{
+"name": "ngc4314",
+"file": "ps1/ngc4314.png",
+"sky": [
+185.6326,
+29.8959,
+3.515,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4314"
+],
+"r": 1.85
+},
+{
+"name": "ngc4457",
+"file": "ps1/ngc4457.png",
+"sky": [
+187.2459,
+3.5706,
+2.651,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4457"
+],
+"r": 1.4
+},
+{
+"name": "ngc4546",
+"file": "ps1/ngc4546.png",
+"sky": [
+188.873,
+-3.7932,
+3.002,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4546"
+],
+"r": 1.58
+},
+{
+"name": "ngc4958",
+"file": "ps1/ngc4958.png",
+"sky": [
+196.4537,
+-8.0203,
+4.55,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4958"
+],
+"r": 2.4
+},
+{
+"name": "ngc1084",
+"file": "ps1/ngc1084.png",
+"sky": [
+41.4996,
+-7.5785,
+3.23,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 1084"
+],
+"r": 1.7
+},
+{
+"name": "ngc4088",
+"file": "ps1/ngc4088.png",
+"sky": [
+181.3925,
+50.539,
+6.659,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4088"
+],
+"r": 3.5
+},
+{
+"name": "ngc4442",
+"file": "ps1/ngc4442.png",
+"sky": [
+187.0162,
+9.8037,
+4.104,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4442"
+],
+"r": 2.16
+},
+{
+"name": "ngc3166",
+"file": "ps1/ngc3166.png",
+"sky": [
+153.44,
+3.4247,
+4.275,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3166"
+],
+"r": 2.25
+},
+{
+"name": "ngc4856",
+"file": "ps1/ngc4856.png",
+"sky": [
+194.8386,
+-15.0422,
+4.037,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4856"
+],
+"r": 2.12
+},
+{
+"name": "ngc1302",
+"file": "ps1/ngc1302.png",
+"sky": [
+49.9632,
+-26.0604,
+4.056,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 1302"
+],
+"r": 2.13
+},
+{
+"name": "ngc3608",
+"file": "ps1/ngc3608.png",
+"sky": [
+169.2456,
+18.1487,
+3.021,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3608"
+],
+"r": 1.59
+},
+{
+"name": "ngc3893",
+"file": "ps1/ngc3893.png",
+"sky": [
+177.19,
+48.695,
+5,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3893",
+"NGC 3896"
+],
+"r": 1.34
+},
+{
+"name": "ngc6384",
+"file": "ps1/ngc6384.png",
+"sky": [
+263.1013,
+7.0603,
+2.328,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 6384"
+],
+"r": 1.23
+},
+{
+"name": "ngc2835",
+"file": "ps1/ngc2835.png",
+"sky": [
+139.4705,
+-22.3547,
+6.108,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 2835"
+],
+"r": 3.21
+},
+{
+"name": "ngc2986",
+"file": "ps1/ngc2986.png",
+"sky": [
+146.0668,
+-21.278,
+4.569,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 2986"
+],
+"r": 2.4
+},
+{
+"name": "ngc5078",
+"file": "ps1/ngc5078.png",
+"sky": [
+199.9583,
+-27.4104,
+2.432,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 5078"
+],
+"r": 1.28
+},
+{
+"name": "ngc7727",
+"file": "ps1/ngc7727.png",
+"sky": [
+354.9738,
+-12.2928,
+3.429,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 7727"
+],
+"r": 1.8
+},
+{
+"name": "ngc3962",
+"file": "ps1/ngc3962.png",
+"sky": [
+178.6671,
+-13.975,
+3.961,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3962"
+],
+"r": 2.08
+},
+{
+"name": "ngc4643",
+"file": "ps1/ngc4643.png",
+"sky": [
+190.8339,
+1.9783,
+2.128,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4643"
+],
+"r": 1.12
+},
+{
+"name": "ngc4698",
+"file": "ps1/ngc4698.png",
+"sky": [
+192.0955,
+8.4874,
+3.619,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4698"
+],
+"r": 1.91
+},
+{
+"name": "ngc1367",
+"file": "ps1/ngc1367.png",
+"sky": [
+53.7556,
+-24.9332,
+4.636,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 1367"
+],
+"r": 2.44
+},
+{
+"name": "ngc2336",
+"file": "ps1/ngc2336.png",
+"sky": [
+111.7669,
+80.1781,
+4.759,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 2336"
+],
+"r": 2.5
+},
+{
+"name": "ngc5033",
+"file": "ps1/ngc5033.png",
+"sky": [
+198.3645,
+36.5939,
+9.348,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 5033"
+],
+"r": 4.92
+},
+{
+"name": "ngc3718",
+"file": "ps1/ngc3718.png",
+"sky": [
+173.1452,
+53.0679,
+4.465,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3718"
+],
+"r": 2.35
+},
+{
+"name": "ngc4038",
+"file": "ps1/ngc4038.png",
+"sky": [
+180.4709,
+-18.8676,
+5.149,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4038",
+"NGC 4039"
+],
+"r": 2.6
+},
+{
+"name": "ngc3079",
+"file": "ps1/ngc3079.png",
+"sky": [
+150.4908,
+55.6798,
+7.771,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3079"
+],
+"r": 4.09
+},
+{
+"name": "ngc4710",
+"file": "ps1/ngc4710.png",
+"sky": [
+192.4118,
+15.1654,
+4.17,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4710"
+],
+"r": 2.19
+},
+{
+"name": "ngc3898",
+"file": "ps1/ngc3898.png",
+"sky": [
+177.314,
+56.0844,
+3.296,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3898"
+],
+"r": 1.74
+},
+{
+"name": "ngc4589",
+"file": "ps1/ngc4589.png",
+"sky": [
+189.3541,
+74.1919,
+2.784,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4589"
+],
+"r": 1.47
+},
+{
+"name": "ngc3245",
+"file": "ps1/ngc3245.png",
+"sky": [
+156.8266,
+28.5074,
+3.429,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3245"
+],
+"r": 1.8
+},
+{
+"name": "ngc3810",
+"file": "ps1/ngc3810.png",
+"sky": [
+175.2448,
+11.4711,
+3.183,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3810"
+],
+"r": 1.68
+},
+{
+"name": "ngc3945",
+"file": "ps1/ngc3945.png",
+"sky": [
+178.3072,
+60.6756,
+5.272,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3945"
+],
+"r": 2.77
+},
+{
+"name": "ngc821",
+"file": "ps1/ngc821.png",
+"sky": [
+32.0881,
+10.9949,
+2.328,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 821"
+],
+"r": 1.23
+},
+{
+"name": "ngc3610",
+"file": "ps1/ngc3610.png",
+"sky": [
+169.6053,
+58.7863,
+2.271,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3610"
+],
+"r": 1.2
+},
+{
+"name": "ngc4051",
+"file": "ps1/ngc4051.png",
+"sky": [
+180.79,
+44.5313,
+4.645,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4051"
+],
+"r": 2.44
+},
+{
+"name": "ngc4251",
+"file": "ps1/ngc4251.png",
+"sky": [
+184.5344,
+28.1754,
+2.223,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4251"
+],
+"r": 1.17
+},
+{
+"name": "ngc4026",
+"file": "ps1/ngc4026.png",
+"sky": [
+179.855,
+50.9617,
+4.189,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4026"
+],
+"r": 2.21
+},
+{
+"name": "ngc4618",
+"file": "ps1/ngc4618.png",
+"sky": [
+190.3869,
+41.1508,
+3.382,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4618"
+],
+"r": 1.78
+},
+{
+"name": "ngc5054",
+"file": "ps1/ngc5054.png",
+"sky": [
+199.2437,
+-16.6349,
+4.788,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 5054"
+],
+"r": 2.52
+},
+{
+"name": "ngc4651",
+"file": "ps1/ngc4651.png",
+"sky": [
+190.9276,
+16.3934,
+3.676,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4651"
+],
+"r": 1.94
+},
+{
+"name": "ngc4438",
+"file": "ps1/ngc4438.png",
+"sky": [
+186.94,
+13.0088,
+8.702,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4438",
+"NGC 4435"
+],
+"r": 4.58
+},
+{
+"name": "ngc40",
+"file": "ps1/ngc40.png",
+"sky": [
+3.2543,
+72.5219,
+1.0,
+"nebula"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 40"
+],
+"r": 0.65
+},
+{
+"name": "ngc7479",
+"file": "ps1/ngc7479.png",
+"sky": [
+346.236,
+12.3229,
+3.467,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 7479"
+],
+"r": 1.82
+},
+{
+"name": "ngc5474",
+"file": "ps1/ngc5474.png",
+"sky": [
+211.2567,
+53.6622,
+2.271,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 5474"
+],
+"r": 1.2
+},
+{
+"name": "ngc4388",
+"file": "ps1/ngc4388.png",
+"sky": [
+186.4448,
+12.6621,
+5.111,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4388"
+],
+"r": 2.69
+},
+{
+"name": "ngc4461",
+"file": "ps1/ngc4461.png",
+"sky": [
+187.2625,
+13.1837,
+3.429,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4461"
+],
+"r": 1.8
+},
+{
+"name": "ngc1052",
+"file": "ps1/ngc1052.png",
+"sky": [
+40.27,
+-8.2558,
+2.793,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 1052"
+],
+"r": 1.47
+},
+{
+"name": "ngc3189",
+"file": "ps1/ngc3189.png",
+"sky": [
+154.507,
+21.79,
+9.6,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3189",
+"NGC 3193",
+"NGC 3185"
+],
+"r": 1.82
+},
+{
+"name": "ngc5982",
+"file": "ps1/ngc5982.png",
+"sky": [
+234.72,
+59.346,
+9,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 5982",
+"NGC 5985",
+"NGC 5981"
+],
+"r": 1.53
+},
+{
+"name": "ngc4638",
+"file": "ps1/ngc4638.png",
+"sky": [
+190.6976,
+11.4425,
+2.195,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4638"
+],
+"r": 1.16
+},
+{
+"name": "ngc7741",
+"file": "ps1/ngc7741.png",
+"sky": [
+355.9765,
+26.0756,
+3.448,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 7741"
+],
+"r": 1.81
+},
+{
+"name": "ngc5371",
+"file": "ps1/ngc5371.png",
+"sky": [
+208.9164,
+40.4618,
+3.781,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 5371"
+],
+"r": 1.99
+},
+{
+"name": "ngc660",
+"file": "ps1/ngc660.png",
+"sky": [
+25.76,
+13.6451,
+4.341,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 660"
+],
+"r": 2.29
+},
+{
+"name": "ngc4567",
+"file": "ps1/ngc4567.png",
+"sky": [
+189.147,
+11.249,
+4.2,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4567",
+"NGC 4568"
+],
+"r": 3
+},
+{
+"name": "ngc2685",
+"file": "ps1/ngc2685.png",
+"sky": [
+133.8946,
+58.7344,
+4.114,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 2685"
+],
+"r": 2.17
+},
+{
+"name": "ngc4478",
+"file": "ps1/ngc4478.png",
+"sky": [
+187.5726,
+12.3286,
+1.662,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4478"
+],
+"r": 0.875
+},
+{
+"name": "ngc2276",
+"file": "ps1/ngc2276.png",
+"sky": [
+111.8098,
+85.7546,
+2.119,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 2276"
+],
+"r": 1.11
+},
+{
+"name": "ngc4302",
+"file": "ps1/ngc4302.png",
+"sky": [
+185.427,
+14.5983,
+5.7,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4302",
+"NGC 4298"
+],
+"r": 3.0
+},
+{
+"name": "ngc3227",
+"file": "ps1/ngc3227.png",
+"sky": [
+155.8774,
+19.8651,
+3.781,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3227",
+"NGC 3226"
+],
+"r": 1.99
+},
+{
+"name": "ngc3729",
+"file": "ps1/ngc3729.png",
+"sky": [
+173.4555,
+53.1256,
+2.745,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3729"
+],
+"r": 1.45
+},
+{
+"name": "ngc4474",
+"file": "ps1/ngc4474.png",
+"sky": [
+187.4731,
+14.0686,
+2.213,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4474"
+],
+"r": 1.17
+},
+{
+"name": "ngc2537",
+"file": "ps1/ngc2537.png",
+"sky": [
+123.311,
+45.9898,
+1.966,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 2537"
+],
+"r": 1.03
+},
+{
+"name": "ngc3928",
+"file": "ps1/ngc3928.png",
+"sky": [
+177.9484,
+48.6831,
+1.292,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3928"
+],
+"r": 0.68
+},
+{
+"name": "ngc4194",
+"file": "ps1/ngc4194.png",
+"sky": [
+183.5395,
+54.5268,
+1.558,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 4194"
+],
+"r": 0.82
+},
+{
+"name": "ngc3172",
+"file": "ps1/ngc3172.png",
+"sky": [
+176.8083,
+89.0931,
+1.083,
+"galaxy"
+],
+"by": "Pan-STARRS1 Surveys (STScI)",
+"edit": "",
+"lic": "Free use",
+"url": "https://registry.opendata.aws/mast-panstarrs/",
+"ids": [
+"NGC 3172"
+],
+"r": 0.57
+},
+{
+"name": "m51",
+"file": "commons/M51_Whirlpool_Galaxy_from_the_Mount_Lemmon_SkyCenter_Schulman_Telescope_courtesy_Adam_Block.jpg",
+"corners": [
+[
+202.78313,
+47.30844
+],
+[
+202.65542,
+47.00867
+],
+[
+202.18329,
+47.10052
+],
+[
+202.30854,
+47.4008
+]
+],
+"by": "Adam Block/Mount Lemmon SkyCenter/University of Arizona",
+"edit": "",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:M51_Whirlpool_Galaxy_from_the_Mount_Lemmon_SkyCenter_Schulman_Telescope_courtesy_Adam_Block.jpg",
+"ids": [
+"M51",
+"NGC 5195"
+],
+"r": 5.6
+},
+{
+"name": "m1",
+"file": "commons/Crab_Nebula.jpg",
+"corners": [
+[
+83.69302,
+21.96178
+],
+[
+83.57787,
+21.96188
+],
+[
+83.57794,
+22.06867
+],
+[
+83.69317,
+22.06857
+]
+],
+"by": "NASA, ESA, J. Hester and A. Loll (Arizona State University)",
+"edit": "",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Crab_Nebula.jpg",
+"ids": [
+"M1"
+],
+"r": 3.2
+},
+{
+"name": "ngc104",
+"file": "obs/eso1302a.jpg",
+"corners": [
+[
+7.1738,
+-72.50644
+],
+[
+4.59505,
+-72.41778
+],
+[
+4.92934,
+-71.64266
+],
+[
+7.40349,
+-71.72768
+]
+],
+"by": "ESO/M.-R. Cioni/VISTA Magellanic Cloud survey. Acknowledgment: Cambridge Astronomical Survey Unit",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1302a/",
+"ids": [
+"NGC 104"
+],
+"r": 15.9
+},
+{
+"name": "ic4604",
+"file": "obs/eso1248e.jpg",
+"corners": [
+[
+250.58642,
+-27.91789
+],
+[
+245.00699,
+-28.04211
+],
+[
+244.98,
+-22.53887
+],
+[
+250.31241,
+-22.42018
+]
+],
+"by": "ESO/Digitized Sky Survey 2. Acknowledgement: Davide De Martin",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1248e/",
+"ids": [
+"IC 4604",
+"IC 4605",
+"IC 4603"
+],
+"r": 45
+},
+{
+"name": "ngc1909",
+"file": "obs/noao-ic2118calvert.jpg",
+"corners": [
+[
+75.8522,
+-5.75285
+],
+[
+77.29608,
+-6.06958
+],
+[
+76.82429,
+-8.20305
+],
+[
+75.3742,
+-7.88494
+]
+],
+"by": "KPNO/NOIRLab/NSF/AURA/Fred Calvert/Adam Block",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noao-ic2118calvert/",
+"ids": [
+"NGC 1909"
+],
+"r": 55
+},
+{
+"name": "ngc2392",
+"file": "obs/heic9910a.jpg",
+"corners": [
+[
+112.28659,
+20.92424
+],
+[
+112.30844,
+20.92005
+],
+[
+112.30399,
+20.8998
+],
+[
+112.28214,
+20.90399
+]
+],
+"by": "NASA, ESA, Andrew Fruchter (STScI), and the ERO team (STScI + ST-ECF)",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://esahubble.org/images/heic9910a/",
+"ids": [
+"NGC 2392"
+],
+"r": 0.43
+},
+{
+"name": "ngc1532",
+"file": "obs/noirlab2321a.jpg",
+"corners": [
+[
+63.18632,
+-32.79085
+],
+[
+63.05043,
+-33.06164
+],
+[
+62.83405,
+-32.98487
+],
+[
+62.97048,
+-32.71431
+]
+],
+"by": "CTIO/NOIRLab/DOE/NSF/AURA. Image processing: R. Colombari, M. Rodriguez, M. Zamani & D. de Martin (NSF NOIRLab)",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noirlab2321a/",
+"ids": [
+"NGC 1532",
+"NGC 1531"
+],
+"r": 5.6
+},
+{
+"name": "ngc1512",
+"file": "obs/heic1712b.jpg",
+"corners": [
+[
+62.57226,
+-44.40477
+],
+[
+59.29949,
+-44.33395
+],
+[
+59.43749,
+-42.27504
+],
+[
+62.60113,
+-42.34352
+]
+],
+"by": "NASA, ESA, Digitized Sky Survey 2 (Acknowledgement: Davide De Martin)",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://esahubble.org/images/heic1712b/",
+"keep": [
+60.9762,
+-43.3489,
+9
+],
+"ids": [
+"NGC 1512"
+],
+"r": 4.2
+},
+{
+"name": "ngc1350",
+"file": "obs/eso0532a.jpg",
+"corners": [
+[
+52.70591,
+-33.68722
+],
+[
+52.74843,
+-33.55626
+],
+[
+52.84441,
+-33.57782
+],
+[
+52.80203,
+-33.70882
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso0532a/",
+"ids": [
+"NGC 1350"
+],
+"r": 3.2
+},
+{
+"name": "ngc7424",
+"file": "obs/eso0436c.jpg",
+"corners": [
+[
+344.39857,
+-41.13065
+],
+[
+344.2554,
+-41.13102
+],
+[
+344.25498,
+-41.01069
+],
+[
+344.39788,
+-41.01032
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso0436c/",
+"ids": [
+"NGC 7424"
+],
+"r": 2.9
+},
+{
+"name": "ic5148",
+"file": "obs/iotw2344a.jpg",
+"corners": [
+[
+329.94044,
+-39.43896
+],
+[
+329.82556,
+-39.41533
+],
+[
+329.85295,
+-39.33594
+],
+[
+329.96772,
+-39.35954
+]
+],
+"by": "International Gemini Observatory/NOIRLab/NSF/AURA. Image processing: T.A. Rector (University of Alaska Anchorage/NSF NOIRLab), J. Miller (Gemini Observatory/NSF NOIRLab), M. Rodriguez (Gemini Observatory/NSF NOIRLab), & M. Zamani (NSF NOIRLab)",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/iotw2344a/",
+"ids": [
+"IC 5148"
+],
+"r": 1.15
+},
+{
+"name": "ngc6300",
+"file": "obs/potw1509a.jpg",
+"corners": [
+[
+259.30262,
+-62.8433
+],
+[
+259.18322,
+-62.84282
+],
+[
+259.18432,
+-62.79066
+],
+[
+259.30351,
+-62.79113
+]
+],
+"by": "ESO/C. Snodgrass",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/potw1509a/",
+"ids": [
+"NGC 6300"
+],
+"r": 1.6
+},
+{
+"name": "ngc5253",
+"file": "obs/potw1248a.jpg",
+"corners": [
+[
+205.01141,
+-31.60835
+],
+[
+204.99334,
+-31.68142
+],
+[
+204.94965,
+-31.67358
+],
+[
+204.96775,
+-31.60052
+]
+],
+"by": "ESA/Hubble & NASA, Acknowledgement: N. Sulzenauer",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://esahubble.org/images/potw1248a/",
+"ids": [
+"NGC 5253"
+],
+"r": 1.1
+},
+{
+"name": "ngc1850",
+"file": "obs/heic0108a.jpg",
+"corners": [
+[
+77.20214,
+-68.78216
+],
+[
+77.14569,
+-68.75953
+],
+[
+77.18904,
+-68.74534
+],
+[
+77.2455,
+-68.76797
+]
+],
+"by": "ESA, NASA and Martino Romaniello (European Southern Observatory, Germany)",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://esahubble.org/images/heic0108a/",
+"ids": [
+"NGC 1850"
+],
+"r": 0.8
+},
+{
+"name": "ngc2100",
+"file": "obs/eso1133a.jpg",
+"corners": [
+[
+85.74784,
+-69.28301
+],
+[
+85.3243,
+-69.28485
+],
+[
+85.32073,
+-69.14052
+],
+[
+85.74147,
+-69.1387
+]
+],
+"by": "ESO",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://www.eso.org/public/images/eso1133a/",
+"ids": [
+"NGC 2100"
+],
+"r": 1.6
+},
+{
+"name": "ngc488",
+"file": "obs/noao-n488kriz.jpg",
+"corners": [
+[
+20.366981049257262,
+5.138181873659484
+],
+[
+20.35401403190059,
+5.37616236430226
+],
+[
+20.51498718709899,
+5.3848329975651374
+],
+[
+20.527894157234872,
+5.146852926714324
+]
+],
+"by": "KPNO/NOIRLab/NSF/AURA/Tony Kriz/Adam Block",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noao-n488kriz/",
+"ids": [
+"NGC 488"
+],
+"r": 2.6
+},
+{
+"name": "ngc2371",
+"file": "obs/opo0813a.jpg",
+"corners": [
+[
+111.3703,
+29.49865
+],
+[
+111.38835,
+29.5126
+],
+[
+111.41161,
+29.48979
+],
+[
+111.39357,
+29.47585
+]
+],
+"by": "NASA, ESA, and the Hubble Heritage Team (STScI/AURA)",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://esahubble.org/images/opo0813a/",
+"ids": [
+"NGC 2371"
+],
+"r": 0.9
+},
+{
+"name": "ngc7008",
+"file": "obs/noao-n7008starkey.jpg",
+"corners": [
+[
+315.296470005381,
+54.45686112724638
+],
+[
+314.948626444911,
+54.49924136754981
+],
+[
+314.9973931287947,
+54.63550933557319
+],
+[
+315.3463478400348,
+54.592989708371796
+]
+],
+"by": "KPNO/NOIRLab/NSF/AURA/Donn and Aaron Starkey/Adam Block",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noao-n7008starkey/",
+"ids": [
+"NGC 7008"
+],
+"r": 0.9,
+"keep": [
+315.1367,
+54.5432,
+3.5
+]
+},
+{
+"name": "ngc6164",
+"file": "obs/gemini0605a.jpg",
+"corners": [
+[
+248.404,
+-48.06127
+],
+[
+248.54796,
+-48.06883
+],
+[
+248.53737,
+-48.15973
+],
+[
+248.39317,
+-48.15215
+]
+],
+"by": "International Gemini Observatory",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/gemini0605a/",
+"ids": [
+"NGC 6164",
+"NGC 6165"
+],
+"r": 2.9
+},
+{
+"name": "ngc2174",
+"file": "obs/heic1406b.jpg",
+"corners": [
+[
+92.98087,
+20.02784
+],
+[
+91.93883,
+20.04592
+],
+[
+91.95487,
+21.02495
+],
+[
+93.00358,
+21.00674
+]
+],
+"by": "NASA, ESA, Digitized Sky Survey (DSS), STScI/AURA, Palomar/Caltech",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://esahubble.org/images/heic1406b/",
+"ids": [
+"NGC 2174",
+"NGC 2175"
+],
+"r": 17,
+"frame": [
+[
+2318,
+1849
+],
+[
+2501,
+1982
+],
+[
+2369,
+2165
+],
+[
+2186,
+2033
+]
+]
+},
+{
+"name": "ngc4696",
+"file": "obs/heic1621b.jpg",
+"corners": [
+[
+194.31801,
+-42.63741
+],
+[
+190.24625,
+-42.75343
+],
+[
+190.18958,
+-39.94911
+],
+[
+194.09027,
+-39.838
+]
+],
+"by": "NASA, ESA, Digitized Sky Survey 2 (Acknowledgement: Davide De Martin)",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://esahubble.org/images/heic1621b/",
+"keep": [
+192.2052,
+-41.3108,
+14
+],
+"ids": [
+"NGC 4696"
+],
+"r": 2.2
+},
+{
+"name": "ngc1514",
+"file": "obs/noirlab2613a.jpg",
+"corners": [
+[
+62.25336,
+30.79766
+],
+[
+62.36174,
+30.82613
+],
+[
+62.38711,
+30.75472
+],
+[
+62.27881,
+30.72627
+]
+],
+"by": "International Gemini Observatory/NOIRLab/NSF/AURA. Image Processing: J. Miller & M. Rodriguez (International Gemini Observatory/NSF NOIRLab), T.A. Rector (University of Alaska Anchorage/NSF NOIRLab), D. de Martin & M. Zamani (NSF NOIRLab)",
+"edit": "",
+"lic": "CC BY 4.0",
+"url": "https://noirlab.edu/public/images/noirlab2613a/",
+"ids": [
+"NGC 1514"
+],
+"r": 1.8
+}
+]

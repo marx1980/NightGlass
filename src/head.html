@@ -43,6 +43,7 @@ body.moonlit .bar { background: linear-gradient(to bottom, rgba(6,10,20,.94) 70%
 #placeName { display: block; font-weight: 600; font-size: 16px; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #clock { display: block; color: var(--dim); font-size: 13px; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 #clock.shift { color: var(--amber); }
+#clock b { display: block; font-weight: 600; font-size: 15px; line-height: 20px; letter-spacing: .02em; color: var(--ink); white-space: nowrap; }
 .seg { display: flex; border: 1px solid var(--hair); border-radius: 999px; padding: 2px; background: rgba(9,13,26,.6); }
 .seg button {
   font: inherit; font-size: 13px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase;
@@ -117,20 +118,23 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
 .card.name .name { font-size: 21px; margin: 1px 0 0; }
 .card.name .close { width: 30px; height: 30px; }
 .showcard { position: fixed; z-index: 5; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); width: 44px; height: 44px; background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-/* time bar: a tape of hours below the card */
+/* time bar: a tape of hours, or of thousands and millions of years, below the card */
 .timebar {
-  pointer-events: auto; max-width: 520px; margin: 8px auto 0; box-sizing: border-box; padding: 8px; display: flex; align-items: center; gap: 8px;
+  pointer-events: auto; max-width: 520px; margin: 8px auto 0; box-sizing: border-box; padding: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
   background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid var(--hair); border-radius: 18px;
 }
-#tape { flex: 1; min-width: 0; height: 40px; border-radius: 10px; cursor: ew-resize; touch-action: none; }
+.timebar .seg { margin-right: auto; } .timebar .seg button { height: 26px; padding-block: 0; }
+#playBtn svg { width: 16px; height: 16px; } #playBtn .stop, #playBtn.on .go { display: none; } #playBtn.on .stop { display: inline; }
+#tape { flex: 1 0 100%; min-width: 0; height: 40px; border-radius: 10px; cursor: ew-resize; touch-action: none; }
 #tape:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
-.timing .showcard { bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); }
+.timing .showcard { bottom: calc(env(safe-area-inset-bottom, 0px) + 120px); }
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; border-top: 1px solid var(--hair); padding-top: 10px; }
 .stats div { min-width: 0; }
 .stats dt { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
 .stats dd { margin: 2px 0 0; font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stats + .stats { border-top: 0; padding-top: 0; margin-top: -2px; }
 .meta { margin: 0; color: var(--dim); font-size: 14.8px; line-height: 1.45; max-width: 62ch; }
+.credit { margin: 0; color: var(--dim); font-size: 12.5px; line-height: 1.4; } .credit a { color: inherit; }
 .card-head { cursor: pointer; }
 #nearBtn.in .plus { display: none; }
 #loopBtn[aria-pressed="true"] { color: var(--amber); border-color: rgba(241,180,92,.6); background: var(--amber-soft); }
@@ -313,11 +317,14 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
   .stats dt { font-size: 9px; letter-spacing: .06em; }
   .stats dd { font-size: 13.5px; margin-top: 0; }
   .meta { display: none !important; }
-  .pass, .fact { font-size: 12.5px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: none; }
+  .card-text { grid-auto-rows: max-content; gap: 5px; }
+  .pass, .fact, .credit { font-size: 12.5px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: none; }
   .close { width: 28px; height: 28px; }
   .card-btns { gap: 4px; }
   .zoom { top: 26%; bottom: auto; }
-  .timebar { max-width: min(600px, 70vw); margin-left: 0; }
+  .timebar { max-width: min(600px, 70vw); margin-left: 0; flex-wrap: nowrap; }
+  .timebar .seg { margin: 0; } .timebar .seg button { height: 22px; } #tape { flex: 1; } .timebar #playBtn, .timebar #dateBtn, .timebar #timeClose { order: 1; }
+  .timing .showcard { bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); }
 }
 /* upright phones: a tighter card, and the zoom buttons end where the card begins */
 @media (orientation: portrait) and (max-width: 560px) {
