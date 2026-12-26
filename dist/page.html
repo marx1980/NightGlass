@@ -44,6 +44,7 @@ body.moonlit .bar { background: linear-gradient(to bottom, rgba(6,10,20,.94) 70%
 #placeName { display: block; font-weight: 600; font-size: 16px; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #clock { display: block; color: var(--dim); font-size: 13px; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 #clock.shift { color: var(--amber); }
+#clock b { display: block; font-weight: 600; font-size: 15px; line-height: 20px; letter-spacing: .02em; color: var(--ink); white-space: nowrap; }
 .seg { display: flex; border: 1px solid var(--hair); border-radius: 999px; padding: 2px; background: rgba(9,13,26,.6); }
 .seg button {
   font: inherit; font-size: 13px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase;
@@ -118,14 +119,16 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
 .card.name .name { font-size: 21px; margin: 1px 0 0; }
 .card.name .close { width: 30px; height: 30px; }
 .showcard { position: fixed; z-index: 5; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); width: 44px; height: 44px; background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-/* time bar: a tape of hours below the card */
+/* time bar: a tape of hours, or of thousands and millions of years, below the card */
 .timebar {
-  pointer-events: auto; max-width: 520px; margin: 8px auto 0; box-sizing: border-box; padding: 8px; display: flex; align-items: center; gap: 8px;
+  pointer-events: auto; max-width: 520px; margin: 8px auto 0; box-sizing: border-box; padding: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
   background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid var(--hair); border-radius: 18px;
 }
-#tape { flex: 1; min-width: 0; height: 40px; border-radius: 10px; cursor: ew-resize; touch-action: none; }
+.timebar .seg { margin-right: auto; } .timebar .seg button { height: 26px; padding-block: 0; }
+#playBtn svg { width: 16px; height: 16px; } #playBtn .stop, #playBtn.on .go { display: none; } #playBtn.on .stop { display: inline; }
+#tape { flex: 1 0 100%; min-width: 0; height: 40px; border-radius: 10px; cursor: ew-resize; touch-action: none; }
 #tape:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
-.timing .showcard { bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); }
+.timing .showcard { bottom: calc(env(safe-area-inset-bottom, 0px) + 120px); }
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; border-top: 1px solid var(--hair); padding-top: 10px; }
 .stats div { min-width: 0; }
 .stats dt { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
@@ -320,7 +323,9 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
   .close { width: 28px; height: 28px; }
   .card-btns { gap: 4px; }
   .zoom { top: 26%; bottom: auto; }
-  .timebar { max-width: min(600px, 70vw); margin-left: 0; }
+  .timebar { max-width: min(600px, 70vw); margin-left: 0; flex-wrap: nowrap; }
+  .timebar .seg { margin: 0; } .timebar .seg button { height: 22px; } #tape { flex: 1; } .timebar #playBtn, .timebar #dateBtn, .timebar #timeClose { order: 1; }
+  .timing .showcard { bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); }
 }
 /* upright phones: a tighter card, and the zoom buttons end where the card begins */
 @media (orientation: portrait) and (max-width: 560px) {
@@ -422,8 +427,8 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
       </dl>
       <dl class="stats">
         <div><dt id="s1l">Brightness</dt><dd id="s1">—</dd></div>
-        <div><dt>Altitude</dt><dd id="s2">—</dd></div>
-        <div><dt>Direction</dt><dd id="s3">—</dd></div>
+        <div><dt id="s2l">Altitude</dt><dd id="s2">—</dd></div>
+        <div><dt id="s3l">Direction</dt><dd id="s3">—</dd></div>
       </dl>
     </div>
     <div class="card-text" id="cardText">
@@ -438,9 +443,11 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
     <div><button type="button" class="btn" id="checkNo">No</button><button type="button" class="btn" id="checkYes">Yes</button></div>
   </section>
   <div class="timebar" id="timeBar" hidden>
+    <div class="seg" role="group" aria-label="Scale"><button type="button" id="tapeHours" aria-pressed="true">Hours</button><button type="button" id="tapeAges" aria-pressed="false">Years</button></div>
+    <button class="icon close" id="playBtn" hidden aria-label="Play" title="Play"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path class="go" d="M8 5.5v13l10.5-6.5z"/><path class="stop" d="M8 6v12M16 6v12" stroke-width="4" stroke-linecap="round"/></svg></button>
     <button class="icon close" id="dateBtn" aria-label="Choose a date and time" title="Choose a date and time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></button>
-    <canvas id="tape" role="slider" tabindex="0" aria-label="Time"></canvas>
     <button class="icon close" id="timeClose" aria-label="Close the time bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <canvas id="tape" role="slider" tabindex="0" aria-label="Time"></canvas>
   </div>
 </div>
 
@@ -1692,7 +1699,7 @@ function eqv(ra, dec, out, i) {
 // a nova is too faint for the star catalogue until it flares up, so this one is added at the end
 SKY.names[SKY.stars.length / 4] = ["T Coronae Borealis", "T CrB", "CrB"]; SKY.stars.push(239.8757, 25.9202, 10, 1.4); SINFO.push([78322, 2990, "M3III", 3500, 583, 69, 0.93, 2, "T", 10.2, 2]);
 const st = SKY.stars, NS = st.length / 4;
-const sEq = new Float32Array(NS * 3), sH = new Float32Array(NS * 3);
+let sEq = new Float32Array(NS * 3), sH = new Float32Array(NS * 3); // longer once the visitors of other ages are loaded
 const sCol = new Array(NS);
 for (let i = 0; i < NS; i++) { eqv(st[i * 4], st[i * 4 + 1], sEq, i * 3); sCol[i] = bvColor(st[i * 4 + 3]); }
 const NAMES = SKY.names;
@@ -1730,7 +1737,9 @@ function updateSky() {
       dst[i] = -hy; dst[i + 1] = hx; dst[i + 2] = hz; // east, north, up
     }
   };
-  xf(sEq, sH, NS); xf(lEq, lH, NL); xf(cEq, cH, CONS.length); xf(mEq, mH, MES.length); xf(dEq, dH, NDS); xf(fEq, fH, DF.length); xf(gEq, gH, shapes.length); xf(pEq, pH, pMag.length); xf(wEq, wH, folk.length);
+  const q = era.on ? era : { s: sEq, l: lEq, c: cEq, g: gEq, p: pEq, w: wEq };
+  xf(q.s, sH, sEq.length / 3); xf(q.l, lH, NL); xf(q.c, cH, CONS.length); xf(mEq, mH, MES.length); xf(dEq, dH, NDS); xf(fEq, fH, DF.length); xf(q.g, gH, shapes.length); xf(q.p, pH, pMag.length); xf(q.w, wH, folk.length);
+  if (era.on) { keepLock(); dirty = true; return; } // the Sun, the Moon and the planets are left out
   for (const b of bod) {
     try {
       const e = A.Equator(b.n, t, obs, true, true);
@@ -1775,7 +1784,131 @@ function algolDips(from, to) {
   }
   return out;
 }
-const magNow = (i) => (i === ALGOL.i && S.changing ? algolMag : st[i * 4 + 2]);
+const magNow = (i) => (era.on ? era.mag[i] : i === ALGOL.i && S.changing ? algolMag : st[i * 4 + 2]);
+
+/* ---------- the sky of other ages: where the stars stood, and will stand ---------- */
+// ages/stars.json (made by tools/mkages.py) says how each star moves: those of the map, and some 5,000 that are too faint for it today but come close enough at
+// another time. A star goes straight on, so its place at any time is at + by × years, in light-years from the Sun. Stars and galaxies are all that is known
+// so far from today: the Sun, the Moon, the planets, clusters and nebulae are left out, and so is the ground, because no one can say how the Earth is turned then.
+// The map stays turned as it is now, which shows where the stars of tonight's sky go. s, l, c, g, p, w: the places of sEq, lEq, cEq, gEq, pEq and wEq at that time.
+// all: how many stars; order: those bright enough to be seen, brightest first; kept: how well each constellation holds together, 0 to 1; play: the time runs on by itself
+const AGE = 5e6, LY_S = 299792.458, HIDE = 6.2, era = { on: false, years: 0, all: NS, at: null, by: null, mag: null, far: null, order: [], kept: [], play: false };
+const dusk = () => (era.on ? -90 : sunAlt);
+// the tape: a thousand years around today take as much room as from one million to three
+const agePx = (y) => 80 * Math.asinh(y / 1000), ageAt = (px) => 1000 * Math.sinh(px / 80), AGE_END = agePx(AGE);
+function ageTxt(y) {
+  const a = Math.round(sig(Math.abs(y), 2)), n = a >= 1e6 ? nf(a / 1e6, 1) + " million" : nf(a, 0); if (a < 50) return "Today";
+  return y < 0 ? n + " years ago" : "in " + n + " years";
+}
+const isGal = (o) => (o.t === "m" ? "sei".includes(MES[o.i][2]) : o.t === "d" && DS[o.i][2] !== "GCl" && DS[o.i][2][0] === "G");
+const lasts = (o) => "schw".includes(o.t) || isGal(o); // what there is at other times, too
+async function loadAges() {
+  let f; if (!era.at) try { f = await (await fetch("ages/stars.json")).json(); } catch (e) { return false; }
+  if (era.at) return true;
+  const more = f.more, n = era.all = NS + more.length, at = new Float64Array(n * 3), by = new Float64Array(n * 3), m0 = era.m0 = new Float64Array(n), d0 = era.d0 = new Float64Array(n), eq = new Float32Array(n * 3);
+  era.rv = new Float64Array(n); era.eq = eq; eq.set(sEq);
+  more.forEach(([id, ra, dec, mag, bv, ly, , , , spec], k) => {
+    const i = NS + k; st.push(ra, dec, mag, bv); sCol.push(bvColor(bv)); eqv(ra, dec, eq, i * 3); SINFO.push([typeof id === "number" ? id : 0, ly, spec, 0, 0, 0, 0, -1, "", null, null, 0]); if (typeof id === "string") NAMES[i] = [id, "", ""];
+  });
+  for (let i = 0; i < n; i++) {
+    const k = i * 3, [pmE, pmN, rv, ly] = i < NS ? f.own[i] : [...more[i - NS].slice(6, 9), more[i - NS][5]], d = d0[i] = ly || (SINFO[i][1] > 0 ? SINFO[i][1] : 3000), r = st[i * 4] * D, c = st[i * 4 + 1] * D;
+    const e = [-Math.sin(r), Math.cos(r), 0], u = [Math.cos(c) * Math.cos(r), Math.cos(c) * Math.sin(r), Math.sin(c)], v = 4.74047e-3 * d / 3.261564; // km/s for each milliarcsecond a year
+    const up = [-Math.sin(c) * Math.cos(r), -Math.sin(c) * Math.sin(r), Math.cos(c)]; m0[i] = st[i * 4 + 2]; era.rv[i] = rv == null ? NaN : rv;
+    for (let j = 0; j < 3; j++) { at[k + j] = u[j] * d; by[k + j] = (u[j] * (rv || 0) + (e[j] * pmE + up[j] * pmN) * v) / LY_S; }
+  }
+  sEq = FIXED.s = eq; sH = new Float32Array(n * 3); era.mag = new Float32Array(n); era.far = new Float32Array(n);
+  for (const [k, len] of [["s", n * 3], ["l", NL * 3], ["c", CONS.length * 3], ["g", shapes.length * 3], ["p", pMag.length * 3], ["w", folk.length * 3]]) era[k] = new Float32Array(len);
+  // the star at each end of a line, and those of each constellation; the stars of other peoples that the map lacks are among the visitors, or stay where they are
+  era.ends = Array.from({ length: NL }, (_, j) => { let b = 0, best = -1; for (let i = 0, k = 0; i < n; i++, k += 3) { const c = lEq[j * 3] * eq[k] + lEq[j * 3 + 1] * eq[k + 1] + lEq[j * 3 + 2] * eq[k + 2]; if (c > best) { best = c; b = i; } } return b; });
+  era.con = CONS.map((_, c) => [...new Set(era.ends.filter((_, j) => segCon[j >> 1] === c))]); era.gap = era.con.map((l) => middle(l, eq).map((x, j) => x));
+  const hip = new Map(SINFO.map((r, i) => [r[0], i])); era.folk = [...pIdx].map(([h, k]) => (pStar[k] >= 0 ? pStar[k] : h > 0 && hip.has(h) ? hip.get(h) : -1));
+  era.at = at; era.by = by; FIND = null; updateSky(); return true;
+}
+const middle = (l, a) => norm(l.reduce((s, i) => [s[0] + a[i * 3], s[1] + a[i * 3 + 1], s[2] + a[i * 3 + 2]], [0, 0, 0]));
+const apartNow = (l, was, now) => wideOf(l, now) > wideOf(l, was) + 25; // a pattern that nobody would know any more
+const wideOf = (l, a) => { let c = 1; for (let i = 0; i < l.length; i++) for (let j = 0; j < i; j++) c = Math.min(c, a[l[i] * 3] * a[l[j] * 3] + a[l[i] * 3 + 1] * a[l[j] * 3 + 1] + a[l[i] * 3 + 2] * a[l[j] * 3 + 2]); return Math.acos(Math.max(-1, c)) / D; };
+function setAge(years) {
+  const y = era.years = Math.max(-AGE, Math.min(AGE, years)), { at, by, s, mag, far, d0, m0, order } = era; order.length = 0;
+  for (let i = 0, k = 0; i < era.all; i++, k += 3) {
+    const a = at[k] + by[k] * y, b = at[k + 1] + by[k + 1] * y, c = at[k + 2] + by[k + 2] * y, d = far[i] = Math.sqrt(a * a + b * b + c * c);
+    s[k] = a / d; s[k + 1] = b / d; s[k + 2] = c / d; mag[i] = m0[i] + 5 * Math.log10(d / d0[i]); if (mag[i] < HIDE) order.push(i);
+  }
+  order.sort((a, b) => mag[a] - mag[b]);
+  const put = (to, k, from, i) => { to[k * 3] = from[i * 3]; to[k * 3 + 1] = from[i * 3 + 1]; to[k * 3 + 2] = from[i * 3 + 2]; };
+  era.ends.forEach((i, j) => put(era.l, j, s, i)); era.folk.forEach((i, k) => (i < 0 ? put(era.p, k, pEq, k) : put(era.p, k, s, i)));
+  era.con.forEach((l, c) => { const m = middle(l, s); era.c.set(norm(m.map((x, j) => x + cEq[c * 3 + j] - era.gap[c][j])), c * 3); }); // the name moves with the stars
+  shapes.forEach((g, i) => era.g.set(middle(g.stars, s), i * 3)); folk.forEach((f, i) => era.w.set(middle(f.stars, era.p), i * 3));
+  era.look = F; target = null; updateSky(); fmtClock();
+}
+// how much of a line is left: it fades as its two stars part, meet or turn around each other, from 8 to 20 degrees, and as both wander off, from 30 to 55
+const lineLeft = (a, b, eq, now) => {
+  const x = now[a] - eq[a], y = now[a + 1] - eq[a + 1], z = now[a + 2] - eq[a + 2];
+  return Math.max(0, Math.min(1, 1.67 - Math.hypot(now[b] - eq[b] - x, now[b + 1] - eq[b + 1] - y, now[b + 2] - eq[b + 2] - z) / D / 12, 2.2 - Math.hypot(x, y, z) / D / 25));
+};
+async function startAges() {
+  if (!(await loadAges())) return toast("The stars' movements need a connection the first time.");
+  if (era.on || !timeBar.open) return; if (goal && !lasts(goal)) $("guideStop").click(); endTrail(); endCheck(); if (pinned && !lasts(pinned)) pinned = null;
+  era.on = true; setAge(0); showAges();
+}
+function endAges() { if (!era.on) return; era.on = era.play = false; era.years = 0; timeBar.v = 0; timeBar.to = null; updateSky(); fmtClock(); showAges(); }
+function showAges() {
+  $("tapeHours").setAttribute("aria-pressed", !era.on); $("tapeAges").setAttribute("aria-pressed", era.on); $("dateBtn").hidden = era.on; $("playBtn").hidden = !era.on; $("alignBtn").hidden = era.on || V.mode !== "point"; showPlay(); lastKey = ""; updateCard(true); dirty = true;
+}
+function showPlay() { $("playBtn").classList.toggle("on", era.play); $("playBtn").setAttribute("aria-label", era.play ? "Pause" : "Play"); $("playBtn").title = era.play ? "Pause" : "Play"; }
+function playAges(on) { era.play = on; timeBar.v = 0; if (on && era.years >= AGE * 0.999) setAge(-AGE); timeBar.last = performance.now(); showPlay(); }
+// the pole of the sky at a time, from the long-term precession of Vondrák, Capitaine and Wallace (2011), good to 200,000 years either way: https://doi.org/10.1051/0004-6361/201117274
+const POLE = [[256.75, -819.940624, 75004.344875, 81491.287984, 1558.515853], [708.15, -8444.676815, 624.033993, 787.163481, 7774.939698], [274.2, 2600.009459, 1251.136893, 1251.296102, -2219.534038], [241.45, 2755.17563, -1102.212834, -1257.950837, -2523.969396],
+  [2309, -167.659835, -2660.66498, -2966.79973, 247.850422], [492.2, 871.855056, 699.291817, 639.744522, -846.485643], [396.1, 44.769698, 153.16722, 131.600209, -1393.124055], [288.9, -512.313065, -950.865637, -445.040117, 368.526116], [231.1, -819.415595, 499.754645, 584.522874, 749.045012],
+  [1610, -538.071099, -145.18821, -89.756563, 444.704518], [620, -189.793622, 558.116553, 524.42963, 235.934465], [157.87, -402.922932, -23.923029, -13.549067, 374.049623], [220.3, 179.516345, -165.405086, -210.157124, -171.33018], [1200, -9.814756, 9.344131, -44.919798, -22.899655]];
+const POLE_SPAN = 2e5;
+function poleAt(years) { // years from 2000
+  const t = years / 100, k = D / 3600; let x = 5453.282155 + t * (0.4252841 + t * (-0.00037173 - t * 1.52e-7)), y = -73750.93035 + t * (-0.7675452 + t * (-0.00018725 + t * 2.31e-7));
+  for (const [p, a, b, c, d] of POLE) { const w = 2 * Math.PI * t / p; x += Math.cos(w) * a + Math.sin(w) * c; y += Math.cos(w) * b + Math.sin(w) * d; }
+  x *= k; y *= k; return [x, y, Math.sqrt(Math.max(0, 1 - x * x - y * y))];
+}
+function drawPoles() { // where the Earth's axis points, and the circle it goes around in 26,000 years. Returns the two poles for their names
+  const out = [], y = era.years; if (Math.abs(y) > POLE_SPAN) return out; ctx.save(); ctx.strokeStyle = "rgba(241,180,92,0.4)"; ctx.lineWidth = 1.2; ctx.setLineDash([2, 5]);
+  const at = (v) => { proj(...horOf(v[0], v[1], v[2])); return P.c > 0.05 && { x: P.x, y: P.y }; };
+  for (const side of [1, -1]) {
+    ctx.beginPath(); let pen = false; for (let k = -36; k <= 36; k++) { const p = at(poleAt(y + k * 358).map((x) => x * side)); if (p && pen) ctx.lineTo(p.x, p.y); else if (p) ctx.moveTo(p.x, p.y); pen = !!p; } ctx.stroke();
+    const p = at(poleAt(y).map((x) => x * side)); if (p) out.push({ ...p, txt: side > 0 ? "North Pole" : "South Pole" });
+  }
+  ctx.setLineDash([]); ctx.strokeStyle = "rgba(241,180,92,0.95)"; ctx.lineWidth = 1.6; ctx.beginPath(); for (const p of out) { ctx.moveTo(p.x - 6, p.y); ctx.lineTo(p.x + 6, p.y); ctx.moveTo(p.x, p.y - 6); ctx.lineTo(p.x, p.y + 6); } ctx.stroke(); ctx.restore(); return out;
+}
+function course(i) { // the way of a star: v: the direction in which it flies, u: the one square to it on the side where it passes us, at the distance b; a: how far along it is today, all in light-years
+  const X = era.at.subarray(i * 3, i * 3 + 3), V = era.by.subarray(i * 3, i * 3 + 3), w = Math.hypot(V[0], V[1], V[2]) || 1e-12, v = [V[0] / w, V[1] / w, V[2] / w], a = dot(X, v), r = [0, 1, 2].map((k) => X[k] - a * v[k]), b = Math.hypot(...r) || 1e-9;
+  return { v, u: r.map((x) => x / b), a, b, w, near: -a / w, angle: (y) => Math.atan2(a + w * y, b), years: (q) => (b * Math.tan(q) - a) / w, to: (q) => [0, 1, 2].map((k) => v[k] * Math.sin(q) + r[k] / b * Math.cos(q)) };
+}
+function drawWay(i) { // across the sky, from five million years ago to five million from now. Returns the times to write along it
+  const c = course(i), from = c.angle(-AGE), to = c.angle(AGE), n = Math.max(2, Math.ceil((to - from) / D / 2)), out = [], at = (q) => { const v = c.to(q); proj(...horOf(v[0], v[1], v[2])); return P.c > (camOn ? 0.12 : 0.05) && { x: P.x, y: P.y }; };
+  ctx.save(); ctx.strokeStyle = ctx.fillStyle = `rgb(${sCol[i]})`; ctx.lineCap = "round"; ctx.lineWidth = 1.5; let p = at(from);
+  for (let k = 1; k <= n; k++) { const q = from + (to - from) * k / n, r = at(q); ctx.globalAlpha = c.years(q - (to - from) / n / 2) < era.years ? 0.3 : 0.65; if (p && r) { ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(r.x, r.y); ctx.stroke(); } p = r; }
+  for (const y of [0, 1e4, -1e4, 1e5, -1e5, 1e6, -1e6, AGE, -AGE]) { const q = at(c.angle(y)); if (!q || out.some((o) => Math.hypot(o.x - q.x, o.y - q.y) < 9)) continue; ctx.globalAlpha = y < era.years ? 0.5 : 1; ctx.beginPath(); ctx.arc(q.x, q.y, 2.4, 0, Math.PI * 2); ctx.fill(); out.push({ ...q, txt: ageTxt(y) }); }
+  ctx.restore(); return out;
+}
+// how far off the place of a star can be at that time, in degrees. Its speed towards or away from us is known to about 1 km/s (0.3 for the visitors, 20 where nobody
+// has measured it), its movement and distance to 0.1 thousandths of an arcsecond (0.4 for bright stars). The pull of the Milky Way, which is left out, bends its way a little
+function ageError(i) {
+  const y = era.years, k = i * 3, d = era.d0[i], far = era.far[i], c = Math.min(1, era.s[k] * sEq[k] + era.s[k + 1] * sEq[k + 1] + era.s[k + 2] * sEq[k + 2]), side = Math.sqrt(1 - c * c), fine = i >= NS ? 0.05 : era.m0[i] < 3.6 ? 0.4 : 0.1, rv = era.rv[i], t = Math.abs(y) / LY_S, pc = d / 3.261564;
+  const err = Math.hypot((isNaN(rv) ? 20 : i >= NS ? 0.3 : 1) * t * side, 4.74047e-3 * fine * pc * t, Math.min(0.5, fine * pc / 1000) * (rv || 0) * t * side); return Math.hypot(Math.atan2(err, far) / D, 0.08 * (y / 1e6) ** 2);
+}
+function describeThen(o) {
+  const y = era.years; if (isGal(o)) return { ...describeNow(o), b: [], pass: "" };
+  if (o.t === "s") {
+    const i = o.i, n = NAMES[i], inf = SINFO[i] || [], c = course(i), rank = era.order.indexOf(i) + 1, off = ageError(i), k = i * 3, moved = Math.acos(Math.min(1, era.s[k] * sEq[k] + era.s[k + 1] * sEq[k + 1] + era.s[k + 2] * sEq[k + 2])) / D, far = inf[1] > 0 || i >= NS, deg = (x) => nf(x, x < 9.95 ? 1 : 0) + "°";
+    let con = n && SKY.full[n[2]]; if (!con) try { con = SKY.full[A.Constellation(st[i * 4] / 15, st[i * 4 + 1]).symbol]; } catch (e) { /* none */ }
+    const near = era.m0[i] + 5 * Math.log10(c.b / era.d0[i]), soon = far && Math.abs(c.near) < AGE;
+    const small = $("card").classList.contains("name") && [rank === 1 ? "Brightest" : "Star", far && fmtLy(era.far[i]), magTxt(era.mag[i])].filter(Boolean).join(" · "); // with the name alone, what changes with the time
+    return { key: "s" + i, kind: small || (rank === 1 ? "Brightest star" : inf[7] >= 0 ? KINDS[inf[7]] : "Star") + (con ? " · " + con : ""), name: starName(i), alias: n && n[0] && n[1] ? n[1] : "",
+      a: [["Distance", far ? fmtLy(era.far[i]) : "unknown"], ["Moved", deg(moved)], ["Place", off > 45 ? "Unknown" : "±" + (off < 0.05 ? "0°" : deg(off))]], s1l: "Brightness", s1: magTxt(era.mag[i]), b: [["Today", magTxt(era.m0[i])], ["Rank", rank ? ord(rank) : "—"]],
+      pass: soon ? `Closest ${ageTxt(c.near).toLowerCase()}: ${fmtLy(c.b)}, ${magTxt(near)}` : "", fact: y > 1e5 && inf[6] >= 8 && inf[7] >= 2 ? "It may have exploded by then." : "", meta: "" };
+  }
+  const f = o.t === "w" ? folk[o.i] : null, l = o.t === "c" ? era.con[o.i] : f ? f.stars.map((k) => era.folk[k]).filter((i) => i >= 0) : shapes[o.i].stars, name = goalName(o), key = o.t + o.i;
+  if (f && f.one && l.length) return { ...describeThen({ t: "s", i: l[0] }), key, kind: f.adj + " star", name, alias: "" };
+  const best = l.reduce((a, i) => (a < 0 || era.mag[i] < era.mag[a] ? i : a), -1), next = l.reduce((a, i) => (a < 0 || era.far[i] < era.far[a] ? i : a), -1), w = (a) => nf(wideOf(l, a), 0) + "°";
+  return { key, kind: f ? f.adj + " constellation" : o.t === "c" ? "Constellation" : "Star pattern", name, alias: o.t === "c" ? MEANING[CONS[o.i][0]] || "" : "", a: l.length ? [["Width", w(era.s)], ["Today", w(sEq)], ["Stars", String(l.length)]] : [],
+    s1l: "Brightest", s1: best < 0 ? "—" : starName(best), b: best < 0 ? [] : [["Brightness", magTxt(era.mag[best])], ["Nearest", fmtLy(era.far[next])]], pass: "", fact: "", meta: "" };
+}
 
 /* ---------- camera ---------- */
 const V = { mode: "drag", az: 180, alt: 35, fov: 70 };
@@ -1857,21 +1990,21 @@ const shapes = SHAPES.map(([name, alts, fact, lines]) => {
   return { name, alts, fact, lines: l, stars, ...extent(stars, sEq) };
 });
 const gEq = new Float32Array(shapes.length * 3), gH = new Float32Array(shapes.length * 3); shapes.forEach((s, i) => gEq.set(s.mid, i * 3));
-function shapeLines(s, clear, h = sH) { // adds its lines to the path being drawn; clear: how far they end from the stars, h: where these are
+function shapeLines(s, clear, h = sH, all) { // adds its lines to the path being drawn; clear: how far they end from the stars, h: where these are, all: also those whose stars have parted
   for (const l of s.lines) for (let k = 1; k < l.length; k++) {
-    const a = l[k - 1] * 3, b = l[k] * 3, min = camOn ? 0.12 : 0.05; proj(h[a], h[a + 1], h[a + 2]); if (P.c < min) continue; const x = P.x, y = P.y; proj(h[b], h[b + 1], h[b + 2]); if (P.c < min) continue;
+    const a = l[k - 1] * 3, b = l[k] * 3, min = camOn ? 0.12 : 0.05; if (era.on && !all && lineLeft(a, b, h === sH ? sEq : pEq, h === sH ? era.s : era.p) < 0.3) continue; proj(h[a], h[a + 1], h[a + 2]); if (P.c < min) continue; const x = P.x, y = P.y; proj(h[b], h[b + 1], h[b + 2]); if (P.c < min) continue;
     const dx = P.x - x, dy = P.y - y, L = Math.hypot(dx, dy), g = clear / L; if (L > clear * 2 + 2) { ctx.moveTo(x + dx * g, y + dy * g); ctx.lineTo(P.x - dx * g, P.y - dy * g); }
   }
 }
 const chosenShape = () => [pinned, goal].filter((o) => o && o.t === "h").map((o) => o.i);
 function drawShapes() {
   const own = chosenShape(); if (!S.shapes && !own.length) return;
-  ctx.strokeStyle = "rgba(236,160,184,0.7)"; ctx.lineWidth = 1.3; ctx.beginPath(); shapes.forEach((s, i) => { if (S.shapes || own.includes(i)) shapeLines(s, 6); }); ctx.stroke();
+  ctx.strokeStyle = "rgba(236,160,184,0.7)"; ctx.lineWidth = 1.3; ctx.beginPath(); shapes.forEach((s, i) => { if (S.shapes || own.includes(i)) shapeLines(s, 6, sH, own.includes(i)); }); ctx.stroke();
 }
 function labelShapes(place) { // in the middle of a wide one, under a small one. The one you are guided to has its name at the top
   const own = chosenShape();
   shapes.forEach((s, i) => {
-    if ((!S.shapes && !own.includes(i)) || (goal && goal.t === "h" && goal.i === i)) return; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    if ((!S.shapes && !own.includes(i)) || (goal && goal.t === "h" && goal.i === i) || (era.on && !own.includes(i) && apartNow(s.stars, sEq, era.s))) return; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (const k of s.stars) { proj(sH[k * 3], sH[k * 3 + 1], sH[k * 3 + 2]); if (P.c < 0.1) return; x0 = Math.min(x0, P.x); x1 = Math.max(x1, P.x); y0 = Math.min(y0, P.y); y1 = Math.max(y1, P.y); }
     const big = x1 - x0 > 130 && y1 - y0 > 60; proj(gH[i * 3], gH[i * 3 + 1], gH[i * 3 + 2]); const x = big ? P.x : (x0 + x1) / 2, y = big ? P.y : y1 + 18; if (x1 - x0 + y1 - y0 < 24 || x < 0 || x > W || y < 0 || y > H) return;
     const w = place(s.name, x, y, "600 12.5px " + uiFont, "#eca8bc", true); if (w) cands.push({ t: "h", i, x, y: y - 4, w: 8, lx: x, ly: y - 4, lw: w / 2 });
@@ -1906,7 +2039,7 @@ function setPeople(id) {
 const folkName = (f) => (S.own && f.own) || f.en, folkNames = (f) => [...new Set([f.en, f.own, f.say])].filter((x) => x && x !== folkName(f));
 const chosenFolk = () => [pinned, goal].filter((o) => o && o.t === "w").map((o) => o.i);
 function traceFolk(i, r = 8) { // its lines, or a circle around a single star
-  const f = folk[i]; if (!f.one) return shapeLines(f, 5, pH); proj(wH[i * 3], wH[i * 3 + 1], wH[i * 3 + 2]); if (P.c > 0.05) { ctx.moveTo(P.x + r, P.y); ctx.arc(P.x, P.y, r, 0, Math.PI * 2); }
+  const f = folk[i]; if (!f.one) return shapeLines(f, 5, pH, chosenFolk().includes(i)); proj(wH[i * 3], wH[i * 3 + 1], wH[i * 3 + 2]); if (P.c > 0.05) { ctx.moveTo(P.x + r, P.y); ctx.arc(P.x, P.y, r, 0, Math.PI * 2); }
 }
 function folkAt(h, max = 9) { // the one nearest to a direction, by its stars and the lines between them; −1 when none is within `max` degrees
   let best = -1, top = Math.cos(max * D);
@@ -1924,7 +2057,7 @@ function drawFolk() {
 function labelFolk(place) { // under it or above it, or in the middle of a wide one. Small and faint ones get their name closer in
   const own = chosenFolk(), deep = 2.2 + Math.max(0, Math.log2(70 / V.fov)) * 2.4;
   for (const i of [...own, ...(S.lines ? people.filter((k) => !own.includes(k)) : [])]) {
-    const f = folk[i]; if (goal && goal.t === "w" && goal.i === i) continue; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, behind = false;
+    const f = folk[i]; if ((goal && goal.t === "w" && goal.i === i) || (era.on && !own.includes(i) && apartNow(f.stars, pEq, era.p))) continue; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, behind = false;
     for (const k of f.stars) { proj(pH[k * 3], pH[k * 3 + 1], pH[k * 3 + 2]); if (P.c < 0.1) { behind = true; break; } x0 = Math.min(x0, P.x); x1 = Math.max(x1, P.x); y0 = Math.min(y0, P.y); y1 = Math.max(y1, P.y); }
     if (behind || (!own.includes(i) && pMag[f.stars[0]] > deep && x1 - x0 + y1 - y0 < 90)) continue;
     const mid = (x0 + x1) / 2, gap = f.one ? 22 : 18; proj(wH[i * 3], wH[i * 3 + 1], wH[i * 3 + 2]); const spots = [[mid, y1 + gap], [mid, y0 - gap + 9]]; if (x1 - x0 > 130 && y1 - y0 > 60) spots.unshift([P.x, P.y]);
@@ -1984,7 +2117,7 @@ for (let i = 0; i < MILKY.length; i++) {
   mw[row * 361 + l] = v / 63; if (!l) mw[row * 361 + 360] = v / 63; // longitude 360° is 0° again
 }
 // how much of it to show: nothing over a city or suburb, less in daylight and once zoomed in to a small part of it
-const milkyLight = () => (S.milky ? skyHere().milky : 0) * (camOn ? 0.7 : 1) * Math.max(0.35, Math.min(1, (-6 - sunAlt) / 12)) * Math.max(0, Math.min(1, (V.fov - 6) / 14));
+const milkyLight = () => (S.milky ? skyHere().milky : 0) * (camOn ? 0.7 : 1) * Math.max(0.35, Math.min(1, (-6 - dusk()) / 12)) * Math.max(0, Math.min(1, (V.fov - 6) / 14));
 let mwImg = null;
 function drawMilky() {
   const light = milkyLight(); if (!light) return;
@@ -2061,7 +2194,8 @@ async function keepFigures() {
   try { for (const g of fig.list) if (!g.asked) await (await fetch(g.url)).blob(); } catch (e) { fig.kept = false; }
 }
 function drawFigures() {
-  if (!S.figures || people.length || V.fov < 8) return;
+  const held = era.on ? 1 - Math.abs(era.years) / 3e4 : 1; // they dissolve as the stars that they are drawn on part
+  if (!S.figures || people.length || V.fov < 8 || held <= 0) return;
   if (!fig.cv) { startFigures(); setTimeout(keepFigures, 8000); }
   const gl = fig.gl; if (!gl) return;
   const q = Math.min(DPR, 2), w = Math.round(W * q), h = Math.round(H * q), c = fig.cv, aim = conSymAt(F), aims = [aim && figOf(aim.symbol), goal && goal.t === "c" && figOf(CONS[goal.i][0])], axes = [R, U, F].map(eqjOf);
@@ -2070,7 +2204,7 @@ function drawFigures() {
   gl.uniform3fv(fig.at.r, axes[0]); gl.uniform3fv(fig.at.u, axes[1]); gl.uniform3fv(fig.at.f, axes[2]);
   gl.uniform2f(fig.at.s, sc / (W / 2), sc / (H / 2)); gl.uniform1f(fig.at.flat_, camOn ? 1 : 0);
   // half the angle from the middle to a corner of the screen
-  const r = Math.hypot(W, H) / 2 / sc, reach = camOn ? Math.atan(r) : 2 * Math.atan(r / 2), fade = Math.min(1, (V.fov - 8) / 12) * Math.max(0.4, Math.min(1, -sunAlt / 12));
+  const r = Math.hypot(W, H) / 2 / sc, reach = camOn ? Math.atan(r) : 2 * Math.atan(r / 2), fade = held * Math.min(1, (V.fov - 8) / 12) * Math.max(0.4, Math.min(1, -dusk() / 12));
   let any = false;
   fig.list.forEach((g, i) => {
     const off = Math.acos(Math.max(-1, Math.min(1, dot(g.mid, axes[2])))); if (off > reach + g.rad || off + g.rad > 2.6) return;
@@ -2350,7 +2484,7 @@ function draw() {
   if (V.mode === "drag" || !gotOri) setDragCam();
   setScale();
   cands = [];
-  const sky = skyColor();
+  const sky = skyColor(dusk()), then = era.on;
   if (camOn) { ctx.clearRect(0, 0, W, H); ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.fillRect(0, 0, W, H); }
   else { ctx.fillStyle = `rgb(${sky})`; ctx.fillRect(0, 0, W, H); }
   const zf = Math.min(1.9, Math.max(1, Math.pow(70 / V.fov, 0.35)));
@@ -2363,9 +2497,11 @@ function draw() {
   // constellation lines
   if (S.lines && !people.length) {
     ctx.strokeStyle = "rgba(130,160,225,0.34)"; ctx.lineWidth = 1;
+    if (then) era.kept.length = 0;
     ctx.beginPath();
     for (let i = 0; i < NL; i += 2) {
       const j = i * 3;
+      if (then) { const left = lineLeft(j, j + 3, lEq, era.l), q = era.kept[segCon[i >> 1]] = era.kept[segCon[i >> 1]] || [0, 0]; q[0] += left; q[1]++; if (left < 0.05) continue; ctx.stroke(); ctx.beginPath(); ctx.strokeStyle = `rgba(130,160,225,${0.42 * left})`; }
       proj(lH[j], lH[j + 1], lH[j + 2]); if (P.c < (camOn ? 0.12 : 0.05)) continue;
       const x1 = P.x, y1 = P.y;
       proj(lH[j + 3], lH[j + 4], lH[j + 5]); if (P.c < (camOn ? 0.12 : 0.05)) continue;
@@ -2379,14 +2515,14 @@ function draw() {
   }
 
   drawFolk(); drawShapes();
-  const hours = timeBar.open && pinned ? drawPath(pinned) : [], turns = drawLoop();
+  const hours = then ? (pinned && pinned.t === "s" ? drawWay(pinned.i) : []) : timeBar.open && pinned ? drawPath(pinned) : [], turns = drawLoop(), poles = then ? drawPoles() : [];
 
-  drawClusters(deep);
+  if (!then) drawClusters(deep);
 
   // deep-sky objects
   ctx.lineWidth = 1;
   for (let i = 0; i < MES.length; i++) {
-    const m = MES[i], q = SWARMS.get("m" + i), big = photoPx("m" + i); if ((m[3] > dsoLim && !big) || (q && q.px)) continue;
+    const m = MES[i], q = SWARMS.get("m" + i), big = photoPx("m" + i); if ((m[3] > dsoLim && !big) || (q && q.px && !then) || (then && !isGal({ t: "m", i }))) continue;
     proj(mH[i * 3], mH[i * 3 + 1], mH[i * 3 + 2]); if (!onScreen(Math.max(20, big))) continue;
     const x = P.x, y = P.y;
     if (big) { /* its photo shows */ } else if (m[2] === "s" || m[2] === "e" || m[2] === "i") {
@@ -2422,11 +2558,12 @@ function draw() {
     else { ctx.beginPath(); ctx.arc(P.x, P.y, r, 0, Math.PI * 2); ctx.fill(); }
     if (mag < 4.8 || NAMES[i]) cands.push({ t: "s", i, x: P.x, y: P.y, w: (6 - mag) * 4 });
   };
-  for (let i = 0; i < NS && st[i * 4 + 2] <= limMag; i++) drawStar(i); // sorted by magnitude
-  for (const o of [pinned, goal, ...(trail ? trail.stops : [])]) if (o && o.t === "s" && st[o.i * 4 + 2] > limMag) drawStar(o.i, true); // a star someone searched for always shows, and those of a path
+  if (then) { for (const i of era.order) { if (era.mag[i] > limMag) break; drawStar(i); } }
+  else for (let i = 0; i < NS && st[i * 4 + 2] <= limMag; i++) drawStar(i); // sorted by magnitude
+  for (const o of [pinned, goal, ...(trail ? trail.stops : [])]) if (o && o.t === "s" && (then ? era.mag[o.i] : st[o.i * 4 + 2]) > limMag) drawStar(o.i, true); // a star someone searched for always shows, and those of a path
 
   // sun, moon, planets (true size once zoomed in far enough)
-  for (const k of BACK_TO_FRONT) {
+  if (!then) for (const k of BACK_TO_FRONT) {
     const b = bod[k];
     const w = WIKI[b.n], rTrue = w && b.dist ? (w.r / (b.dist * AU_KM)) * sc : 0;
     const r0 = b.r * Math.min(2.2, zf * (b.n === "Sun" || b.n === "Moon" ? 70 / V.fov : 1)), r = Math.max(r0, rTrue), big = rTrue > r0;
@@ -2451,10 +2588,10 @@ function draw() {
     if (b.disc > DISC) cands = cands.filter((c) => Math.hypot(c.x - x, c.y - y) > b.disc); // what it hides
     cands.push({ t: "b", i: k, x, y, w: 40 });
   }
-  drawMoons("Jupiter"); drawMoons("Saturn");
+  if (!then) { drawMoons("Jupiter"); drawMoons("Saturn"); }
   // dwarf planets and large asteroids
   ctx.strokeStyle = "rgba(196,178,240,0.9)"; ctx.lineWidth = 1.2;
-  for (let i = 0; i < minors.length; i++) {
+  if (!then) for (let i = 0; i < minors.length; i++) {
     const m = minors[i]; if (!m.h || (m.el.comet && !cometShown(m))) continue;
     proj(m.h[0], m.h[1], m.h[2]); if (!onScreen(10)) continue;
     if (m.el.comet) { drawComet(m); cands.push({ t: "k", i, x: P.x, y: P.y, w: 18 - m.mag * 0.5 }); continue; }
@@ -2463,7 +2600,7 @@ function draw() {
     cands.push({ t: "k", i, x: P.x, y: P.y, w: 14 - m.mag * 0.5 });
   }
 
-  drawAurora(); drawStation(); drawRadiants();
+  if (!then) { drawAurora(); drawStation(); drawRadiants(); }
 
   document.body.classList.toggle("moonlit", cands.some((c) => c.t === "b" && c.i && bod[c.i].disc > DISC && c.y - bod[c.i].disc < barEnd)); // a darker top bar, so that it can be read on the Moon or a planet
   // labels
@@ -2482,50 +2619,52 @@ function draw() {
   const mark = trail ? trail.stops[trail.at] : goal, beside = (t, i, d) => (mark && mark.t === t && mark.i === i ? Math.max(d, ringR(mark, 22) + 6) : d); // clear of the rings around the object you are guided to
   if (camOn) { ctx.shadowColor = "rgba(0,0,0,0.95)"; ctx.shadowBlur = 4; }
   if (S.labels) {
-    ctx.textBaseline = "alphabetic"; if (trail || bod.some((b, k) => k && b.disc >= 45)) document.querySelectorAll(".zoom button, .guide, .card").forEach((e) => { const q = e.getBoundingClientRect(); if (q.width) boxes.push([q.x, q.y, q.width, q.height]); }); // no names behind the buttons
+    ctx.textBaseline = "alphabetic"; if (trail || then || bod.some((b, k) => k && b.disc >= 45)) document.querySelectorAll(".zoom button, .guide, .card").forEach((e) => { const q = e.getBoundingClientRect(); if (q.width) boxes.push([q.x, q.y, q.width, q.height]); }); // no names behind the buttons
     if (trail) labelTrail(place, boxes, named);
-    labelLuna(place); labelLands(place);
+    if (!then) { labelLuna(place); labelLands(place); }
+    for (const p of poles) place(p.txt, p.x + 10, p.y + 4, "500 12px " + uiFont, "rgba(241,180,92,0.95)");
     hidden = cands.filter((c) => c.t === "b" && bod[c.i].disc > DISC).map((c) => [c.x, c.y, bod[c.i].disc, c.i]);
     for (const h of hours) place(h.txt, h.x + 7, h.y - 6, "500 12px " + uiFont, "rgba(233,237,246,0.85)");
     const iss = cands.find((c) => c.t === "z"); if (iss) place("Space Station", iss.x + beside("z", iss.i, 20), iss.y + 5, "600 13px " + uiFont, "#ffffff");
     for (const c of cands) if (c.t === "r") place(SHOWERS[c.i][0], c.x + beside("r", c.i, 13), c.y + 4, "500 12px " + uiFont, "rgba(190,206,245,0.95)");
-    for (let k = 0; k < bod.length; k++) {
+    if (!then) for (let k = 0; k < bod.length; k++) {
       const b = bod[k]; proj(b.h[0], b.h[1], b.h[2]); if (!onScreen(0) || (k && b.px >= 75)) continue; // it carries the names of its seas and craters then
       place(b.n, P.x + beside("b", k, Math.max(10, b.px + 5)), P.y + 4, "600 13px " + uiFont, b.n === "Pluto" ? "rgba(214,195,174,0.9)" : "#f3c98a");
     }
     if (turns) labelLoop(place, turns);
-    const discs = hidden; if (V.fov < 4) for (const m of MOONS) {
+    const discs = hidden; if (V.fov < 4 && !then) for (const m of MOONS) {
       if (!m.h || (m.mag > 12 && V.fov > 2)) continue; hidden = m.far ? discs : discs.filter((d) => bod[d[3]].n !== m.p);
       proj(m.h[0], m.h[1], m.h[2]); if (!onScreen(0)) continue;
       place(m.n, P.x + beside("n", MOONS.indexOf(m), 6), P.y - 5, "500 11.5px " + uiFont, "rgba(236,230,214,0.88)", false, bod[bodyI(m.p)].disc > DISC);
     }
     hidden = discs;
-    for (const m of minors) {
+    if (!then) for (const m of minors) {
       const c = !!m.el.comet; if (!m.h || !(m.mag < (c ? 11 : 9) || V.fov < 30) || (c && !cometShown(m))) continue;
       proj(m.h[0], m.h[1], m.h[2]); if (!onScreen(0)) continue;
       place(m.el[0], P.x + beside("k", minors.indexOf(m), 7), P.y + (c ? 14 : 4), "500 12px " + uiFont, c ? "rgba(168,238,220,0.92)" : "rgba(204,188,244,0.9)");
     }
     const starLim = 1.9 + Math.max(0, Math.log2(70 / V.fov)) * 1.3;
-    for (let i = 0; i < NS; i++) {
-      const mag = st[i * 4 + 2]; if (mag > starLim || mag > limMag) break;
-      const n = NAMES[i]; if (!n || !n[0]) continue;
+    for (let k = 0; k < (then ? era.order.length : NS); k++) {
+      const i = then ? era.order[k] : k, mag = then ? era.mag[i] : st[i * 4 + 2]; if (mag > starLim || mag > limMag) break;
+      const n = NAMES[i], name = (n && n[0]) || (then && mag < starLim - 0.5 && starName(i)); if (!name) continue;
       proj(sH[i * 3], sH[i * 3 + 1], sH[i * 3 + 2]); if (!onScreen(0)) continue;
-      place(n[0], P.x + beside("s", i, 7), P.y - 5, "500 12.5px " + uiFont, "rgba(225,232,245,0.82)");
+      place(name, P.x + beside("s", i, 7), P.y - 5, "500 12.5px " + uiFont, "rgba(225,232,245,0.82)");
     }
     for (let i = 0; i < MES.length; i++) {
-      const m = MES[i]; if (nearPx({ t: "m", i })) continue; if (m[3] > dsoLim || (m[3] > 6.5 && V.fov > 40)) continue;
+      const m = MES[i]; if (nearPx({ t: "m", i }) || (then && !isGal({ t: "m", i }))) continue; if (m[3] > dsoLim || (m[3] > 6.5 && V.fov > 40)) continue;
       proj(mH[i * 3], mH[i * 3 + 1], mH[i * 3 + 2]); if (!onScreen(0)) continue;
       place(m[1] || m[0], P.x + beside("m", i, 8), P.y + 12, "italic 400 14px " + dispFont, "rgba(175,195,235,0.8)");
     }
-    labelFolk(place); labelShapes(place); labelDSO(place, beside); labelClusters(place); labelPhotos(place);
+    labelFolk(place); labelShapes(place); labelDSO(place, beside); if (!then) labelClusters(place); labelPhotos(place);
     if (S.lines && !people.length) for (let i = 0; i < CONS.length; i++) {
+      if (then && era.kept[i] && era.kept[i][0] < era.kept[i][1] * 0.45) continue; // it has come apart
       proj(cH[i * 3], cH[i * 3 + 1], cH[i * 3 + 2]); if (!onScreen(0) || P.c < 0.2) continue;
       place(CONS[i][1].toUpperCase(), P.x, P.y, "500 11px " + uiFont, "rgba(150,172,222,0.62)", true);
     }
   }
 
   ctx.shadowBlur = 0;
-  drawGround(sky);
+  if (!then) drawGround(sky);
   drawGuide();
   drawReticle();
   if (timeBar.open) drawTape();
@@ -2666,14 +2805,14 @@ function drawReticle() {
     const d = awayFrom(c, cx, cy); if (d > rad) continue;
     const s = d - c.w; if (s < bs) { bs = s; best = c; }
   }
-  target = best;
+  target = era.on && dot(F, era.look) > 0.99999 ? null : best; // as the time goes by, the card stays with the brightest star until the map is turned
   if (trail && byHand()) return; // the circle on the map is the view of the binoculars, not of the phone
   const show = pinned && (pinned.t === "w" || pinned.t === "h") ? pinned : pinned ? findCand(pinned) : target; // a pattern is marked even where its name finds no room
   ctx.strokeStyle = target && !pinned ? "rgba(241,180,92,0.95)" : "rgba(233,237,246,0.55)";
   ctx.lineWidth = 1.4;
   const g = 22;
   const near = pinned || goal;
-  if (!bod.some((b) => b.px > g && bodyAt(b, b.px)) && !(near && nearPx(near) && isNear(near) && !camOn)) { // not across the face of a planet or the Moon, a cluster or a photo
+  if ((era.on || !bod.some((b) => b.px > g && bodyAt(b, b.px))) && !(near && nearPx(near) && isNear(near) && !camOn)) { // not across the face of a planet or the Moon, a cluster or a photo
     for (let q = 0; q < 4; q++) {
       const a = q * Math.PI / 2 + Math.PI / 4;
       ctx.beginPath(); ctx.arc(cx, cy, g, a - 0.45, a + 0.45); ctx.stroke();
@@ -2682,7 +2821,7 @@ function drawReticle() {
   }
   if (show && !(goal && goal.t === show.t && goal.i === show.i)) {
     ctx.strokeStyle = "#f1b45c"; ctx.lineWidth = 1.6;
-    if (show.t === "h") { ctx.lineWidth = 2; ctx.beginPath(); shapeLines(shapes[show.i], 6); ctx.stroke(); } else if (show.t === "w") { ctx.lineWidth = 2; ctx.beginPath(); traceFolk(show.i, 13); ctx.stroke(); } else ring(show, show.x, show.y, 13);
+    if (show.t === "h") { ctx.lineWidth = 2; ctx.beginPath(); shapeLines(shapes[show.i], 6, sH, true); ctx.stroke(); } else if (show.t === "w") { ctx.lineWidth = 2; ctx.beginPath(); traceFolk(show.i, 13); ctx.stroke(); } else ring(show, show.x, show.y, 13);
   }
 }
 function findCand(p) { return cands.find((c) => c.t === p.t && c.i === p.i) || null; }
@@ -3265,7 +3404,7 @@ const photos = PICS.map(([name, ra, dec, w, pw, ph, r, by, lic, page, ids]) => {
 {
   const size = (id, m) => (m ? parseFloat((MINFO[id] || [])[7]) : 0) / 2, key = new Map();
   MES.forEach((m, i) => key.set(m[0], ["m" + i, size(m[0], true)])); DS.forEach((o, i) => key.set(o[0], ["d" + i, (o[5] || 0) / 2]));
-  for (const p of photos) p.ids.forEach((id, k) => { const q = key.get(id); if (q) photoOf.set(q[0], { p, r: k ? q[1] || p.w / 16 : p.r }); }); // r: the radius of this object in arcminutes
+  for (const p of photos) p.ids.forEach((id, k) => { const q = key.get(id); if (q) { p.gal = isGal({ t: q[0][0], i: +q[0].slice(1) }); photoOf.set(q[0], { p, r: k ? q[1] || p.w / 16 : p.r }); } }); // r: the radius of this object in arcminutes
 }
 const photoFade = (key) => { const q = photoOf.get(key); return q ? q.p.fade : 0; };
 function photoPx(key) { // the radius of an object on the screen, 0 as long as its photo doesn't show or it is only a dot on it
@@ -3282,7 +3421,7 @@ function drawPhotos() {
   const now = performance.now(), [r, u, f] = [R, U, F].map(eqjOf), px = D / 60 * sc, sel = goal || pinned, own = sel && photoOf.get(sel.t + sel.i); // px: pixels per arcminute
   const pt = (v) => { const k = 2 / Math.max(1 + dot(v, f), 1e-4) * sc; return [cx + dot(v, r) * k, cy - dot(v, u) * k]; };
   for (const p of photos) {
-    const was = p.fade; p.fade = 0; p.mid = false; if (!S.photos || camOn || dot(p.at, f) < 0.2) continue;
+    const was = p.fade; p.fade = 0; p.mid = false; if (!S.photos || camOn || (era.on && !p.gal) || dot(p.at, f) < 0.2) continue;
     const size = Math.max(p.r, Math.max(p.w, p.h) * 0.15) * px; if (size < 8) continue; // too small to be more than a dot
     const [x, y] = pt(p.at), room = Math.hypot(p.w, p.h) / 2 * px * 1.1; if (x < -room || y < -room || x > W + room || y > H + room) continue;
     if (!p.im) { loadPhoto(p); continue; }
@@ -3308,7 +3447,7 @@ function drawDSO() {
   const lim = dsoLimit(), pxArc = sc * D / 60;
   ctx.lineWidth = 1;
   for (let i = 0; i < NDS; i++) {
-    const o = DS[i], m = dMag(o), bh = o[2] === "BH", q = SWARMS.get("d" + i), big = photoPx("d" + i); if ((m > lim && !bh && !big) || (q && q.px)) continue;
+    const o = DS[i], m = dMag(o), bh = o[2] === "BH", q = SWARMS.get("d" + i), big = photoPx("d" + i); if ((m > lim && !bh && !big) || (q && q.px) || (era.on && !isGal({ t: "d", i }))) continue;
     proj(dH[i * 3], dH[i * 3 + 1], dH[i * 3 + 2]); if (!onScreen(Math.max(30, big))) continue;
     const x = P.x, y = P.y, gal = o[2] !== "GCl" && o[2][0] === "G";
     const rMaj = o[5] * pxArc / 2, rMin = (o[6] || o[5]) * pxArc / 2;
@@ -3335,7 +3474,7 @@ function drawDSO() {
     cands.push({ t: "d", i, x, y, w: Math.max(0, 5 - m * 0.4) });
   }
   ctx.strokeStyle = "rgba(118,214,204,0.9)"; ctx.lineWidth = 1.2;
-  for (let i = 0; i < DF.length; i++) {
+  if (!era.on) for (let i = 0; i < DF.length; i++) {
     proj(fH[i * 3], fH[i * 3 + 1], fH[i * 3 + 2]); if (!onScreen(10)) continue;
     ctx.strokeRect(P.x - 4, P.y - 4, 8, 8);
     cands.push({ t: "f", i, x: P.x, y: P.y, w: 3 });
@@ -3345,11 +3484,11 @@ function labelDSO(place, beside) {
   const lim = dsoLimit();
   for (let i = 0; i < NDS; i++) {
     const o = DS[i], m = dMag(o), bh = o[2] === "BH";
-    if (nearPx({ t: "d", i })) continue; if (bh ? V.fov > 60 : (m > lim || !(o[1] ? m <= lim - 1.5 || V.fov < 15 : V.fov < 5))) continue;
+    if (nearPx({ t: "d", i }) || (era.on && !isGal({ t: "d", i }))) continue; if (bh ? V.fov > 60 : (m > lim || !(o[1] ? m <= lim - 1.5 || V.fov < 15 : V.fov < 5))) continue;
     proj(dH[i * 3], dH[i * 3 + 1], dH[i * 3 + 2]); if (!onScreen(0)) continue;
     place(o[1] || o[0], P.x + beside("d", i, 8), P.y + 12, "italic 400 13px " + dispFont, bh ? "rgba(255,196,130,0.95)" : "rgba(160,182,228,0.75)");
   }
-  for (let i = 0; i < DF.length; i++) {
+  if (!era.on) for (let i = 0; i < DF.length; i++) {
     proj(fH[i * 3], fH[i * 3 + 1], fH[i * 3 + 2]); if (!onScreen(0)) continue;
     place(DF[i].name, P.x + beside("f", i, 8), P.y + 4, "500 12px " + uiFont, "rgba(118,214,204,0.9)");
   }
@@ -3445,7 +3584,10 @@ function mesAliases(m, mname, alts) {
   return [m[0], other, m[6], ...(alts || [])].filter((x, i, a) => x && fold(x) !== name && a.indexOf(x) === i);
 }
 let lastKey = "", lastObj = "", cardDirty = true;
-function describe(o) {
+const describe = (o) => (era.on && o ? describeThen(o) : describeNow(o));
+// what the card is about: the chosen object, or the one in the crosshair. At other times it is the brightest star when there is none, or while the stars move
+const cardObj = () => pinned || target || (era.on && era.order.length ? { t: "s", i: era.order[0] } : null);
+function describeNow(o) {
   if (!o || o.t === "c") {
     const cv3 = o && [cH[o.i * 3], cH[o.i * 3 + 1], cH[o.i * 3 + 2]];
     const aa = altaz(o ? cv3 : F), c = o ? { symbol: CONS[o.i][0], name: CONS[o.i][1] } : conSymAt(F), ci = c && CINFO[c.symbol];
@@ -3505,25 +3647,23 @@ let cardT = -1e9;
 function updateCard(force) {
   // throttled; cardDirty stays set until the card really matches the view, so the last frame of a drag is never lost
   const now = performance.now(); if (!force && now - cardT < 180) return; cardT = now; cardDirty = false;
-  const o = pinned || target, d = describe(o), guided = !!(o && goal && goal.t === o.t && goal.i === o.i), fav = isSaved(o), pass = d.pass != null ? d.pass : passTxt(o);
+  const o = cardObj(), d = describe(o), guided = !!(o && goal && goal.t === o.t && goal.i === o.i), fav = isSaved(o), pass = d.pass != null ? d.pass : passTxt(o), [s2, s3] = d.b || [["Altitude", d.alt == null ? "—" : altTxt(d.alt)], ["Direction", d.az == null ? "—" : dirTxt(d.az)]];
   const up = !!o && (hasNear(o) || ((o.t === "b" || o.t === "o") && hostOf(o).i > 0)), near = up && isNear(o), shot = o && photoPx(o.t + o.i) ? photoOf.get(o.t + o.i).p : null, zoom = near || (up && (guided || byHand() || !!findCand(hasNear(o) ? o : hostOf(o))));
-  const altS = d.alt == null ? "—" : altTxt(d.alt), azS = d.az == null ? "—" : dirTxt(d.az);
-  const k = JSON.stringify([d.key, d.kind, d.name, d.alias, d.a, d.s1l, d.s1, altS, azS, pass, d.fact, d.meta, guided, fav, !o, near, zoom, S.loops && !trail, shot && shot.name]);
+  const k = JSON.stringify([d.key, d.kind, d.name, d.alias, d.a, d.s1l, d.s1, s2, s3, pass, d.fact, d.meta, guided, fav, !o, near, zoom, S.loops && !trail, shot && shot.name]);
   if (k === lastKey) return; lastKey = k;
   $("kind").textContent = d.kind; $("name").textContent = d.name;
   $("alias").textContent = d.alias; $("alias").hidden = !d.alias;
   $("statsA").hidden = !d.a.length;
   d.a.forEach(([l, v], j) => { $("a" + (j + 1) + "l").textContent = l; $("a" + (j + 1)).textContent = v; $("a" + (j + 1)).title = v; });
   $("s1l").textContent = d.s1l; $("s1").textContent = d.s1; $("s1").title = d.s1;
-  $("s2").textContent = altS;
-  $("s3").textContent = azS;
+  for (const [id, q] of [["s2", s2], ["s3", s3]]) { $(id).parentNode.hidden = !q; if (q) { $(id + "l").textContent = q[0]; $(id).textContent = $(id).title = q[1]; } }
   $("pass").textContent = pass; $("pass").hidden = !pass;
   $("fact").textContent = d.fact; $("fact").hidden = !d.fact;
   $("meta").textContent = d.meta; $("meta").hidden = !d.meta;
   $("credit").hidden = !shot; if (shot) creditPhoto(shot);
   $("goBtn").hidden = !o || guided || zoom;
   $("nearBtn").hidden = !zoom; $("nearBtn").classList.toggle("in", near); $("nearBtn").title = near ? "Back to the sky" : "Close-up"; $("nearBtn").setAttribute("aria-label", $("nearBtn").title);
-  $("favBtn").hidden = !o || o.t === "l" || o.t === "o" || o.t === "r" || o.t === "a"; $("favBtn").setAttribute("aria-pressed", fav);
+  $("favBtn").hidden = !o || (o.t === "s" && o.i >= NS) || o.t === "l" || o.t === "o" || o.t === "r" || o.t === "a"; $("favBtn").setAttribute("aria-pressed", fav);
   $("photoBtn").hidden = !photoTitles(o); $("loopBtn").hidden = !moves(o); $("loopBtn").setAttribute("aria-pressed", !!S.loops && !near && !trail);
   if (d.key !== lastObj) { lastObj = d.key; $("cardText").scrollTop = 0; }
 }
@@ -3548,11 +3688,12 @@ function tzLabel(ms) {
 }
 function fmtClock() {
   const ms = skyDate.getTime(), other = parts(ms, S.tz).year !== parts(Date.now(), S.tz).year;
-  const s = fmtTime(ms, other ? { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }
+  const s = era.on ? ageTxt(era.years) : fmtTime(ms, other ? { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }
     : { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-  $("clock").textContent = s;
-  $("timeBtn").setAttribute("aria-label", (T === null ? "Live time " : "Chosen time ") + s + ". Change the time");
-  $("clock").className = T === null ? "" : "shift"; $("nowBtn").hidden = T === null;
+  $("clock").textContent = s; const far = era.on && s.match(/^(.*[0-9](?: million)?) (.+)$/); $("placeBtn").hidden = !!far; // the time takes the line of the place as well
+  if (far) { const b = document.createElement("b"); b.textContent = far[1]; $("clock").replaceChildren(b, " " + far[2]); }
+  $("timeBtn").setAttribute("aria-label", (T === null && !era.on ? "Live time " : "Chosen time ") + s + ". Change the time");
+  $("clock").className = T === null && !era.on ? "" : "shift"; $("nowBtn").hidden = T === null && !era.on;
   $("placeName").textContent = S.place || fmtCoord();
 }
 const placeLine = () => {
@@ -3788,7 +3929,7 @@ function failPoint(msg) {
 function setMode(m) {
   V.mode = m; lock = null; fromPoint = false; if (zoomed) { V.fov = zoomed; zoomed = null; }
   $("modeDrag").setAttribute("aria-pressed", m === "drag"); $("modePoint").setAttribute("aria-pressed", m === "point");
-  $("alignBtn").hidden = m !== "point";
+  $("alignBtn").hidden = m !== "point" || era.on;
   if (m === "drag") clearTimeout(oriTimer);
   if (m === "drag" && camOn) stopCam();
   if (m === "drag" && F) { // keep looking where the phone pointed
@@ -3993,7 +4134,7 @@ function drawGuide() {
   const sep = Math.acos(Math.max(-1, Math.min(1, dot(norm(h), F)))) / D;
   const zp = goalPass(), wait = zp && !passOn(zp) ? hm(zp.start.t) : landAway(goal) && comesRound(lands[goal.i]) ? facesTxt(facing(goal.i), goal.i) : "";
   proj(h[0], h[1], h[2]); const far = V.mode === "point" && gotOri || !(onScreen(0) && P.c > 0);
-  const txt = [name, wait, far && `${sep < 1 ? sep.toFixed(1) : Math.round(sep)}°`, aa.alt < 0 && "below horizon"].filter(Boolean).join(" · ");
+  const txt = [name, wait, far && `${sep < 1 ? sep.toFixed(1) : Math.round(sep)}°`, aa.alt < 0 && !era.on && "below horizon"].filter(Boolean).join(" · ");
   if ($("guideTxt").textContent !== txt) $("guideTxt").textContent = txt;
   $("guideNext").hidden = !(trail && trail.at < trail.stops.length - 1) && !nextStop();
   gl.hidden = false;
@@ -4015,7 +4156,7 @@ function drawGuide() {
     }
     ctx.stroke();
   }
-  if (goal.t === "h") { ctx.strokeStyle = GREEN; ctx.lineWidth = (S.red ? 4.2 : 3) * pulse; ctx.shadowColor = glow; ctx.shadowBlur = 6; ctx.beginPath(); shapeLines(shapes[goal.i], 6); ctx.stroke(); }
+  if (goal.t === "h") { ctx.strokeStyle = GREEN; ctx.lineWidth = (S.red ? 4.2 : 3) * pulse; ctx.shadowColor = glow; ctx.shadowBlur = 6; ctx.beginPath(); shapeLines(shapes[goal.i], 6, sH, true); ctx.stroke(); }
   if (goal.t === "w") { ctx.strokeStyle = GREEN; ctx.lineWidth = (S.red ? 4.2 : 3) * pulse; ctx.shadowColor = glow; ctx.shadowBlur = 6; ctx.beginPath(); traceFolk(goal.i, S.red ? 19 : 17); ctx.stroke(); }
   proj(h[0], h[1], h[2]);
   if (onScreen(0) && P.c > 0) {
@@ -4035,7 +4176,7 @@ function drawGuide() {
   }
   ctx.restore();
 }
-function setGoal(g, near) { endCheck(); goal = g; walk = back = null; endTrail(); if (g) { $("notice").hidden = true; pinned = { t: g.t, i: g.i }; } dirty = true; updateCard(true); if (g) turnTo(g, near); }
+function setGoal(g, near) { endCheck(); if (g && !lasts(g)) endAges(); goal = g; walk = back = null; endTrail(); if (g) { $("notice").hidden = true; pinned = { t: g.t, i: g.i }; } dirty = true; updateCard(true); if (g) turnTo(g, near); }
 // In Drag mode the map turns to an object chosen in a list. fly: the turn under way. zoomed: the zoom from before the map zoomed in by itself.
 // lock: the object that stays in the middle while time moves, as long as the map is zoomed in on it
 let fly = null, zoomed = null, lock = null;
@@ -4085,12 +4226,12 @@ $("guideStop").onclick = () => { endCheck(); goal = walk = null; endTrail(); dir
 // the button on the card: up close, and back to the sky. From Point mode it goes to Drag mode for the close-up and back again
 let fromPoint = false;
 $("nearBtn").onclick = () => {
-  const o = pinned || target; if (!o) return; const b = hasNear(o) ? { t: o.t, i: o.i } : hostOf(o);
+  const o = cardObj(); if (!o) return; const b = hasNear(o) ? { t: o.t, i: o.i } : hostOf(o);
   if (isNear(o)) { if (fromPoint) { const cam = fromPoint === "cam"; return enterPoint().then(() => { if (cam && V.mode === "point") startCam(); }); } pinned = b; turnTo(b, 60); }
   else { const p = !byHand() && (camOn ? "cam" : true); if (p) setMode("drag"); fromPoint = p; setGoal({ t: o.t, i: o.i }); }
   dirty = true; updateCard(true);
 };
-$("goBtn").onclick = () => { const o = pinned || target; if (o) setGoal({ t: o.t, i: o.i }); };
+$("goBtn").onclick = () => { const o = cardObj(); if (o) setGoal({ t: o.t, i: o.i }); };
 
 /* ---------- find it by ear ---------- */
 // In Point mode beeps lead to the object, for eyes that stay on the sky: the closer the phone points to it, the faster and higher they are. On it, two
@@ -4152,7 +4293,7 @@ function pathTo(o) {
 }
 // a path is offered for what binoculars or a telescope show and the eye doesn't, or only as a smudge
 function pathFor(g) {
-  if (!g || !"mdbks".includes(g.t) || (g.t === "d" && DS[g.i][2] === "BH")) return null;
+  if (!g || era.on || !"mdbks".includes(g.t) || (g.t === "d" && DS[g.i][2] === "BH")) return null;
   const mag = magOf(g); if (mag > 12.5 || !(gearFor(g) || (mag >= 3 && "md".includes(g.t)))) return null;
   const h = goalH(g); if (!h || h[2] < 0) return null;
   const key = [g.t, g.i, S.sky, S.lat, S.lon, Math.floor(skyMs() / 9e5)].join(); if (!trailFor || trailFor.key !== key) trailFor = { key, stops: pathTo(g) };
@@ -4250,6 +4391,7 @@ function checkFrom() {
   return null;
 }
 function startCheck() {
+  endAges();
   const at = checkFrom(), now = Date.now(); if (at === null) return toast("The nights are too light now.");
   if (at > now) return toast(`Too bright now. Try it from ${noonBefore(at) === noonBefore(now) ? "" : fmtTime(at, { weekday: "short", day: "numeric", month: "short" }) + ", "}${hm(at)}.`);
   if (T !== null) { T = null; updateSky(); fmtClock(); }
@@ -4282,7 +4424,7 @@ function drawHop(col) { // the way from the bright star to the one asked about
 // from how many days before the displayed one to how many after, and the days from point to point
 const LOOP = { Mercury: [-20, 100, 1], Venus: [-30, 150, 2], Mars: [-60, 300, 2], comet: [-60, 120, 1], far: [-90, 400, 3] };
 const moves = (o) => !!o && ((o.t === "b" && o.i > 1) || (o.t === "k" && !!minors[o.i].h));
-const loopOf = () => { const o = pinned || goal; return S.loops && !trail && !check && moves(o) ? o : null; }, loopSeen = () => { const o = loopOf(); return o && !(o.t === "b" && WIKI[bod[o.i].n].r / (bod[o.i].dist * AU_KM) * sc > DISC) ? o : null; }; // not in a close-up
+const loopOf = () => { const o = pinned || goal; return S.loops && !trail && !check && !era.on && moves(o) ? o : null; }, loopSeen = () => { const o = loopOf(); return o && !(o.t === "b" && WIKI[bod[o.i].n].r / (bod[o.i].dist * AU_KM) * sc > DISC) ? o : null; }; // not in a close-up
 let loopNow = { key: "" };
 function loopPath(o) { // { pts: [{ v, at, back }], months, turns, mid, wide }: directions among the stars (equatorial, J2000)
   const day = Math.floor(skyMs() / 864e5), key = [o.t, o.i, day].join(); if (loopNow.key === key) return loopNow;
@@ -4423,7 +4565,7 @@ function buildFind() {
   const moonside = (known) => LUNA.forEach((f, i) => { if (!f[7] === !known) add(f[0], f[2] + " on the Moon", "l", i, [f[1]], known ? 0 : 12); });
   moonside(true);
   lands.forEach((f, i) => add(f.name, f.ring ? f.kind + (f.kind === "Ring" ? " of " : " in the rings of ") + f.p : f.kind + " on " + f.p, "o", i, [f.other, f.p === "Mars" && f.name === "Solis Lacus" && "Eye of Mars"], f.known ? 0 : 12));
-  for (let i = 0; i < NS; i++) { const n = NAMES[i]; if (n && (n[0] || n[1])) add(n[0] || n[1], "Star" + (n[0] && n[1] ? " · " + n[1] : ""), "s", i, [n[1], spellGreek(n[1])]); if (n && n[0]) everyday(n[0], "s", i, n[0]); }
+  for (let i = 0; i < era.all; i++) { const n = NAMES[i]; if (n && (n[0] || n[1])) add(n[0] || n[1], "Star" + (n[0] && n[1] ? " · " + n[1] : ""), "s", i, [n[1], spellGreek(n[1])]); if (n && n[0]) everyday(n[0], "s", i, n[0]); }
   MES.forEach((m, i) => { const mi = MINFO[m[0]] || []; everyday(m[0], "m", i, mesName(m)); add(mesName(m), "Messier " + m[0], "m", i, [m[0], m[6], mi[0], ...(mi[6] || [])]); });
   DS.forEach((o, i) => everyday(o[2] === "BH" ? "SgrA" : o[0], "d", i, o[1] || o[0]));
   DS.forEach((o, i) => add(o[1] || o[0], "Deep-sky · " + (DTYPE[o[2]] || o[2]), "d", i, [o[0], o[14] && "Caldwell " + o[14], o[2] === "BH" && "black hole galactic centre center milky way supermassive"]));
@@ -4609,7 +4751,7 @@ function fillTime() {
 function setWall(w) {
   const y = new Date(w).getUTCFullYear();
   if (y < 1000 || y > 2999) return toast("Pick a date between the years 1000 and 2999.");
-  endCheck(); T = w; atMs = wallToUtc(w); updateSky(); fmtClock(); fillTime();
+  endCheck(); endAges(); T = w; atMs = wallToUtc(w); updateSky(); fmtClock(); fillTime();
 }
 function readInputs() {
   const d = $("fDate").value.split("-").map(Number), t = ($("fTime").value || "00:00").split(":").map(Number);
@@ -4621,7 +4763,7 @@ function readInputs() {
 $("fDate").onchange = readInputs; $("fTime").onchange = readInputs;
 $("fDate").onblur = () => { const y = parseInt($("fDate").value, 10); if (!(y >= 1000 && y <= 2999)) { if (y) toast("Pick a date between the years 1000 and 2999."); fillTime(); } };
 document.querySelectorAll("[data-step]").forEach((b) => (b.onclick = () => setWall(curWall() + +b.dataset.step * 60000)));
-$("liveBtn").onclick = $("nowBtn").onclick = () => { T = null; updateSky(); fmtClock(); fillTime(); if (zoomed && goal) turnTo(goal); };
+$("liveBtn").onclick = $("nowBtn").onclick = () => { endAges(); T = null; updateSky(); fmtClock(); fillTime(); if (zoomed && goal) turnTo(goal); };
 $("duskBtn").onclick = () => {
   const n = night(true), t = n.dark || n.naut || (n.set != null ? n.set + 36e5 : null);
   setWall(t != null ? Math.ceil(utcToWall(t) / 3e5) * 3e5 : n.noon + 10 * 36e5);
@@ -4633,17 +4775,19 @@ const HOUR_PX = 36, tape = $("tape");
 const hourTxt = (h) => (HOUR === "numeric" ? (h % 12 || 12) + (h < 12 ? " AM" : " PM") : pad(h));
 function setMoment(ms) { // like setWall, but light enough to follow a finger
   const w = utcToWall(ms), y = new Date(w).getUTCFullYear(); if (y < 1000 || y > 2999) return false;
-  T = w; atMs = ms; updateSky(); fmtClock(); return true;
+  endAges(); T = w; atMs = ms; updateSky(); fmtClock(); return true;
 }
 function openTimeBar(on) {
-  if (on) endCheck();
+  if (on) endCheck(); else { playAges(false); if (Math.abs(era.years) < 50) endAges(); }
   timeBar.open = on; timeBar.v = 0; $("timeBar").hidden = !on; document.body.classList.toggle("timing", on);
   $("timeBtn").setAttribute("aria-expanded", on); showCard(); dirty = true;
+  if (lock && lock.t === "p") turnTo(lock); // a path or a loop fits into the room that is left
 }
 $("timeBtn").onclick = () => openTimeBar(!timeBar.open);
 $("timeClose").onclick = () => openTimeBar(false);
-const pull = (px) => { timeBar.to = (timeBar.to == null ? skyMs() : timeBar.to) - px / HOUR_PX * 36e5; }; // applied once a frame
-tape.addEventListener("pointerdown", (e) => { if (timeBar.id != null) return; tape.setPointerCapture(e.pointerId); Object.assign(timeBar, { id: e.pointerId, x: e.clientX, x0: e.clientX, v: 0, at: e.timeStamp, moved: false }); });
+const pull = (px) => { timeBar.to = era.on ? (timeBar.to == null ? agePx(era.years) : timeBar.to) - px : (timeBar.to == null ? skyMs() : timeBar.to) - px / HOUR_PX * 36e5; }; // applied once a frame
+$("tapeHours").onclick = endAges; $("tapeAges").onclick = startAges; $("playBtn").onclick = () => playAges(!era.play);
+tape.addEventListener("pointerdown", (e) => { if (timeBar.id != null) return; if (era.play) playAges(false); tape.setPointerCapture(e.pointerId); Object.assign(timeBar, { id: e.pointerId, x: e.clientX, x0: e.clientX, v: 0, at: e.timeStamp, moved: false }); });
 tape.addEventListener("pointermove", (e) => {
   if (e.pointerId !== timeBar.id) return;
   if (!timeBar.moved && Math.abs(e.clientX - timeBar.x0) < 4) return;
@@ -4664,12 +4808,28 @@ tape.addEventListener("keydown", (e) => {
 function stepTime(now) { // once a frame: the finger's pull, then the tape runs out
   const dt = Math.min(50, now - timeBar.last); timeBar.last = now;
   if (timeBar.id == null && timeBar.v) { pull(timeBar.v * dt); timeBar.v *= Math.exp(-dt / 325); if (Math.abs(timeBar.v) < 0.02) timeBar.v = 0; }
+  if (era.play) { pull(-dt * 0.045); if (era.years >= AGE) playAges(false); }
+  if (timeBar.to != null && era.on) { if (Math.abs(timeBar.to) >= AGE_END) timeBar.v = 0; setAge(ageAt(timeBar.to)); timeBar.to = null; }
   if (timeBar.to != null) { if (!setMoment(timeBar.to)) timeBar.v = 0; timeBar.to = null; }
 }
 function drawTape() {
   const w = tape.clientWidth, h = tape.clientHeight, c = tape.getContext("2d"), ms = skyMs(), at = (t) => w / 2 + (t - ms) / 36e5 * HOUR_PX;
   if (tape.width !== Math.round(w * DPR) || tape.height !== Math.round(h * DPR)) { tape.width = Math.round(w * DPR); tape.height = Math.round(h * DPR); }
   c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, w, h);
+  if (era.on) drawAges(c, w, h); else drawHoursOn(c, w, h, ms, at);
+  c.fillStyle = "#f1b45c"; c.fillRect(w / 2 - 1, 0, 2, h);
+  tape.setAttribute("aria-valuenow", Math.round(era.on ? era.years : ms / 6e4)); tape.setAttribute("aria-valuetext", $("clock").textContent);
+}
+function drawAges(c, w, h) { // the farther from today, the darker
+  const mid = agePx(era.years), at = (y) => w / 2 + agePx(y) - mid, g = c.createLinearGradient(at(-AGE), 0, at(AGE), 0); g.addColorStop(0, "#0a1020"); g.addColorStop(0.5, "#2c4272"); g.addColorStop(1, "#0a1020"); c.fillStyle = g; c.fillRect(at(-AGE), 0, at(AGE) - at(-AGE), h);
+  c.textAlign = "center"; c.textBaseline = "alphabetic";
+  for (const side of [-1, 1]) for (let ten = 1000; ten <= AGE; ten *= 10) for (let k = 1; k < 10 && k * ten <= AGE; k++) {
+    const y = k * ten, x = at(side * y), big = k === 1 || k === 2 || k === 5; c.fillStyle = "rgba(233,237,246,0.45)"; c.fillRect(x - 0.5, h - (big ? 9 : 5), 1, big ? 9 : 5); if (!big) continue;
+    const txt = y < 1e6 ? nf(y, 0) : k + " million"; c.font = "500 12.5px " + uiFont; c.fillStyle = "rgba(233,237,246,0.85)"; const half = c.measureText(txt).width / 2 + 3; if (x > half && x < w - half) c.fillText(txt, x, h - 15);
+  }
+  c.fillStyle = "#f1b45c"; c.fillRect(at(0) - 0.5, h - 9, 1, 9); c.font = "600 12.5px " + uiFont; const half = c.measureText("Today").width / 2 + 3; if (at(0) > half && at(0) < w - half) c.fillText("Today", at(0), h - 15);
+}
+function drawHoursOn(c, w, h, ms, at) {
   // the colour of the sky at each hour
   const half = w / 2 / HOUR_PX * 36e5, t0 = ms - half, sky = turning(t0), sun = sky.track(SUN), g = c.createLinearGradient(0, 0, w, 0), n = 48;
   for (let i = 0; i <= n; i++) { const k = 2 * half * i / n / STEP; g.addColorStop(i / n, `rgb(${skyColor(sky.alt(sun(k), k)).map((v) => Math.round(v * 1.35))})`); }
@@ -4683,8 +4843,6 @@ function drawTape() {
     const txt = hr ? hourTxt(hr) : wall.toLocaleDateString([], { weekday: "short", timeZone: "UTC" }) + " " + wall.getUTCDate(), side = c.measureText(txt).width / 2 + 3;
     if (x > side && x < w - side) c.fillText(txt, x, h - 15);
   }
-  c.fillStyle = "#f1b45c"; c.fillRect(w / 2 - 1, 0, 2, h);
-  tape.setAttribute("aria-valuenow", Math.round(ms / 6e4)); tape.setAttribute("aria-valuetext", $("clock").textContent);
 }
 // the way an object goes across the sky in the 24 hours around the displayed moment. Returns the hours to write along it
 let path = { key: "" };
@@ -5488,7 +5646,7 @@ function fromKey(key) {
 S.saved = Array.isArray(S.saved) ? [...new Set(S.saved.filter((k) => typeof k === "string"))] : [];
 const isSaved = (o) => !!o && S.saved.includes(keyOf(o));
 $("favBtn").onclick = () => {
-  const o = pinned || target; if (!o) return; const k = keyOf(o);
+  const o = cardObj(); if (!o) return; const k = keyOf(o);
   S.saved = isSaved(o) ? S.saved.filter((x) => x !== k) : [...S.saved, k]; save(); updateCard(true);
 };
 // moonlight spoils it
@@ -5855,6 +6013,7 @@ function showTab(t, y = 0) {
 }
 for (const [k, [tab]] of Object.entries(TABS)) $(tab).onclick = () => showTab(k);
 $("tonightBtn").onclick = () => {
+  endAges();
   loadOrbit(); loadComets(); loadKp(); loadWeather();
   const b = back && Date.now() - back.at < 36e5 ? back : null; back = null; // to the row that was tapped last, unless the list was closed since
   planDay = b ? Math.max(0, Math.round((b.noon - night(true).noon) / 864e5)) : 0; openS("tonightScrim"); showTab(b ? b.tab : "tonight", b ? b.y : 0);
@@ -5891,7 +6050,7 @@ loadOrbit(); loadComets(); loadKp();
 let stationTick = 0;
 // it crosses the sky in minutes, so while it is up it moves ten times a second; otherwise a look each second is enough
 function stepStation(now) {
-  if (T !== null || !orbit || now - stationTick < (station.alt > 0 ? 100 : 1000)) return; stationTick = now;
+  if (T !== null || era.on || !orbit || now - stationTick < (station.alt > 0 ? 100 : 1000)) return; stationTick = now;
   const was = station.seen; updateStation(Date.now());
   if (station.seen || was || (station.alt > 0 && goal && goal.t === "z")) dirty = true;
 }
@@ -5931,6 +6090,7 @@ function loop(t) {
   if (dirty) { dirty = false; draw(); cardDirty = true; }
   if (cardDirty) updateCard();
 }
+setTimeout(() => { if (navigator.serviceWorker && navigator.serviceWorker.controller) fetch("ages/stars.json").catch(() => {}); }, 15e3); // kept for use without a connection
 // redraw once fonts arrive so labels use the right face
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => (dirty = true));
 loop();
