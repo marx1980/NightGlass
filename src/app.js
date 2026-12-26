@@ -266,7 +266,7 @@ function algolDips(from, to) {
 const magNow = (i) => (era.on ? era.mag[i] : i === ALGOL.i && S.changing ? algolMag : st[i * 4 + 2]);
 
 /* ---------- the sky of other ages: where the stars stood, and will stand ---------- */
-// ages/stars.json (made by tools/mkages.py) says how each star moves: those of the map, and some 5,000 that are too faint for it today but come close enough at
+// ages/motion.json (made by tools/mkages.py) says how each star moves: those of the map, and some 5,000 that are too faint for it today but come close enough at
 // another time. A star goes straight on, so its place at any time is at + by × years, in light-years from the Sun. Stars and galaxies are all that is known
 // so far from today: the Sun, the Moon, the planets, clusters and nebulae are left out, and so is the ground, because no one can say how the Earth is turned then.
 // The map stays turned as it is now, which shows where the stars of tonight's sky go. s, l, c, g, p, w: the places of sEq, lEq, cEq, gEq, pEq and wEq at that time.
@@ -282,7 +282,7 @@ function ageTxt(y) {
 const isGal = (o) => (o.t === "m" ? "sei".includes(MES[o.i][2]) : o.t === "d" && DS[o.i][2] !== "GCl" && DS[o.i][2][0] === "G");
 const lasts = (o) => "schw".includes(o.t) || isGal(o); // what there is at other times, too
 async function loadAges() {
-  let f; if (!era.at) try { f = await (await fetch("ages/stars.json")).json(); } catch (e) { return false; }
+  let f; if (!era.at) try { f = await (await fetch("ages/motion.json")).json(); } catch (e) { return false; }
   if (era.at) return true;
   const more = f.more, n = era.all = NS + more.length, at = new Float64Array(n * 3), by = new Float64Array(n * 3), m0 = era.m0 = new Float64Array(n), d0 = era.d0 = new Float64Array(n), eq = new Float32Array(n * 3);
   era.rv = new Float64Array(n); era.eq = eq; eq.set(sEq);
@@ -4605,7 +4605,7 @@ function loop(t) {
 }
 // The pictures are fetched in the background, one by one, so that they are there without a connection too. Not on mobile data or with the data saver on, as far as the
 // phone tells (an iPhone doesn't): then only what has been on the screen is kept. A first visit has to last a minute, so that a short look doesn't load it all
-const KEEP = [...(S.figures ? FIGURES.map((g) => "figures/" + g[1] + ".webp") : []), ...(S.photos ? photos.filter((p) => p.best).map(photoUrl) : []), "ages/stars.json", ...LUNA_FILES.map(lunaUrl), ...ORB_FILES];
+const KEEP = [...(S.figures ? FIGURES.map((g) => "figures/" + g[1] + ".webp") : []), ...(S.photos ? photos.filter((p) => p.best).map(photoUrl) : []), "ages/motion.json", ...LUNA_FILES.map(lunaUrl), ...ORB_FILES];
 async function keepPictures() {
   const sw = navigator.serviceWorker, net = navigator.connection; if (!sw || !window.caches || !KEEP.length || (net && (net.saveData || net.type === "cellular"))) return;
   await sw.ready; if (!sw.controller) await new Promise((f) => sw.addEventListener("controllerchange", f, { once: true })); // it does the keeping
