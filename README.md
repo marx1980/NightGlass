@@ -56,7 +56,7 @@ Constellations under Display changes whose constellations the map shows: the Wes
 
 Check, next to Your sky, finds out how dark it is where you stand. It rings a star near a bright one and asks whether you see it, then goes on to a fainter one or tries another like it; after two to six stars it sets City, Suburb, Country or Dark. Give your eyes ten minutes in the dark first. It works once it is dark and no bright Moon is up; at other times it says from when.
 
-Once opened, it also works without a connection; the photos of the Messier objects are kept for that too, and any other photo on the map once it has been seen. Only the pictures behind the photo button need a connection, the cloud forecast is kept for a day, and the Space Station's orbit has to be refreshed online at least once a week. The page checks for a newer version each time it opens online.
+Once opened, it also works without a connection. After a minute of a first visit it fetches the constellation figures, the photos of the Messier objects and the maps of the Moon and planets for that too (5 MB); any other photo on the map is kept once it has been seen. On mobile data or with the data saver on, where the browser tells (Safari doesn't), it keeps only what has been seen. Only the pictures behind the photo button need a connection, the cloud forecast is kept for a day, and the Space Station's orbit has to be refreshed online at least once a week. The page checks for a newer version each time it opens online.
 
 ## Layout
 

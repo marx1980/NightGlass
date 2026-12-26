@@ -303,6 +303,8 @@ input[type=range] { width: 100%; accent-color: var(--amber); }
 }
 /* it leaves the buttons free: under the notice or the guide, and above an open sheet. A tap puts it away */
 .notice:not([hidden]) ~ .toast, .guide:not([hidden]) ~ .toast { top: calc(env(safe-area-inset-top, 0px) + 134px); }
+#eventList { transition: opacity .2s; } #eventList[aria-busy]:not(:empty) { opacity: .4; transition-delay: .3s; } /* a quick phone shows nothing of it */
+#eventList[aria-busy]:empty::before { content: "Working out the year"; color: var(--dim); animation: late 0s .3s backwards; } @keyframes late { from { opacity: 0; } }
 .scrim:not([hidden]) ~ .toast { top: max(8px, env(safe-area-inset-top, 0px)); }
 
 /* red-light mode keeps dark adaptation: multiply everything to the red channel */
