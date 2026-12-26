@@ -4486,7 +4486,7 @@ function* yearAhead() { // the events, and the finest Space Station pass of each
 async function fillEvents() {
   const about = () => [S.lat, S.lon, S.tz, S.sky, S.changing, Math.floor(skyMs() / 36e5)].join(), key = about(); if (key === eventsKey) return; eventsKey = key;
   const box = $("eventList"); box.setAttribute("aria-busy", true);
-  const r = await inBits(yearAhead(), () => eventsKey === key && about() === key).catch(() => null);
+  let r; try { r = await inBits(yearAhead(), () => eventsKey === key && about() === key); } catch (e) { eventsKey = ""; box.removeAttribute("aria-busy"); throw e; }
   if (!r) { if (eventsKey === key) eventsKey = ""; if (!eventsKey && !$("tonightScrim").hidden && !$("eventList").hidden) fillEvents(); return; } // the place, the time or the comets changed on the way
   box.removeAttribute("aria-busy");
   const wall = (ms) => new Date(utcToWall(ms)), month = (ms) => { const w = wall(ms); return w.getUTCFullYear() * 12 + w.getUTCMonth(); };
