@@ -60,6 +60,7 @@ for (const id of ['M44', 'M45', 'M7', 'NGC 869']) ok(CL[id] && CL[id][3].length 
 // photos on the map: [file, right ascension, declination, width in arcminutes, pixels across, pixels down, radius of the main object in arcminutes, author, licence, page, what it shows]
 const PICS = JSON.parse(fs.readFileSync('data/photos.json', 'utf8')), shown = PICS.flatMap((p) => p[10]), files = fs.readdirSync('photos').filter((f) => /webp$/.test(f)), credits = fs.readFileSync('photos/README.md', 'utf8');
 ok(PICS.length >= 400 && files.length === PICS.length, 'photos.json: photos are missing, or a file in photos/ is not listed'); ok(new Set(shown).size === shown.length, 'photos.json: an object has two photos');
+for (const [id, m] of Object.entries(JSON.parse(fs.readFileSync('data/minfo.json', 'utf8')))) if (m[1] !== 'Double Star') { const w = Math.max(...m[7].split('×').map(parseFloat)); ok(Math.abs(m[3] / (m[2] * w / 60 * Math.PI / 180) - 1) < 0.05, `minfo.json: the size of ${id} doesn't follow from its distance and width; run tools/mkwiki.py`); }
 const spot = new Map([...SKY.messier.map((m) => [m[0], m[4], m[5]]), ...D.dso.map((o) => [o[0], o[3], o[4]])].map(([id, ra, dec]) => [id, [ra, dec]]));
 for (const [n, ra, dec, w, px, py, r, by, lic, url, ids] of PICS) {
   ok(files.includes(n + '.webp') && fs.statSync(`photos/${n}.webp`).size < 3e5, `photos/${n}.webp is missing or too large`); ok(credits.includes(`(${n}.webp)`), `photos/README.md: ${n} has no credit`);
