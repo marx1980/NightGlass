@@ -11,9 +11,9 @@ if (!KEY && !input) { console.log('No AAVSO_KEY, so the nova is left out'); proc
 // by eye (band 0) and through a green filter (band 2), which comes close to it; in red light the nova's companion star is bright all the time
 const EYE = ['0', '2', 'Vis.', 'Vis', 'V'], DAY = 864e5, SINCE = new Date(Date.now() - 12 * DAY).toISOString().slice(0, 10); // the last days only, as the star has very many reports
 const URL_ = 'https://apps.aavso.org/v2/api/observations/photometry/?target=000-BBW-825&start_date=' + SINCE + '&band=0';
-async function get(more) { // AAVSO asks for at most one request every 10 seconds
+async function get(more) { // AAVSO asks for at most one request every 10 seconds, and sometimes takes a minute and a half to answer
   if (input) return JSON.parse(fs.readFileSync(input, 'utf8'));
-  const t0 = Date.now(), r = await fetch(URL_ + more, { signal: AbortSignal.timeout(12e4), headers: { authorization: 'Token ' + KEY, 'user-agent': 'NightGlass sky map (T Coronae Borealis)' } }), text = await r.text();
+  const t0 = Date.now(), r = await fetch(URL_ + more, { signal: AbortSignal.timeout(24e4), headers: { authorization: 'Token ' + KEY, 'user-agent': 'NightGlass sky map (T Coronae Borealis)' } }), text = await r.text();
   console.log(`AAVSO answered after ${((Date.now() - t0) / 1e3).toFixed(1)} s`);
   if (r.status !== 200) throw new Error(`AAVSO answered HTTP ${r.status}: ${text.slice(0, 200)}`);
   try { return JSON.parse(text); } catch (e) { throw new Error('not JSON: ' + text.slice(0, 200)); }
