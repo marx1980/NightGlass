@@ -9,10 +9,12 @@ const [out, input] = process.argv.slice(2), KEY = process.env.AAVSO_KEY;
 if (!out) { console.error('usage: AAVSO_KEY=... node tools/nova.mjs <output file> [input file]'); process.exit(2); }
 if (!KEY && !input) { console.log('No AAVSO_KEY, so the nova is left out'); process.exit(0); }
 // by eye (band 0) and through a green filter (band 2), which comes close to it; in red light the nova's companion star is bright all the time
-const URL_ = 'https://apps.aavso.org/v2/api/observations/photometry/?target=000-BBW-825&band=0&band=2', EYE = ['0', '2', 'Vis.', 'Vis', 'V'], DAY = 864e5;
+const EYE = ['0', '2', 'Vis.', 'Vis', 'V'], DAY = 864e5, SINCE = new Date(Date.now() - 12 * DAY).toISOString().slice(0, 10); // the last days only, as the star has very many reports
+const URL_ = 'https://apps.aavso.org/v2/api/observations/photometry/?target=000-BBW-825&band=0&band=2&start_date=' + SINCE;
 async function get(page) {
   if (input) return JSON.parse(fs.readFileSync(input, 'utf8'));
-  const r = await fetch(URL_ + (page ? '&page=' + page : ''), { headers: { authorization: 'Token ' + KEY, 'user-agent': 'NightGlass sky map (T Coronae Borealis)' } }), text = await r.text();
+  const t0 = Date.now(), r = await fetch(URL_ + (page ? '&page=' + page : ''), { signal: AbortSignal.timeout(12e4), headers: { authorization: 'Token ' + KEY, 'user-agent': 'NightGlass sky map (T Coronae Borealis)' } }), text = await r.text();
+  console.log(`AAVSO answered after ${((Date.now() - t0) / 1e3).toFixed(1)} s`);
   if (r.status !== 200) throw new Error(`AAVSO answered HTTP ${r.status}: ${text.slice(0, 200)}`);
   try { return JSON.parse(text); } catch (e) { throw new Error('not JSON: ' + text.slice(0, 200)); }
 }
@@ -24,6 +26,7 @@ function read(o) {
 }
 try {
   const first = await get(), size = Array.isArray(first.results) ? first.results.length : 0; let list = read(first);
+  console.log(`${first.count} reports since ${SINCE}, ${size} on the first page, ${list.length} usable`);
   const old = () => !list.length || list[0].at < Date.now() - 10 * DAY;
   if (old() && first.next && size) { // the oldest come first: take the last page. AAVSO asks for at most one request every 10 seconds
     await new Promise((ok) => setTimeout(ok, 11e3)); list = read(await get(Math.ceil(first.count / size)));
