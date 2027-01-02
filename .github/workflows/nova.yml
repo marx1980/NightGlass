@@ -1,0 +1,38 @@
+# Looks up the brightness of the nova T Coronae Borealis and stores it as nova.json on the station-data branch, where the app reads it. Set to four
+# times an hour, since GitHub starts scheduled runs late and leaves some out. Needs a key from AAVSO, stored as the secret AAVSO_KEY; without it the run does nothing.
+name: Nova
+on:
+  schedule:
+    - cron: "4,19,34,49 * * * *"
+  workflow_dispatch:
+  push: # a change to the job itself is tried out at once
+    paths: [".github/workflows/nova.yml", "tools/nova.mjs"]
+permissions:
+  contents: write
+concurrency: nova
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: tools
+      - uses: actions/checkout@v5
+        with:
+          ref: station-data
+          path: stored
+      - name: Fetch the nova's brightness from AAVSO
+        env:
+          AAVSO_KEY: ${{ secrets.AAVSO_KEY }}
+        # a scheduled run that gets no answer isn't marked as failed, as the next one comes soon; station.yml reports it once the file is old
+        run: node tools/nova.mjs stored/nova.json || { echo "::warning::No answer from AAVSO this time"; [ "$GITHUB_EVENT_NAME" = schedule ]; }
+      - name: Store it if it changed
+        working-directory: stored
+        run: |
+          git add nova.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Nova"
+          git push -q origin HEAD:station-data || { git pull -q --rebase origin station-data && git push -q origin HEAD:station-data; }

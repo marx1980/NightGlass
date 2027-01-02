@@ -389,7 +389,7 @@ function describeThen(o) {
     s1l: "Brightest", s1: best < 0 ? "—" : starName(best), b: best < 0 ? [] : [["Brightness", magTxt(era.mag[best])], ["Nearest", fmtLy(era.far[next])]], pass: "", fact: "", meta: "" };
 }
 
-// T Coronae Borealis, the last star of the list. Its brightness is what observers report to AAVSO, stored twice a day by .github/workflows/station.yml.
+// T Coronae Borealis, the last star of the list. Its brightness is what observers report to AAVSO, stored by .github/workflows/nova.yml.
 // While it is bright its place in the list doesn't match its brightness, so what goes through the list by brightness treats it apart
 const NOVA = NS - 1, NOVA_URL = "https://raw.githubusercontent.com/marx1980/NightGlass/station-data/nova.json";
 let nova = null, novaAsked = 0; // { at, mag }
@@ -398,16 +398,17 @@ const novaMag = (ms) => (S.changing && nova && nova.mag < 8 && ms > nova.at - 17
 const updateNova = (ms) => { const mag = novaMag(ms); if (mag !== st[NOVA * 4 + 2]) { st[NOVA * 4 + 2] = mag; sCol[NOVA] = bvColor(mag < 8 ? 0.4 : 1.4); } };
 function setNova(o) {
   const at = Date.parse(o && o.at), mag = o && o.mag; if (!isFinite(at) || typeof mag !== "number" || !(mag > -2 && mag < 16)) return false; // damaged: treated as missing
+  if (nova && nova.at === at && nova.mag === mag) return false; // nothing new
   nova = { at, mag }; eventsKey = noticeKey = ""; return true;
 }
-async function loadNova() { // at most once an hour; the stored copy serves until then, and offline
-  if (!S.changing || Date.now() - novaAsked < 36e5) return; novaAsked = Date.now();
+async function loadNova() { // every ten minutes, as a flare-up is news; the stored copy serves until then, and offline
+  if (!S.changing || Date.now() - novaAsked < 6e5) return; novaAsked = Date.now();
   try {
     const r = await fetch(NOVA_URL, { cache: "no-cache" }); if (!r.ok) return;
     const o = await r.json(); if (!setNova(o)) return;
     try { localStorage.setItem("nightglass-nova", JSON.stringify(o)); } catch (e) {}
     updateSky(); updateCard(true); dirty = true; idle(showNotice); if (!$("tonightScrim").hidden && !$("tonightPane").hidden) fillTonight();
-  } catch (e) { novaAsked = 0; } // no connection: ask again next time
+  } catch (e) { novaAsked = Date.now() - 54e4; } // no connection: ask again in a minute
 }
 
 /* ---------- camera ---------- */
@@ -4621,6 +4622,7 @@ if (window.DeviceOrientationEvent && window.matchMedia && matchMedia("(pointer: 
   } else enterPoint(false);
 }
 setInterval(() => {
+  if (!document.hidden) loadNova();
   if (T !== null) return;
   // zoomed in, the sky's own turning would carry a planet out of view within seconds, so Drag mode keeps the same stars in the crosshair
   const hold = V.mode === "drag" && V.fov < 10 && !fly && !lock ? eqjOf(F) : null;
