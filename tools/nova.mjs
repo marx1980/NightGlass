@@ -28,7 +28,7 @@ try {
     await new Promise((ok) => setTimeout(ok, 11e3)); list = read(await get(Math.ceil(first.count / size)));
   }
   if (old()) throw new Error(`no report of the last 10 days; ${list.length} usable, the newest from ${list.length ? new Date(list[0].at).toISOString() : 'never'}: ${JSON.stringify(first).slice(0, 300)}`);
-  const day = list.filter((r) => r.at > list[0].at - DAY), few = day.slice(0, 7).map((r) => r.mag).sort((a, b) => a - b), mag = few[few.length >> 1], at = new Date(list[0].at).toISOString().slice(0, 16) + 'Z';
+  const day = list.filter((r) => r.at > list[0].at - DAY), few = day.slice(0, 7).map((r) => r.mag).sort((a, b) => a - b), mag = +few[few.length >> 1].toFixed(1), at = new Date(list[0].at).toISOString().slice(0, 16) + 'Z';
   console.log(`T Coronae Borealis: magnitude ${mag} on ${at}, from ${day.length} reports of that day by ${new Set(day.map((r) => r.by)).size} observers`);
   // one mistyped report isn't news: a flare-up takes two observers
   if (mag < 8 && new Set(day.filter((r) => r.mag < 8).map((r) => r.by)).size < 2) console.log('Only one observer saw it that bright, so it waits for a second one');
