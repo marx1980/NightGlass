@@ -1,7 +1,8 @@
 // Fetches the present brightness of the nova T Coronae Borealis and writes it as a small JSON file:
 //   AAVSO_KEY=... node tools/nova.mjs <output file> [input file instead of AAVSO]
-// Run by .github/workflows/station.yml. Source: the observations sent to AAVSO, the American Association of Variable Star Observers
+// Run by .github/workflows/nova.yml. Source: the observations sent to AAVSO, the American Association of Variable Star Observers
 // (https://docs.aavso.org/observations). It takes a personal key, stored as the secret AAVSO_KEY of the repository; without one nothing is written.
+// A quiet nova is written once a day, so that the file's history stays short; a flare-up, and its end, at once.
 import fs from 'fs';
 import path from 'path';
 const [out, input] = process.argv.slice(2), KEY = process.env.AAVSO_KEY;
@@ -11,7 +12,7 @@ if (!KEY && !input) { console.log('No AAVSO_KEY, so the nova is left out'); proc
 const URL_ = 'https://apps.aavso.org/v2/api/observations/photometry/?target=000-BBW-825&band=0&band=2', EYE = ['0', '2', 'Vis.', 'Vis', 'V'], DAY = 864e5;
 async function get(page) {
   if (input) return JSON.parse(fs.readFileSync(input, 'utf8'));
-  const r = await fetch(URL_ + (page ? '&page=' + page : ''), { headers: { authorization: 'Token ' + KEY, 'user-agent': 'NightGlass sky map (T Coronae Borealis, twice a day)' } }), text = await r.text();
+  const r = await fetch(URL_ + (page ? '&page=' + page : ''), { headers: { authorization: 'Token ' + KEY, 'user-agent': 'NightGlass sky map (T Coronae Borealis)' } }), text = await r.text();
   if (r.status !== 200) throw new Error(`AAVSO answered HTTP ${r.status}: ${text.slice(0, 200)}`);
   try { return JSON.parse(text); } catch (e) { throw new Error('not JSON: ' + text.slice(0, 200)); }
 }
@@ -28,9 +29,13 @@ try {
     await new Promise((ok) => setTimeout(ok, 11e3)); list = read(await get(Math.ceil(first.count / size)));
   }
   if (old()) throw new Error(`no report of the last 10 days; ${list.length} usable, the newest from ${list.length ? new Date(list[0].at).toISOString() : 'never'}: ${JSON.stringify(first).slice(0, 300)}`);
-  const day = list.filter((r) => r.at > list[0].at - DAY), few = day.slice(0, 7).map((r) => r.mag).sort((a, b) => a - b), mag = +few[few.length >> 1].toFixed(1), at = new Date(list[0].at).toISOString().slice(0, 16) + 'Z';
-  console.log(`T Coronae Borealis: magnitude ${mag} on ${at}, from ${day.length} reports of that day by ${new Set(day.map((r) => r.by)).size} observers`);
-  // one mistyped report isn't news: a flare-up takes two observers
-  if (mag < 8 && new Set(day.filter((r) => r.mag < 8).map((r) => r.by)).size < 2) console.log('Only one observer saw it that bright, so it waits for a second one');
+  const people = (l) => new Set(l.map((r) => r.by)).size, middle = (l) => { const m = l.slice(0, 7).map((r) => r.mag).sort((a, b) => a - b); return +m[m.length >> 1].toFixed(1); };
+  const day = list.filter((r) => r.at > list[0].at - DAY), quiet = day.findIndex((r) => r.mag >= 8), latest = quiet < 0 ? day : day.slice(0, quiet);
+  // it brightens within hours, so the reports since the last quiet one count by themselves. One mistyped report isn't news: a flare-up takes two observers
+  const mag = people(latest) > 1 ? middle(latest) : middle(day), at = new Date(list[0].at).toISOString().slice(0, 16) + 'Z';
+  console.log(`T Coronae Borealis: magnitude ${mag} on ${at}, from ${day.length} reports of that day by ${people(day)} observers`);
+  let was = null; try { was = JSON.parse(fs.readFileSync(out, 'utf8')); } catch (e) {}
+  if (mag < 8 && people(day.filter((r) => r.mag < 8)) < 2) console.log('Only one observer saw it that bright, so it waits for a second one');
+  else if (was && mag >= 8 && was.mag >= 8 && Date.parse(was.at) > Date.parse(at) - DAY) console.log('Still quiet, so the stored value stays');
   else { fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, JSON.stringify({ at, mag }) + '\n'); }
 } catch (e) { console.error('Nova not updated: ' + e.message); process.exit(1); }
